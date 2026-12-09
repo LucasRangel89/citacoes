@@ -316,11 +316,11 @@
       "#uso-desenvolvimento",
       "#tom-propositivo",
       "#autor-bell-hooks",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Educação emancipadora",
     "como_usar": "Para defender práticas docentes dialógicas, acolhedoras da diversidade e comprometidas com a autonomia crítica.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "educadora e teórica feminista norte-americana",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -466,11 +466,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-josue-de-castro",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Segurança alimentar",
     "como_usar": "Para refutar a naturalização da fome e defender políticas públicas de nutrição e combate à insegurança alimentar.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "médico, geógrafo e nutrólogo brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -716,11 +716,11 @@
       "#uso-desenvolvimento",
       "#tom-propositivo",
       "#autor-nise-da-silveira",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Tratamento humanizado",
     "como_usar": "Para defender políticas de saúde mental centradas na dignidade do paciente, arte, vínculo social e reabilitação.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "médica psiquiatra brasileira, pioneira da reforma psiquiátrica",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -891,11 +891,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-zuboff",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Monetização de dados",
     "como_usar": "Para analisar criticamente o modelo de negócios das big techs, bolhas informacionais e vício algorítmico.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "professora e teórica norte-americana",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -916,11 +916,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-castells",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Crítica ao determinismo",
     "como_usar": "Para refutar fatalismos tecnológicos, mostrando que regulação e políticas públicas definem o uso social da tecnologia.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "sociólogo espanhol",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -941,11 +941,11 @@
       "#uso-contrargumento",
       "#tom-reflexivo",
       "#autor-harari",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Infodemia e IA",
     "como_usar": "Para contrapor o otimismo ingênuo sobre acesso à internet com a necessidade de educação midiática e pensamento crítico.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "historiador e escritor israelense",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -1042,11 +1042,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-morozov",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Limites da tecnologia",
     "como_usar": "Para refutar a crença de que algoritmos ou plataformas substituem políticas públicas estruturais na educação, saúde ou segurança.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "pesquisador e escritor sobre tecnologia",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -1067,11 +1067,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-cathy-oneil",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Discriminação algorítmica",
     "como_usar": "Essencial para temas sobre reconhecimento facial, seleção automatizada de crédito/emprego e transparência de sistemas de IA.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "matemática e cientista de dados norte-americana",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -1092,11 +1092,11 @@
       "#uso-introducao",
       "#tom-reflexivo",
       "#autor-heidegger",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Filosofia da técnica",
     "como_usar": "Para introduzir reflexões profundas sobre como a automação e a hiperprodutividade podem subordinar a existência humana às máquinas.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofo alemão",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -1367,11 +1367,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-bauman",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Economia circular e resíduos",
     "como_usar": "Para conectar crise ambiental, produção excessiva de lixo, obsolescência programada e necessidade de logística reversa.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "sociólogo e filósofo polonês",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -1442,11 +1442,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-krenak",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Saberes indígenas e ecologia",
     "como_usar": "Para defender a proteção das terras indígenas e criticar modelos econômicos puramente extrativistas.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "líder indígena, ambientalista e filósofo brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -1492,11 +1492,11 @@
       "#uso-conclusao",
       "#tom-propositivo",
       "#autor-onu",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Acordo de Paris e descarbonização",
     "como_usar": "Para embasar propostas de intervenção voltadas à redução de emissões, energias renováveis e reflorestamento.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "tratado internacional da ONU sobre mudanças climáticas",
     "autor_artigo": "o",
     "autor_tipo": "norma"
@@ -1792,11 +1792,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-silvio-almeida",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Racismo estrutural e institucional",
     "como_usar": "Indispensável para demonstrar que o racismo não se resume a desvios individuais isolados, exigindo reformas institucionais.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "jurista, filósofo e professor brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -1842,11 +1842,11 @@
       "#uso-contrargumento",
       "#tom-formal",
       "#autor-arendt",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Refugiados e apátridas",
     "como_usar": "Fundamental para discutir crise migratória, população em situação de rua, falta de registro civil e cidadania negada.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofa política alemã de origem judaica",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -1867,11 +1867,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-abdias-do-nascimento",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Reparação histórica e cotas",
     "como_usar": "Para refutar a negação do racismo no Brasil e defender políticas afirmativas e ensino de história afro-brasileira.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "escritor, artista e ativista pan-africanista brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -2017,11 +2017,11 @@
       "#uso-desenvolvimento",
       "#tom-propositivo",
       "#autor-sen",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Desenvolvimento humano",
     "como_usar": "Para defender que erradicar a pobreza exige ampliar acesso a saneamento, educação, crédito e liberdades políticas.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "economista e filósofo indiano, Nobel de Economia",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -2067,11 +2067,11 @@
       "#uso-contrargumento",
       "#tom-formal",
       "#autor-rawls",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Justiça distributiva",
     "como_usar": "Para refutar a meritocracia abstrata, defendendo políticas compensatórias e igualdade real de oportunidades.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofo político norte-americano",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -2142,11 +2142,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-milton-santos",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Assimetrias da globalização",
     "como_usar": "Para argumentar que avanços econômicos globais sem regulação social ampliam o fosso entre centros e periferias.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "geógrafo e intelectual brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -2192,11 +2192,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-jesse-souza",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Crítica à meritocracia excludente",
     "como_usar": "Para refutar visões individualistas de sucesso e evidenciar barreiras estruturais de classe no acesso a oportunidades.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "sociólogo brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -2242,11 +2242,11 @@
       "#uso-conclusao",
       "#tom-propositivo",
       "#autor-celso-furtado",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Distribuição de renda e soberania",
     "como_usar": "Para concluir redações defendendo políticas distributivas, industrialização inclusiva e investimento em capital humano.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "economista desenvolvimentista brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -2367,11 +2367,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-tocqueville",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Proteção às minorias",
     "como_usar": "Para problematizar o majoritarismo sem freios e justificar direitos fundamentais contramajoritários.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "cientista político e historiador francês",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -2392,11 +2392,11 @@
       "#uso-conclusao",
       "#tom-propositivo",
       "#autor-dewey",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Democracia participativa",
     "como_usar": "Para concluir que a democracia exige diálogo, educação cívica e participação social além do momento do voto.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofo e pedagogo norte-americano",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -2467,11 +2467,11 @@
       "#uso-introducao",
       "#tom-formal",
       "#autor-habermas",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Esfera pública e debate",
     "como_usar": "Para abrir ou desenvolver temas sobre desinformação, liberdade de imprensa e qualidade do debate público.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofo e sociólogo alemão",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -2492,11 +2492,11 @@
       "#uso-conclusao",
       "#tom-propositivo",
       "#autor-popper",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Alternância de poder",
     "como_usar": "Para concluir destacando o valor da alternância eleitoral pacífica e da autocorreção institucional.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofo da ciência austro-britânico",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -2542,11 +2542,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-jose-murilo-de-carvalho",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "História da cidadania brasileira",
     "como_usar": "Referência histórica essencial para explicar como o autoritarismo e a desigualdade social travaram a consolidação da cidadania.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "historiador e cientista político brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -2567,11 +2567,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-levitsky-ziblatt",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Resiliência institucional",
     "como_usar": "Para analisar ataques à imprensa, ao sistema eleitoral e às normas não escritas de convivência democrática.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "cientistas políticos norte-americanos",
     "autor_artigo": "os",
     "autor_tipo": "pessoa"
@@ -3864,11 +3864,11 @@
       "#uso-desenvolvimento",
       "#tom-formal",
       "#autor-stuart-hall",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Identidade cultural",
     "como_usar": "Para analisar impactos da globalização cultural e defender a valorização de memórias locais e regionais.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "teórico cultural e sociólogo jamaicano-britânico",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -3939,11 +3939,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-bourdieu",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Democratização cultural",
     "como_usar": "Fundamental para explicar por que museus, teatros e cinemas parecem distantes da maioria sem políticas educativas e gratuitas.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "sociólogo francês",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -3989,11 +3989,11 @@
       "#uso-tese",
       "#tom-propositivo",
       "#autor-gilberto-gil",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Políticas culturais e economia criativa",
     "como_usar": "Para sustentar investimentos públicos em Pontos de Cultura, fomento audiovisual e economia criativa.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "músico, compositor e ex-ministro da Cultura brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -4039,11 +4039,11 @@
       "#uso-introducao",
       "#tom-critico",
       "#autor-adorno-horkheimer",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Massificação cultural e consumo",
     "como_usar": "Para abrir ou problematizar temas sobre algoritmos de entretenimento, homogeneização estética e perda de diversidade cultural.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofos e sociólogos alemães da Escola de Frankfurt",
     "autor_artigo": "os",
     "autor_tipo": "pessoa"
@@ -4806,11 +4806,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-foucault",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Crise do sistema prisional",
     "como_usar": "Para problematizar o encarceramento em massa e defender políticas de ressocialização e alternativas penais.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofo e historiador das ideias francês",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -4856,11 +4856,11 @@
       "#uso-tese",
       "#tom-critico",
       "#autor-sergio-adorno",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Violência e exclusão territorial",
     "como_usar": "Para conectar criminalidade violenta à falta de infraestrutura, justiça acessível e políticas públicas nos territórios vulneráveis.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "sociólogo brasileiro estudioso da violência",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -4931,11 +4931,11 @@
       "#uso-conclusao",
       "#tom-propositivo",
       "#autor-luiz-eduardo-soares",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Segurança cidadã",
     "como_usar": "Excelente síntese para propostas de intervenção integrando forças policiais, municípios e programas sociais.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "antropólogo e cientista político brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -5056,11 +5056,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-wacquant",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Seletividade penal",
     "como_usar": "Para argumentar que políticas puramente repressivas em bairros pobres substituem erroneamente políticas sociais.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "sociólogo francês",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -5081,11 +5081,11 @@
       "#uso-conclusao",
       "#tom-propositivo",
       "#autor-alba-zaluar",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Prevenção territorial integrada",
     "como_usar": "Para concluir propondo presença social efetiva do Estado nas periferias como caminho sustentável contra o recrutamento pelo crime.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "antropóloga e pesquisadora brasileira da violência urbana",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -5283,11 +5283,11 @@
       "#uso-desenvolvimento",
       "#tom-formal",
       "#autor-heckman",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Investimento em creches e infância",
     "como_usar": "Argumento econômico e científico forte para justificar universalização de creches e pré-escola de qualidade.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "economista norte-americano, Nobel de Economia",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -5433,11 +5433,11 @@
       "#uso-desenvolvimento",
       "#tom-propositivo",
       "#autor-vygotsky",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Socialização escolar e linguagem",
     "como_usar": "Para defender escolas integrais, bibliotecas comunitárias e convívio presencial frente ao isolamento em telas.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "psicólogo e teórico do desenvolvimento soviético",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -5458,11 +5458,11 @@
       "#uso-conclusao",
       "#tom-reflexivo",
       "#autor-korczak",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Escuta ativa e cidadania infantil",
     "como_usar": "Fechamento sensível para reforçar o protagonismo e a proteção integral de crianças e adolescentes em políticas municipais.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "pediatra, pedagogo e escritor polonês",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -5608,11 +5608,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-bobbio",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Valorização da memória",
     "como_usar": "Para argumentar contra a exclusão de idosos no mercado de trabalho e na vida cultural.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofo político e jurista italiano",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -5633,11 +5633,11 @@
       "#uso-introducao",
       "#tom-reflexivo",
       "#autor-eclea-bosi",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Resgate da memória",
     "como_usar": "Referência clássica da psicologia social brasileira para valorizar a experiência e o protagonismo cultural dos idosos.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "psicóloga social e escritora brasileira",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -5708,11 +5708,11 @@
       "#uso-conclusao",
       "#tom-propositivo",
       "#autor-guita-debert",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Inclusão digital e social",
     "como_usar": "Para concluir redações sobre transição demográfica no Brasil, unindo inclusão digital, educação e previdência sustentável.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "antropóloga brasileira pesquisadora do envelhecimento",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -5783,11 +5783,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-robert-butler",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Preconceito etário estrutural",
     "como_usar": "Para conceituar precisamente o termo \"etarismo\" (cunhado por Robert Butler) em redações sobre discriminação contra idosos.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "médico geriatra norte-americano",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -5833,11 +5833,11 @@
       "#uso-conclusao",
       "#tom-propositivo",
       "#autor-onu",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Cidades amigas do idoso",
     "como_usar": "Para fundamentar propostas de intervenção alinhadas às metas internacionais da ONU para a transição demográfica.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "organismo multilateral de cooperação internacional",
     "autor_artigo": "a",
     "autor_tipo": "instituicao"
@@ -5858,11 +5858,11 @@
       "#uso-introducao",
       "#tom-propositivo",
       "#autor-mantoan",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Educação inclusiva",
     "como_usar": "Referência brasileira central para defender escolas acessíveis, atendimento educacional especializado e formação docente.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "pedagoga brasileira especialista em educação inclusiva",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -6033,11 +6033,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-debora-diniz",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Crítica ao modelo médico",
     "como_usar": "Para contrapor a visão assistencialista/médica e exigir adaptação da sociedade à diversidade corporal e neurológica.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "antropóloga e bioeticista brasileira",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -6158,11 +6158,11 @@
       "#uso-desenvolvimento",
       "#tom-propositivo",
       "#autor-nussbaum",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Políticas de cuidado e inclusão",
     "como_usar": "Para defender redes públicas de apoio a cuidadores e famílias, além de autonomia econômica para pessoas com deficiência.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofa norte-americana",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -6308,11 +6308,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-djamila-ribeiro",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Feminismo negro e interseccionalidade",
     "como_usar": "Para aprofundar análises sobre vulnerabilidade específica de mulheres negras no mercado de trabalho, na saúde e na violência.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofa e escritora brasileira",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -6333,11 +6333,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-lelia-gonzalez",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Raízes históricas do sexismo",
     "como_usar": "Referência intelectual brasileira indispensável para conectar trabalho doméstico precarizado, racismo e desigualdade de gênero.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "antropóloga, filósofa e intelectual negra brasileira",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -6358,11 +6358,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-federici",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Economia do cuidado",
     "como_usar": "Repertório altamente atual (tema central do ENEM 2023) para discutir sobrecarga feminina, creches públicas e previdência.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofa e historiadora feminista ítalo-americana",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -6383,11 +6383,11 @@
       "#uso-conclusao",
       "#tom-propositivo",
       "#autor-chimamanda",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Superação de estereótipos",
     "como_usar": "Para concluir defendendo educação escolar e familiar livre de estereótipos sexistas como prevenção à violência de gênero.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "escritora nigeriana",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -6408,11 +6408,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-judith-butler",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Crítica ao determinismo biológico",
     "como_usar": "Para refutar argumentos naturalizantes que justificam desigualdades profissionais e políticas com base no sexo biológico.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofa e teórica norte-americana",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -6458,11 +6458,11 @@
       "#uso-conclusao",
       "#tom-propositivo",
       "#autor-onu",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Metas de equidade de gênero",
     "como_usar": "Para amarrar propostas de intervenção integrando legislação protetiva, creches, equiparação salarial e representação política.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "organismo multilateral de cooperação internacional",
     "autor_artigo": "a",
     "autor_tipo": "instituicao"
@@ -6833,11 +6833,11 @@
       "#uso-contrargumento",
       "#tom-formal",
       "#autor-popper",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Método científico vs. dogmatismo",
     "como_usar": "Para refutar teorias conspiratórias e pseudociências que se imunizam contra provas e refutação pública.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofo da ciência austro-britânico",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -6858,11 +6858,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-bourdieu",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Qualidade do debate midiático",
     "como_usar": "Para analisar como métricas de clique e engajamento emocional distorcem prioridades informativas e polarizam a sociedade.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "sociólogo francês",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -6883,11 +6883,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-eugenio-bucci",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Crise informacional e democracia",
     "como_usar": "Repertório brasileiro contemporâneo essencial para relacionar jornalismo profissional, checagem de fatos e integridade eleitoral.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "jornalista e professor universitário brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -6908,11 +6908,11 @@
       "#uso-contrargumento",
       "#tom-formal",
       "#autor-thomas-kuhn",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Financiamento da ciência",
     "como_usar": "Para refutar visões utilitaristas que só valorizam pesquisas com retorno comercial imediato, defendendo ciência básica.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "físico e filósofo da ciência norte-americano",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -6933,11 +6933,11 @@
       "#uso-desenvolvimento",
       "#tom-reflexivo",
       "#autor-arendt",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Pós-verdade e cidadania",
     "como_usar": "Para sustentar que mentiras organizadas minam a confiança coletiva e dificultam políticas baseadas em dados reais.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofa política alemã de origem judaica",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -6958,11 +6958,11 @@
       "#uso-conclusao",
       "#tom-propositivo",
       "#autor-unesco",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Letramento midiático nas escolas",
     "como_usar": "Proposta de intervenção concreta para incluir educação midiática no currículo escolar e fortalecer agências de checagem.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "agência da ONU para educação, ciência e cultura",
     "autor_artigo": "a",
     "autor_tipo": "instituicao"
