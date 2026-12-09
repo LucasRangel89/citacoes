@@ -2,7 +2,7 @@
 
 Painel estático e instalável (**PWA offline**) em **HTML + CSS + JavaScript puro (Vanilla JS)** alimentado por [`citacoes.json`](citacoes.json), desenvolvido para consulta rápida, estudo com repetição espaçada e montagem de projetos de texto em simulados e treinos de redação.
 
-A base atual reúne **255 citações curadas** distribuídas em **18 eixos temáticos** (15 nos 15 eixos principais e 10 nos novos eixos transversais), todas com autoria nominal/normativa, qualificação do autor (`autor_info`), `conceito_chave`, destaque tipográfico na citação e indicação clara entre `#fonte-confirmada` e `#verificar-fonte`:
+A base atual reúne **277 citações curadas** distribuídas em **18 eixos temáticos**, todas com autoria nominal/normativa, qualificação do autor (`autor_info`), `conceito_chave`, destaque tipográfico na citação e classificação de confiança em três níveis — `#fonte-confirmada` (trecho literal conferido), `#fonte-conferida` (conceito da obra conferido, texto em paráfrase) e `#verificar-fonte` — **e de natureza do texto** (`tipo_citacao`: `literal`, `parafrase` ou `alusao`). Há ainda um recorte pronto para prova discursiva: **39 citações marcadas com `#concurso-trt-fcc`** — todas literais e com fonte confirmada — cobrindo trabalho e uberização, terceirização, previdência, ética e probidade, licitações e nepotismo.
 
 Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desigualdade Social · Democracia · Administração Pública · Ética · Cultura · Trabalho · Segurança Pública · Infância e Juventude · Idoso · Pessoa com Deficiência · Igualdade de Gênero · Urbanismo e Moradia · Comunicação e Ciência
 
@@ -15,7 +15,8 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
   - **Eixo temático** (barra rápida com contadores por eixo)
   - **Uso na redação** (`#uso-introducao`, `#uso-tese`, `#uso-desenvolvimento`, `#uso-contrargumento`, `#uso-conclusao`)
   - **Tipo de repertório** (`#tipo-filosofica`, `#tipo-cientifica`, `#tipo-juridica`, `#tipo-historica`, `#tipo-literaria`)
-  - **Argumento-chave**, **Tom**, **Autor**, **Verificação** e **Favoritos**
+  - **Argumento-chave**, **Tom**, **Autor**, **Verificação**, **Natureza do texto** (literal / paráfrase / alusão) e **Favoritos**
+  - **Concurso TRT/FCC**: botão de destaque na barra de eixos aplica o recorte curado para a prova discursiva (`?tag=%23concurso-trt-fcc`)
   - Os filtros são sincronizados automaticamente com a querystring da URL (`?eixo=...&uso=...`) com botão **Copiar link**.
 - **Cartões e Tabela Dinâmica:** alternância entre cartões editoriais e tabela ordenável por coluna (`ID`, `Eixo`, `Autor`, `Fonte / Ano`).
 - **Modo Simulado (Ocultar respostas):** oculta autor, fonte/ano, `conceito_chave`, tags `#autor-*` e o bloco "como usar", mantendo apenas a citação e as pistas argumentativas para treino ativo.
@@ -43,7 +44,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 ├── index.html                   # Interface principal do painel
 ├── styles.css                   # Estilos (tema claro/escuro, drawer e responsividade)
 ├── app.js                       # Busca, filtros na URL, SRS, Mesa, Desafio e PWA
-├── citacoes.json                # Base estruturada com as 255 citações
+├── citacoes.json                # Base estruturada com as 277 citações
 ├── manifest.webmanifest         # Manifesto PWA para instalação e uso offline
 ├── sw.js                        # Service Worker com cache offline
 ├── icon.svg                     # Ícone vetorial do app
@@ -56,7 +57,8 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 ├── dados/
 │   ├── autores.json             # Credenciais/apostos de todos os autores e normas
 │   ├── lote-01.md               # Tabelas Markdown curadas do 1º lote (150 citações)
-│   └── lote-02.md               # Expansão (+105 citações e 3 novos eixos)
+│   ├── lote-02.md               # Expansão (+105 citações e 3 novos eixos)
+│   └── lote-03.md               # Lote TRT/FCC (+22 citações jurídicas verificadas na fonte)
 ├── scripts/
 │   ├── sync-markdown.mjs        # Compila dados/*.md -> citacoes.json
 │   └── validate.mjs             # Valida esquema, duplicatas e sincronismo com Markdown
@@ -64,6 +66,26 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
     └── workflows/
         └── validate.yml         # Valida PRs e sincroniza dados/*.md -> citacoes.json na main
 ```
+
+### Natureza do texto citado (`tipo_citacao`)
+
+Cada registro recebe automaticamente um dos três valores abaixo, derivado do sufixo da citação no Markdown, e a interface exibe um selo colorido no cartão e na tabela:
+
+| Valor | Significado | Uso seguro na prova |
+| :--- | :--- | :--- |
+| `literal` | Reprodução fiel do trecho original, verificada na fonte | Pode ser citado entre aspas, com autor e obra |
+| `parafrase` | Síntese conceitual da obra, marcada com `(Paráfrase conceitual)` | Só pode ser apresentada como **síntese**, nunca entre aspas |
+| `alusao` | Referência interpretativa a uma obra literária, marcada com `(Alusão literária)` | Serve como repertório cultural, não como citação textual |
+
+Os três níveis de verificação completam o quadro:
+
+| Selo | Significado | O que garante |
+| :--- | :--- | :--- |
+| `#fonte-confirmada` | Trecho literal conferido na fonte | Pode ser citado entre aspas, com autor e obra |
+| `#fonte-conferida` | Conceito conferido na obra, texto em paráfrase | O argumento é fiel ao autor, mas o texto **não** é citação literal |
+| `#verificar-fonte` | Ainda não conferido | Usar com cautela, sempre como síntese |
+
+O validador (`node scripts/validate.mjs`) recusa paráfrases marcadas como `#fonte-confirmada` (o correto é `#fonte-conferida`, quando o conceito já foi conferido na obra), garante que o `tipo_citacao` corresponda ao texto e confere o campo no round-trip com o Markdown. Na **Mesa de Redação**, paráfrases são automaticamente redigidas como "A obra X permite sustentar que… (síntese conceitual, não citação textual)".
 
 ---
 
@@ -83,7 +105,7 @@ npm run check      # valida dados + round-trip da exportação + testes
 ```
 
 Os testes (`tests/app.test.mjs`) sobem o app em um DOM simulado (jsdom) e cobrem:
-renderização das 255 citações, busca, favoritos, Mesa de Redação, aba de
+renderização das 277 citações, busca, favoritos, Mesa de Redação, aba de
 estatísticas, formatadores (incluindo referência ABNT) e o ciclo de foco dos
 modais (abre → foca → `Esc` → devolve o foco). O GitHub Actions roda esses
 testes em todo push e pull request.
@@ -92,12 +114,13 @@ testes em todo push e pull request.
 
 ## Como Expandir a Base (Fluxo Híbrido Automatizado)
 
-1. Edite [`dados/lote-01.md`](dados/lote-01.md) ou crie um novo arquivo em `dados/` (ex.: `dados/lote-02.md`) seguindo o formato de 9 colunas com `Conceito-chave`.
-2. Para gerar e validar localmente:
+1. Edite [`dados/lote-01.md`](dados/lote-01.md) ou crie um novo arquivo em `dados/` (ex.: `dados/lote-03.md`) seguindo o formato de 9 colunas com `Conceito-chave`. O campo `tipo_citacao` **não** é escrito à mão: ele é derivado do sufixo `(Paráfrase conceitual)` / `(Alusão literária)` da própria citação. A tag `#concurso-trt-fcc` marca o recorte de prova discursiva.
+2. Ao verificar uma fonte, troque `#verificar-fonte` por `#fonte-confirmada` na coluna **Verificação** e registre o autor em [`dados/autores.json`](dados/autores.json) (chave = nome exato do campo `Autor`, com `artigo`, `info` e `tipo`: `pessoa`, `norma` ou `instituicao`).
+3. Para gerar e validar localmente:
 
 ```bash
 node scripts/sync-markdown.mjs
 node scripts/validate.mjs --check-sync
 ```
 
-3. Ao enviar alterações em `dados/*.md` diretamente para a `main`, o workflow do GitHub Actions recompila e valida `citacoes.json` automaticamente.
+4. Ao enviar alterações em `dados/*.md` diretamente para a `main`, o workflow do GitHub Actions recompila e valida `citacoes.json` automaticamente.

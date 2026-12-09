@@ -63,6 +63,18 @@ function cleanQuote(raw) {
   return s;
 }
 
+/**
+ * Classifica o registro quanto à natureza do texto citado:
+ * - "literal": reprodução fiel do trecho original;
+ * - "parafrase": síntese conceitual marcada com "(Paráfrase conceitual)";
+ * - "alusao": referência interpretativa a uma obra marcada com "(Alusão literária)".
+ */
+export function deriveTipoCitacao(citacao) {
+  if (/\(Alusão\s+literária\)\s*$/i.test(citacao)) return "alusao";
+  if (/\(Paráfrase(?:\s+conceitual)?\)\s*$/i.test(citacao)) return "parafrase";
+  return "literal";
+}
+
 function parseFonte(raw) {
   let clean = raw.replace(/\*/g, "").trim();
   if (/^Dominio público$/i.test(clean)) {
@@ -178,10 +190,13 @@ export function parseMarkdownFile(filePath) {
     const { fonte, ano, pagina } = parseFonte(fonteRaw);
     const tags = tagsRaw.split(/\s+/).filter(Boolean);
 
+    const citacao = cleanQuote(citacaoRaw);
+
     const record = {
       id,
       eixo: currentEixo,
-      citacao: cleanQuote(citacaoRaw),
+      citacao,
+      tipo_citacao: deriveTipoCitacao(citacao),
       autor,
       fonte,
       ano,
