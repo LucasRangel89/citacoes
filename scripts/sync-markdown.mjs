@@ -73,14 +73,63 @@ function parseFonte(raw) {
   let ano = "";
   let pagina = "";
 
+  // Formato canônico: "Obra (1996)" ou "Obra (1996, p. 32)".
   const yearPageMatch = clean.match(/^(.*?)\s*\((\d{4})(?:,\s*([^)]+))?\)\s*$/);
   if (yearPageMatch) {
     fonte = yearPageMatch[1].trim();
     ano = yearPageMatch[2].trim();
     pagina = (yearPageMatch[3] || "").trim();
+    return { fonte, ano, pagina };
+  }
+
+  // Fallback: último parêntese com um ano identificável, por exemplo
+  // "Obra (TED Talk, 2009)", "Art. 6º (EC nº 26/2000)" ou "(década de 2010)".
+  const trailingGroup = clean.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+  if (trailingGroup) {
+    const inner = trailingGroup[2];
+    const rangeMatch = inner.match(/\b(\d{4})\s*[–—-]\s*(\d{4})\b/);
+    const décadaMatch = inner.match(/d[ée]cada\s+de\s+(\d{4})/i);
+    const yearMatch = inner.match(/\b(\d{4})\b/);
+    const found = rangeMatch ? rangeMatch[1] : décadaMatch ? décadaMatch[1] : yearMatch ? yearMatch[1] : "";
+    // Mantém o parêntese original em `fonte` (ex.: "TED Talk, 2009", "EC nº 26/2000")
+    // e apenas preenche `ano`, que é o campo usado para ordenação e citação ABNT.
+    if (found) {
+      ano = found;
+    }
   }
 
   return { fonte, ano, pagina };
+}
+
+const COLUMN_ALIASES = [
+  ["eixo", /^eixo\b/],
+  ["id", /^id$/],
+  ["citacao", /citacao|citação/],
+  ["autor", /^autor\b/],
+  ["fonte", /fonte|obra/],
+  ["conceito", /conceito/],
+  ["tags", /^tags\b/],
+  ["tema", /tema/],
+  ["como", /como usar/],
+  ["verificacao", /verifica/],
+];
+
+function parseHeaderColumns(cells) {
+  const map = {};
+  cells.forEach((cell, index) => {
+    const norm = cell
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+    for (const [key, regex] of COLUMN_ALIASES) {
+      if (map[key] == null && regex.test(norm)) {
+        map[key] = index;
+        return;
+      }
+    }
+  });
+  return map;
 }
 
 export function parseMarkdownFile(filePath) {
@@ -88,7 +137,7 @@ export function parseMarkdownFile(filePath) {
   const lines = content.split(/\r?\n/);
   const items = [];
   let currentEixo = "";
-  let hasConceptCol = false;
+  let columnMap = null;
 
   for (const line of lines) {
     const trimmed = line.trim();
@@ -99,23 +148,32 @@ export function parseMarkdownFile(filePath) {
     }
 
     if (!trimmed.startsWith("|")) continue;
-    if (/^\|\s*ID\s*\|/i.test(trimmed)) {
-      hasConceptCol = /Conceito-chave/i.test(trimmed);
-      continue;
-    }
-    if (/^\|\s*:?-+:?\s*\|/.test(trimmed)) continue;
 
     const cols = trimmed.split("|").slice(1, -1).map((c) => c.trim());
+
+    // Cabeçalho: qualquer linha de tabela que declare as colunas ID e Citação
+    // (aceita tanto o formato de dados/ com 9 colunas quanto o Markdown exportado
+    // pelo app com 10 colunas, em que "Eixo" aparece antes da citação).
+    const isHeader = cols.some((c) => /^id$/i.test(c)) && cols.some((c) => /citac|citaç/i.test(c));
+    if (isHeader) {
+      columnMap = parseHeaderColumns(cols);
+      continue;
+    }
+    if (/^:?-+:?$/.test(cols[0] || "")) continue;
     if (cols.length < 8) continue;
 
-    let id, citacaoRaw, autor, fonteRaw, conceitoChave, tagsRaw, temaPrincipal, comoUsar, verificacao;
+    const get = (key, fallbackIndex) =>
+      columnMap && columnMap[key] != null ? cols[columnMap[key]] : cols[fallbackIndex];
 
-    if (hasConceptCol || cols.length >= 9) {
-      [id, citacaoRaw, autor, fonteRaw, conceitoChave, tagsRaw, temaPrincipal, comoUsar, verificacao] = cols;
-    } else {
-      [id, citacaoRaw, autor, fonteRaw, tagsRaw, temaPrincipal, comoUsar, verificacao] = cols;
-      conceitoChave = temaPrincipal;
-    }
+    const id = get("id", 0);
+    const citacaoRaw = get("citacao", 1);
+    const autor = get("autor", 2);
+    const fonteRaw = get("fonte", 3);
+    const conceitoChave = get("conceito", 4) || get("tema", 6);
+    const tagsRaw = get("tags", 5);
+    const temaPrincipal = get("tema", 6);
+    const comoUsar = get("como", 7);
+    const verificacao = get("verificacao", 8);
 
     const { fonte, ano, pagina } = parseFonte(fonteRaw);
     const tags = tagsRaw.split(/\s+/).filter(Boolean);

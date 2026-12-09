@@ -19,6 +19,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+
+      - name: Instalar dependências de teste
+        run: npm ci
 
       - name: Sincronizar dados/*.md para citacoes.json (em push na main)
         if: github.event_name == 'push' && github.actor != 'github-actions[bot]'
@@ -26,6 +30,9 @@ jobs:
 
       - name: Validar citacoes.json e sincronismo com Markdown
         run: node scripts/validate.mjs --check-sync
+
+      - name: Rodar testes automatizados (unidade + interface simulada)
+        run: npm test
 
       - name: Publicar atualização de citacoes.json se houver mudanças
         if: github.event_name == 'push' && github.actor != 'github-actions[bot]'

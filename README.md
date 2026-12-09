@@ -20,7 +20,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 - **Cartões e Tabela Dinâmica:** alternância entre cartões editoriais e tabela ordenável por coluna (`ID`, `Eixo`, `Autor`, `Fonte / Ano`).
 - **Modo Simulado (Ocultar respostas):** oculta autor, fonte/ano, `conceito_chave`, tags `#autor-*` e o bloco "como usar", mantendo apenas a citação e as pistas argumentativas para treino ativo.
 - **Treino em Flashcards com Repetição Espaçada (SRS) e Painel de Progresso:**
-  - Registra acertos e revisões por carta no `localStorage` com agendamento progressivo (`1d → 3d → 7d → 15d → 30d`).
+  - Registra acertos e revisões por carta no `localStorage` com escada de intervalos (`1 → 3 → 7 → 14 → 28…` dias, teto de 60), reiniciando quando você marca "revisar".
   - Permite treinar a **Seleção do painel**, **Pendentes de revisão (SRS)** ou **Ainda não estudadas**, além de acompanhar o domínio por eixo em **Progresso**.
 - **Mesa de Redação e Desafio 5 min:**
   - Fixe citações diretamente nos 4 parágrafos da dissertação (**Introdução**, **Desenvolvimento 1**, **Desenvolvimento 2**, **Conclusão**) e exporte o projeto de texto pronto em Markdown.
@@ -28,7 +28,11 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 - **PWA Offline + Backup do Usuário:**
   - `manifest.webmanifest` e `sw.js` permitem instalar o painel e usá-lo offline no celular ou desktop.
   - Na aba **Backup do Usuário** em **Dados**, é possível exportar e restaurar favoritos, histórico SRS, Mesa de Redação e rascunhos locais em `.json`.
-- **Cópia Rápida, Exportação e Nova Citação:** copie em 4 formatos (incluindo **Para redação com aposto**, pronto para colar no texto dissertativo), exporte em `.json`, `.md` ou `.txt`, ou crie rascunhos/objetos JSON direto pelo botão **+ Nova**.
+- **Cópia Rápida, Exportação e Nova Citação:** copie em 5 formatos (incluindo **Para redação com aposto** e **Referência ABNT**), exporte em `.json`, `.md` ou `.txt`, ou crie rascunhos/objetos JSON direto pelo botão **+ Nova**.
+- **Estatísticas do Acervo (aba Estatísticas):** KPIs e gráficos de distribuição por eixo, uso na redação, tipo de repertório, confiabilidade da fonte, autores mais frequentes e andamento do seu SRS — sempre refletindo filtros e busca ativos. Botão **Baixar CSV** exporta o recorte (com status de favorito e de revisão) para abrir no Excel/Sheets.
+- **Referências ABNT:** a Mesa de Redação mostra a referência de cada citação no padrão NBR 6023 (normas e instituições já normalizadas como `BRASIL. …`) e permite copiá-la com um clique.
+- **Impressão:** folha de consulta limpa via `Ctrl+P` (sem menus, com cartões sem quebra de página).
+- **Acessibilidade:** link "Pular para o conteúdo", foco preso dentro dos modais, `Esc` fecha o diálogo e o foco volta ao botão de origem, alvos com `:focus-visible`, animações respeitando `prefers-reduced-motion` e contraste AA no tema claro e escuro.
 
 ---
 
@@ -43,6 +47,11 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 ├── manifest.webmanifest         # Manifesto PWA para instalação e uso offline
 ├── sw.js                        # Service Worker com cache offline
 ├── icon.svg                     # Ícone vetorial do app
+├── icons/                       # Ícones PNG 192/512 (padrão e maskable) + apple-touch-icon
+├── package.json                 # Scripts npm (validate, test) e devDependency jsdom
+├── tests/
+│   └── app.test.mjs             # Testes de unidade + fumaça da interface (node:test)
+├── LICENSE                      # Código MIT; curadoria CC BY-NC-SA
 ├── .nojekyll                    # Garante publicação estática direta no GitHub Pages
 ├── dados/
 │   ├── autores.json             # Credenciais/apostos de todos os autores e normas
@@ -65,6 +74,19 @@ python3 -m http.server 8000
 ```
 
 Depois abra `http://localhost:8000` no navegador.
+
+Para rodar a validação e os testes automatizados:
+
+```bash
+npm install
+npm run check      # valida dados + round-trip da exportação + testes
+```
+
+Os testes (`tests/app.test.mjs`) sobem o app em um DOM simulado (jsdom) e cobrem:
+renderização das 255 citações, busca, favoritos, Mesa de Redação, aba de
+estatísticas, formatadores (incluindo referência ABNT) e o ciclo de foco dos
+modais (abre → foca → `Esc` → devolve o foco). O GitHub Actions roda esses
+testes em todo push e pull request.
 
 ---
 

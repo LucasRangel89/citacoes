@@ -1,4 +1,4 @@
-const CACHE_NAME = "citacoes-cache-v4";
+const CACHE_NAME = "citacoes-cache-v5";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -7,6 +7,11 @@ const SHELL_ASSETS = [
   "./citacoes.json",
   "./manifest.webmanifest",
   "./icon.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-192-maskable.png",
+  "./icons/icon-512-maskable.png",
+  "./icons/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {
