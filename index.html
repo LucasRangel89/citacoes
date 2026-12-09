@@ -8,9 +8,31 @@
   <meta name="theme-color" content="#1d3557">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
+
+  <!-- Compartilhamento (Open Graph / Twitter) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Banco de Citações">
+  <meta property="og:title" content="Banco de Citações — Repertório para Redação e Concursos">
+  <meta property="og:description" content="255 citações curadas em 18 eixos temáticos, com filtros, favoritos, Mesa de Redação e estatísticas de uso para o seu concurso.">
+  <meta property="og:image" content="icons/icon-512.png">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Banco de Citações — Repertório para Redação e Concursos">
+  <meta name="twitter:description" content="255 citações curadas em 18 eixos temáticos, com filtros, favoritos, Mesa de Redação e estatísticas de uso.">
+  <meta name="twitter:image" content="icons/icon-512.png">
 </head>
 <body>
+  <noscript>
+    <div style="max-width:640px;margin:40px auto;padding:20px;border:1px solid #dfd8ca;border-radius:10px;background:#fff;color:#18202b;font-family:Georgia,serif">
+      <h1 style="margin-top:0">Banco de Citações</h1>
+      <p>Este painel depende de JavaScript para carregar e filtrar as citações.</p>
+      <p>Ative o JavaScript no navegador ou consulte diretamente o arquivo <a href="citacoes.json">citacoes.json</a>, que contém toda a base de 255 citações em texto puro.</p>
+    </div>
+  </noscript>
+  <a class="skip-link" href="#mainContent">Pular para o conteúdo</a>
   <div class="app-shell">
     <header class="site-header">
       <div class="container header-inner">
@@ -98,7 +120,7 @@
       </div>
     </section>
 
-    <main class="container main-content">
+    <main class="container main-content" id="mainContent" tabindex="-1">
       <!-- Search & Facet Controls -->
       <section class="controls-panel" aria-label="Busca e filtros">
         <div class="search-row">
@@ -222,6 +244,7 @@
               <option value="essay">Copiar: Para redação (com aposto)</option>
               <option value="quote-only">Copiar: Só a citação</option>
               <option value="full">Copiar: Completa + Como usar</option>
+              <option value="abnt">Copiar: Referência ABNT</option>
             </select>
           </div>
 
@@ -231,6 +254,9 @@
             </button>
             <button type="button" class="view-btn" id="btnViewTable" data-view="table" aria-pressed="false">
               Tabela
+            </button>
+            <button type="button" class="view-btn" id="btnViewStats" data-view="stats" aria-pressed="false">
+              Estatísticas
             </button>
           </div>
         </div>
@@ -261,9 +287,9 @@
 
       <!-- Results Container -->
       <section id="resultsRegion" aria-label="Lista de citações">
-        <div class="cards-grid" id="cardsGrid"></div>
+        <div class="cards-grid" id="cardsGrid" tabindex="-1"></div>
 
-        <div class="table-wrapper" id="tableWrapper" hidden>
+        <div class="table-wrapper" id="tableWrapper" tabindex="-1" hidden>
           <table class="quotes-table" id="quotesTable">
             <thead>
               <tr>
@@ -281,6 +307,51 @@
             </thead>
             <tbody id="tableBody"></tbody>
           </table>
+        </div>
+
+        <!-- Estatísticas de uso do acervo -->
+        <div class="stats-view" id="statsView" hidden>
+          <div class="stats-header">
+            <div>
+              <h2>Estatísticas do acervo</h2>
+              <p class="stats-subtitle">Panorama da base e do seu uso. Os números respondem aos filtros e à busca ativos.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnStatsExport">Baixar CSV</button>
+          </div>
+
+          <div class="progress-kpis" id="statsKpis"></div>
+
+          <div class="stats-grid">
+            <section class="stats-card" aria-labelledby="statsAxesTitle">
+              <h3 id="statsAxesTitle">Distribuição por eixo</h3>
+              <div class="stats-bars" id="statsAxes"></div>
+            </section>
+
+            <section class="stats-card" aria-labelledby="statsUsageTitle">
+              <h3 id="statsUsageTitle">Uso na redação</h3>
+              <div class="stats-bars" id="statsUsage"></div>
+            </section>
+
+            <section class="stats-card" aria-labelledby="statsTypesTitle">
+              <h3 id="statsTypesTitle">Tipo de repertório</h3>
+              <div class="stats-bars" id="statsTypes"></div>
+            </section>
+
+            <section class="stats-card" aria-labelledby="statsVerifTitle">
+              <h3 id="statsVerifTitle">Confiabilidade da fonte</h3>
+              <div class="stats-bars" id="statsVerif"></div>
+            </section>
+
+            <section class="stats-card" aria-labelledby="statsAuthorsTitle">
+              <h3 id="statsAuthorsTitle">Autores mais frequentes</h3>
+              <div class="stats-bars" id="statsAuthors"></div>
+            </section>
+
+            <section class="stats-card" aria-labelledby="statsSrsTitle">
+              <h3 id="statsSrsTitle">Seu estudo (SRS)</h3>
+              <div class="stats-bars" id="statsSrs"></div>
+            </section>
+          </div>
         </div>
 
         <div class="empty-state" id="emptyState" hidden>

@@ -93,6 +93,7 @@
     tableSort: { col: null, dir: "asc" },
 
     view: "cards",
+    lastView: "cards",
     simulado: false,
     revealedIds: new Set(),
     favorites: new Set(),
@@ -170,6 +171,16 @@
       "copyFormat",
       "btnViewCards",
       "btnViewTable",
+      "btnViewStats",
+      "statsView",
+      "statsKpis",
+      "statsAxes",
+      "statsUsage",
+      "statsTypes",
+      "statsVerif",
+      "statsAuthors",
+      "statsSrs",
+      "btnStatsExport",
       "simuladoBanner",
       "btnRevealAll",
       "btnHideAll",
@@ -354,12 +365,12 @@
     }
 
     const savedView = localStorage.getItem(STORAGE_KEYS.view);
-    if (savedView === "cards" || savedView === "table") {
+    if (savedView === "cards" || savedView === "table" || savedView === "stats") {
       state.view = savedView;
     }
 
     const savedCopyFormat = localStorage.getItem(STORAGE_KEYS.copyFormat);
-    if (["citation-author", "essay", "quote-only", "full"].includes(savedCopyFormat)) {
+    if (["citation-author", "essay", "quote-only", "full", "abnt"].includes(savedCopyFormat)) {
       state.copyFormat = savedCopyFormat;
       dom.copyFormat.value = savedCopyFormat;
     }
@@ -393,7 +404,7 @@
       dom.toggleSimulado.checked = true;
       dom.simuladoBanner.hidden = false;
     }
-    if (params.get("view") === "table" || params.get("view") === "cards") {
+    if (["table", "cards", "stats"].includes(params.get("view"))) {
       state.view = params.get("view");
     }
     if (params.has("sort")) {
@@ -496,6 +507,53 @@
     document.body.removeChild(ta);
   }
 
+  /**
+   * Referência no padrão ABNT (NBR 6023), em versão resumida para uso em provas.
+   * Para normas e instituições a fonte já traz o ato/veículo; para pessoas o
+   * formato é AUTOR. Título. Local: Editora, ano.
+   */
+  function formatAbntReference(q) {
+    const autor = String(q.autor || "").trim();
+    const fonte = String(q.fonte || "").trim().replace(/\.$/, "");
+    const ano = String(q.ano || "").trim();
+    const pag = String(q.pagina || "").trim();
+
+    if (!autor && !fonte) return "";
+
+    const contemAno = (txt, y) => Boolean(y) && new RegExp(`\\b${y}\\b`).test(txt);
+    const anoEmAutorOuFonte = contemAno(`${autor} ${fonte}`, ano);
+    const anoEmPagina = contemAno(pag, ano);
+
+    if (q.autor_tipo === "norma") {
+      // BRASIL. Constituição Federal de 1988, art. 205.
+      const nacional = /^(constitui|lei|decreto|c[óo]digo|estatuto|pol[íi]tica|marco|acordo|emenda|resolu[çc][ãa]o|medida|portaria)/i.test(autor);
+      const cabeca = nacional ? `BRASIL. ${autor}` : autor.toUpperCase();
+      const ato = fonte ? `, ${fonte.charAt(0).toLowerCase()}${fonte.slice(1)}` : "";
+      const anoFinal = ano && !anoEmAutorOuFonte && !anoEmPagina ? `, ${ano}` : "";
+      const pagFinal = pag ? `, ${pag}` : "";
+      return `${cabeca}${ato}${anoFinal}${pagFinal}.`.replace(/\s+/g, " ").trim();
+    }
+
+    if (q.autor_tipo === "instituicao") {
+      // ORGANIZAÇÃO DAS NAÇÕES UNIDAS (ONU). Década do Envelhecimento Saudável, 2021.
+      const ato = fonte ? ` ${fonte}` : "";
+      const anoFinal = ano && !anoEmAutorOuFonte && !anoEmPagina ? `, ${ano}` : "";
+      const pagFinal = pag ? `, ${pag}` : "";
+      return `${autor.toUpperCase()}.${ato}${anoFinal}${pagFinal}.`.replace(/\s+/g, " ").trim();
+    }
+
+    // Pessoas: AUTOR. Título, ano. p. X.
+    const partes = [`${autor.toUpperCase()}.`];
+    if (fonte) {
+      const anoFinal = ano && !anoEmAutorOuFonte && !anoEmPagina ? `, ${ano}` : "";
+      partes.push(`${fonte}${anoFinal}.`);
+    } else {
+      partes.push(ano ? `${ano}.` : "[s.d.].");
+    }
+    if (pag) partes.push(`${pag}.`);
+    return partes.join(" ").replace(/\s+/g, " ").trim();
+  }
+
   function formatSourceInline(q) {
     const parts = [];
     if (q.fonte) parts.push(q.fonte);
@@ -558,7 +616,11 @@
       return `“${q.citacao}”`;
     }
     if (state.copyFormat === "full") {
-      return `“${q.citacao}” — ${q.autor}${q.autor_info ? ` (${q.autor_info})` : ""}${srcInline ? ` · ${srcInline}` : ""}\nConceito-chave: ${q.conceito_chave || q.tema_principal}\nComo usar: ${q.como_usar}`;
+      const abnt = formatAbntReference(q);
+      return `“${q.citacao}” — ${q.autor}${q.autor_info ? ` (${q.autor_info})` : ""}${srcInline ? ` · ${srcInline}` : ""}\nConceito-chave: ${q.conceito_chave || q.tema_principal}\nComo usar: ${q.como_usar}${abnt ? `\nReferência ABNT: ${abnt}` : ""}`;
+    }
+    if (state.copyFormat === "abnt") {
+      return formatAbntReference(q) || `“${q.citacao}” — ${q.autor}`;
     }
     return `“${q.citacao}” — ${q.autor}${q.autor_info ? `, ${q.autor_info}` : ""}${srcInline ? ` (${srcInline})` : ""}`;
   }
@@ -1158,8 +1220,19 @@
     if (isEmpty) {
       dom.cardsGrid.hidden = true;
       dom.tableWrapper.hidden = true;
+      dom.statsView.hidden = true;
       return;
     }
+
+    if (state.view === "stats") {
+      dom.cardsGrid.hidden = true;
+      dom.tableWrapper.hidden = true;
+      dom.statsView.hidden = false;
+      renderStats();
+      return;
+    }
+
+    dom.statsView.hidden = true;
 
     if (state.view === "cards") {
       dom.cardsGrid.hidden = false;
@@ -1534,11 +1607,191 @@
     dom.tableBody.appendChild(frag);
   }
 
+  /* Estatísticas do acervo */
+  function countBy(list, keyFn) {
+    const map = new Map();
+    for (const item of list) {
+      const keys = keyFn(item);
+      for (const key of Array.isArray(keys) ? keys : [keys]) {
+        if (!key) continue;
+        map.set(key, (map.get(key) || 0) + 1);
+      }
+    }
+    return map;
+  }
+
+  function renderStats() {
+    const filtered = state.filteredQuotes;
+    const total = state.allQuotes.length;
+    const shown = filtered.length;
+    const confirmed = filtered.filter((q) => q.verificacao === "#fonte-confirmada").length;
+    const withUso = filtered.filter((q) => q.tags.some((t) => t.startsWith("#uso-"))).length;
+    const favorited = filtered.filter((q) => state.favorites.has(q.id)).length;
+
+    /* KPIs */
+    dom.statsKpis.textContent = "";
+    const kpis = [
+      { value: shown, label: shown === total ? "Citações no recorte" : `Recorte de ${total}` },
+      { value: `${Math.round((confirmed / (shown || 1)) * 100)}%`, label: "Fonte confirmada" },
+      { value: withUso, label: "Com orientação de uso" },
+      { value: favorited, label: "Favoritas neste recorte" },
+    ];
+    for (const item of kpis) {
+      const card = document.createElement("div");
+      card.className = "kpi-card";
+      const val = document.createElement("span");
+      val.className = "kpi-value";
+      val.textContent = String(item.value);
+      const lbl = document.createElement("span");
+      lbl.className = "kpi-label";
+      lbl.textContent = item.label;
+      card.appendChild(val);
+      card.appendChild(lbl);
+      dom.statsKpis.appendChild(card);
+    }
+
+    /* Helper de barras */
+    const renderBars = (container, entries, opts = {}) => {
+      container.textContent = "";
+      const { limit = 20, tone = "", formatLabel = (k) => k, emptyText = "Sem dados no recorte atual." } = opts;
+      if (entries.length === 0) {
+        const p = document.createElement("p");
+        p.className = "stats-empty";
+        p.textContent = emptyText;
+        container.appendChild(p);
+        return;
+      }
+      const max = Math.max(...entries.map(([, v]) => v)) || 1;
+      for (const [key, value] of entries.slice(0, limit)) {
+        const row = document.createElement("div");
+        row.className = "stats-bar-row";
+
+        const label = document.createElement("span");
+        label.className = "stats-bar-label";
+        label.textContent = formatLabel(key);
+        label.title = formatLabel(key);
+
+        const track = document.createElement("div");
+        track.className = "stats-bar-track";
+        const fill = document.createElement("div");
+        fill.className = `stats-bar-fill${tone ? ` ${tone}` : ""}`;
+        fill.style.width = `${Math.max(2, Math.round((value / max) * 100))}%`;
+        track.appendChild(fill);
+
+        const val = document.createElement("span");
+        val.className = "stats-bar-value";
+        val.textContent = String(value);
+
+        row.appendChild(label);
+        row.appendChild(track);
+        row.appendChild(val);
+        container.appendChild(row);
+      }
+    };
+
+    const sortedEntries = (map, compareFn) => [...map.entries()].sort(compareFn || ((a, b) => b[1] - a[1]));
+
+    /* Eixos */
+    renderBars(dom.statsAxes, sortedEntries(countBy(filtered, (q) => q.eixo)));
+
+    /* Uso na redação */
+    const usoOrder = ["#uso-introducao", "#uso-tese", "#uso-desenvolvimento", "#uso-contrargumento", "#uso-conclusao"];
+    const usoMap = countBy(filtered, (q) => q.tags.filter((t) => t.startsWith("#uso-")));
+    renderBars(
+      dom.statsUsage,
+      usoOrder.filter((t) => usoMap.has(t)).map((t) => [t, usoMap.get(t)]),
+      { formatLabel: (t) => formatTagLabel(t) }
+    );
+
+    /* Tipos de repertório */
+    const tipoMap = countBy(filtered, (q) => q.tags.find((t) => t.startsWith("#tipo-")));
+    renderBars(dom.statsTypes, sortedEntries(tipoMap), { formatLabel: (t) => formatTagLabel(t) });
+
+    /* Verificação */
+    const verifMap = countBy(filtered, (q) => q.verificacao);
+    renderBars(
+      dom.statsVerif,
+      [
+        ["#fonte-confirmada", verifMap.get("#fonte-confirmada") || 0],
+        ["#verificar-fonte", verifMap.get("#verificar-fonte") || 0],
+      ],
+      { formatLabel: (t) => formatTagLabel(t), tone: "" }
+    );
+    /* Cor própria por categoria */
+    const verifRows = dom.statsVerif.querySelectorAll(".stats-bar-fill");
+    if (verifRows[0]) verifRows[0].classList.add("is-success");
+    if (verifRows[1]) verifRows[1].classList.add("is-warning");
+
+    /* Autores mais frequentes */
+    renderBars(dom.statsAuthors, sortedEntries(countBy(filtered, (q) => q.autor)), { limit: 10 });
+
+    /* SRS */
+    const srsMap = new Map([
+      ["Dominadas", 0],
+      ["Para revisar", 0],
+      ["Não estudadas", 0],
+    ]);
+    for (const q of filtered) {
+      const status = getSrsStatus(q.id);
+      if (status === "known") srsMap.set("Dominadas", srsMap.get("Dominadas") + 1);
+      else if (status === "due") srsMap.set("Para revisar", srsMap.get("Para revisar") + 1);
+      else srsMap.set("Não estudadas", srsMap.get("Não estudadas") + 1);
+    }
+    renderBars(dom.statsSrs, [...srsMap.entries()]);
+    const srsRows = dom.statsSrs.querySelectorAll(".stats-bar-fill");
+    if (srsRows[0]) srsRows[0].classList.add("is-success");
+    if (srsRows[1]) srsRows[1].classList.add("is-warning");
+  }
+
+  function downloadStatsCsv() {
+    const esc = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const header = [
+      "ID",
+      "Eixo",
+      "Autor",
+      "Fonte",
+      "Ano",
+      "Pagina",
+      "Conceito-chave",
+      "Uso na redacao",
+      "Tipo",
+      "Verificacao",
+      "Favorita",
+      "Status SRS",
+      "Revisoes",
+      "Proxima revisao",
+      "Citacao",
+    ];
+    const rows = state.filteredQuotes.map((q) => {
+      const rec = state.srs[q.id] || {};
+      return [
+        q.id,
+        q.eixo,
+        q.autor,
+        q.fonte,
+        q.ano,
+        q.pagina,
+        q.conceito_chave || q.tema_principal,
+        q.tags.filter((t) => t.startsWith("#uso-")).map((t) => formatTagLabel(t)).join(" / "),
+        q.tags.filter((t) => t.startsWith("#tipo-")).map((t) => formatTagLabel(t)).join(" / "),
+        q.verificacao === "#fonte-confirmada" ? "confirmada" : "verificar",
+        state.favorites.has(q.id) ? "sim" : "nao",
+        getSrsStatus(q.id),
+        rec.reps || 0,
+        rec.nextReviewAt ? new Date(rec.nextReviewAt).toISOString().slice(0, 10) : "",
+        q.citacao,
+      ].map(esc);
+    });
+    // BOM para o Excel abrir acentos corretamente
+    const csv = "\ufeff" + [header.map(esc).join(";"), ...rows.map((r) => r.join(";"))].join("\r\n");
+    downloadFile(`citacoes-${new Date().toISOString().slice(0, 10)}.csv`, csv, "text/csv;charset=utf-8");
+  }
+
   /* Mesa de Redação Drawer */
   function openMesaDrawer() {
     dom.mesaThemeInput.value = state.mesa.theme || state.challenge.prompt || "";
     renderMesaDrawer();
-    dom.mesaDrawer.hidden = false;
+    openModal(dom.mesaDrawer);
   }
 
   function getMesaQuotes() {
@@ -1617,6 +1870,32 @@
         const authorCred = quote.autor_info ? ` — ${quote.autor_info}` : "";
         pMeta.textContent = `${quote.id} · ${quote.autor}${authorCred} (${quote.conceito_chave || quote.tema_principal})`;
         card.appendChild(pMeta);
+
+        const pSource = document.createElement("div");
+        pSource.className = "mesa-slot-source";
+        const srcFull = formatSourceFull(quote);
+        pSource.textContent = srcFull ? `Fonte: ${srcFull}` : "Fonte não informada";
+        card.appendChild(pSource);
+
+        const abnt = formatAbntReference(quote);
+        if (abnt) {
+          const pAbnt = document.createElement("div");
+          pAbnt.className = "mesa-slot-abnt";
+          const abntLabel = document.createElement("span");
+          abntLabel.className = "mesa-slot-abnt-label";
+          abntLabel.textContent = "ABNT";
+          const abntText = document.createElement("span");
+          abntText.textContent = abnt;
+          const abntCopy = document.createElement("button");
+          abntCopy.type = "button";
+          abntCopy.className = "btn-link";
+          abntCopy.textContent = "copiar";
+          abntCopy.addEventListener("click", () => copyToClipboard(abnt, null, "Referência ABNT copiada!"));
+          pAbnt.appendChild(abntLabel);
+          pAbnt.appendChild(abntText);
+          pAbnt.appendChild(abntCopy);
+          card.appendChild(pAbnt);
+        }
       } else {
         card.appendChild(header);
         const hint = document.createElement("p");
@@ -1642,6 +1921,8 @@
       const authorLabel = quote.autor_info ? `${quote.autor} (${quote.autor_info})` : quote.autor;
       lines.push(`- **Repertório (${quote.id} — ${quote.eixo}):** “${quote.citacao}”`);
       lines.push(`- **Autor/Fonte:** ${authorLabel}${src ? ` · ${src}` : ""}`);
+      const abnt = formatAbntReference(quote);
+      if (abnt) lines.push(`- **Referência (ABNT):** ${abnt}`);
       lines.push(`- **Modelo na redação:** ${formatEssayQuote(quote)}`);
       lines.push(`- **Conceito-chave:** ${quote.conceito_chave || quote.tema_principal}`);
       lines.push(`- **Como aplicar:** ${quote.como_usar}`, "");
@@ -1747,7 +2028,7 @@
     dom.flashcardDeckInfo.textContent = `${state.flashcards.deck.length} carta(s) no baralho atual`;
     dom.fcStage.hidden = false;
     dom.fcSummary.hidden = true;
-    dom.flashcardModal.hidden = false;
+    openModal(dom.flashcardModal);
     renderFlashcard();
   }
 
@@ -1925,7 +2206,7 @@
       btn.className = "btn btn-sm btn-secondary";
       btn.textContent = "Treinar eixo";
       btn.addEventListener("click", () => {
-        dom.progressModal.hidden = true;
+        closeModal(dom.progressModal);
         startFlashcards(bucket.quotes, "filtered");
       });
 
@@ -1981,7 +2262,8 @@
         .map((q) => {
           const src = formatSourceFull(q);
           const authorCred = q.autor_info ? ` (${q.autor_info})` : "";
-          return `[${q.id} · ${q.eixo}] “${q.citacao}”\nAutor: ${q.autor}${authorCred}${src ? ` — ${src}` : ""}\nModelo na redação: ${formatEssayQuote(q)}\nConceito-chave: ${q.conceito_chave || q.tema_principal}\nTema: ${q.tema_principal}\nComo usar: ${q.como_usar}\nTags: ${q.tags.join(" ")}\n`;
+          const abnt = formatAbntReference(q);
+          return `[${q.id} · ${q.eixo}] “${q.citacao}”\nAutor: ${q.autor}${authorCred}${src ? ` — ${src}` : ""}${abnt ? `\nReferência (ABNT): ${abnt}` : ""}\nModelo na redação: ${formatEssayQuote(q)}\nConceito-chave: ${q.conceito_chave || q.tema_principal}\nTema: ${q.tema_principal}\nComo usar: ${q.como_usar}\nTags: ${q.tags.join(" ")}\n`;
         })
         .join("\n----------------------------------------\n\n");
     }
@@ -2187,14 +2469,88 @@
 
   /* View & Events */
   function setView(view) {
+    if (view !== "stats") state.lastView = view;
     state.view = view;
     localStorage.setItem(STORAGE_KEYS.view, view);
-    const isCards = view === "cards";
-    dom.btnViewCards.classList.toggle("active", isCards);
-    dom.btnViewCards.setAttribute("aria-pressed", String(isCards));
-    dom.btnViewTable.classList.toggle("active", !isCards);
-    dom.btnViewTable.setAttribute("aria-pressed", String(!isCards));
+    const views = [
+      ["cards", dom.btnViewCards],
+      ["table", dom.btnViewTable],
+      ["stats", dom.btnViewStats],
+    ];
+    for (const [name, btn] of views) {
+      if (!btn) continue;
+      const isActive = view === name;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    }
     applyFilters();
+    // Ao trocar de visão, mantém o foco no painel de resultados
+    if (view === "stats") dom.statsView.focus();
+    else if (view === "table") dom.tableWrapper.focus();
+    else dom.cardsGrid.focus();
+  }
+
+  /* Modal layer manager: foco preso no diálogo, Escape fecha e o foco volta
+     ao elemento que abriu o modal. */
+  const modalStack = [];
+
+  const FOCUSABLE_SELECTOR = [
+    "a[href]",
+    "button:not([disabled])",
+    "input:not([disabled]):not([type='hidden'])",
+    "select:not([disabled])",
+    "textarea:not([disabled])",
+    "[tabindex]:not([tabindex='-1'])",
+  ].join(",");
+
+  function getFocusable(container) {
+    return [...container.querySelectorAll(FOCUSABLE_SELECTOR)].filter(
+      (el) => !el.hidden && el.getClientRects().length > 0
+    );
+  }
+
+  function openModal(el) {
+    if (!el || !el.hidden) return;
+    modalStack.push({ el, previous: document.activeElement });
+    el.hidden = false;
+    const focusables = getFocusable(el);
+    const target = el.querySelector("[autofocus]") || focusables[0] || el;
+    if (target !== el && typeof target.focus === "function") target.focus();
+    else {
+      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+      el.focus();
+    }
+  }
+
+  function closeModal(el) {
+    if (!el) return;
+    el.hidden = true;
+    const idx = modalStack.findIndex((entry) => entry.el === el);
+    if (idx === -1) return;
+    const [{ previous }] = modalStack.splice(idx, 1);
+    if (previous && typeof previous.focus === "function" && previous.isConnected) {
+      previous.focus();
+    }
+  }
+
+  function closeTopModal() {
+    const top = modalStack[modalStack.length - 1];
+    if (top) closeModal(top.el);
+  }
+
+  function trapModalFocus(el, e) {
+    if (e.key !== "Tab") return;
+    const focusables = getFocusable(el);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === el)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 
   function bindEvents() {
@@ -2268,6 +2624,8 @@
 
     dom.btnViewCards.addEventListener("click", () => setView("cards"));
     dom.btnViewTable.addEventListener("click", () => setView("table"));
+    dom.btnViewStats.addEventListener("click", () => setView("stats"));
+    dom.btnStatsExport.addEventListener("click", downloadStatsCsv);
 
     dom.quotesTable.querySelectorAll("thead th.sortable").forEach((th) => {
       th.addEventListener("click", () => {
@@ -2284,9 +2642,9 @@
 
     /* Mesa de Redação */
     dom.btnOpenMesa.addEventListener("click", openMesaDrawer);
-    dom.btnCloseMesa.addEventListener("click", () => { dom.mesaDrawer.hidden = true; });
+    dom.btnCloseMesa.addEventListener("click", () => closeModal(dom.mesaDrawer));
     dom.mesaDrawer.addEventListener("click", (e) => {
-      if (e.target === dom.mesaDrawer) dom.mesaDrawer.hidden = true;
+      if (e.target === dom.mesaDrawer) closeModal(dom.mesaDrawer);
     });
     dom.mesaThemeInput.addEventListener("input", (e) => {
       state.mesa.theme = e.target.value;
@@ -2351,7 +2709,7 @@
     /* Flashcards */
     dom.btnStartFlashcards.addEventListener("click", () => startFlashcards(null, "filtered"));
     dom.fcDeckSource.addEventListener("change", (e) => startFlashcards(null, e.target.value));
-    dom.btnCloseFlashcards.addEventListener("click", () => { dom.flashcardModal.hidden = true; });
+    dom.btnCloseFlashcards.addEventListener("click", () => closeModal(dom.flashcardModal));
     dom.btnShuffleDeck.addEventListener("click", () => startFlashcards(state.flashcards.deck));
     dom.btnFcReveal.addEventListener("click", revealFlashcard);
     dom.btnFcKnown.addEventListener("click", () => evaluateFlashcard(true));
@@ -2365,17 +2723,17 @@
       const reviewDeck = state.flashcards.deck.filter((q) => state.flashcards.reviewIds.has(q.id));
       startFlashcards(reviewDeck);
     });
-    dom.btnFcFinish.addEventListener("click", () => { dom.flashcardModal.hidden = true; });
+    dom.btnFcFinish.addEventListener("click", () => closeModal(dom.flashcardModal));
 
     /* Progress & SRS Modal */
     dom.btnOpenProgress.addEventListener("click", () => {
       renderProgressModal();
-      dom.progressModal.hidden = false;
+      openModal(dom.progressModal);
     });
-    dom.btnCloseProgress.addEventListener("click", () => { dom.progressModal.hidden = true; });
-    dom.btnCloseProgressFooter.addEventListener("click", () => { dom.progressModal.hidden = true; });
+    dom.btnCloseProgress.addEventListener("click", () => closeModal(dom.progressModal));
+    dom.btnCloseProgressFooter.addEventListener("click", () => closeModal(dom.progressModal));
     dom.btnTrainDueFromProgress.addEventListener("click", () => {
-      dom.progressModal.hidden = true;
+      closeModal(dom.progressModal);
       startFlashcards(null, "due");
     });
     dom.btnResetSrs.addEventListener("click", () => {
@@ -2397,9 +2755,9 @@
       dom.exportScope.options[3].textContent = `Pool completo (${state.allQuotes.length})`;
       updateExportPreview();
       renderBackupSummary();
-      dom.exportModal.hidden = false;
+      openModal(dom.exportModal);
     });
-    dom.btnCloseExport.addEventListener("click", () => { dom.exportModal.hidden = true; });
+    dom.btnCloseExport.addEventListener("click", () => closeModal(dom.exportModal));
     dom.tabExportQuotes.addEventListener("click", () => {
       dom.tabExportQuotes.classList.add("active");
       dom.tabExportQuotes.setAttribute("aria-selected", "true");
@@ -2456,9 +2814,9 @@
     dom.btnOpenNewModal.addEventListener("click", () => {
       renderLocalDraftsInfo();
       updateNewQuotePreview();
-      dom.newQuoteModal.hidden = false;
+      openModal(dom.newQuoteModal);
     });
-    dom.btnCloseNewQuote.addEventListener("click", () => { dom.newQuoteModal.hidden = true; });
+    dom.btnCloseNewQuote.addEventListener("click", () => closeModal(dom.newQuoteModal));
     dom.nqEixo.addEventListener("change", (e) => {
       if (!dom.nqId.value.trim()) suggestNextIdForEixo(e.target.value);
       updateNewQuotePreview();
@@ -2486,7 +2844,7 @@
     /* Backdrop closes */
     [dom.flashcardModal, dom.progressModal, dom.exportModal, dom.newQuoteModal].forEach((backdrop) => {
       backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop) backdrop.hidden = true;
+        if (e.target === backdrop) closeModal(backdrop);
       });
     });
 
@@ -2522,11 +2880,17 @@
 
     /* Keyboard Shortcuts */
     document.addEventListener("keydown", (e) => {
-      if (!dom.flashcardModal.hidden) {
+      const topModal = modalStack[modalStack.length - 1];
+      if (topModal) {
         if (e.key === "Escape") {
-          dom.flashcardModal.hidden = true;
+          e.preventDefault();
+          closeTopModal();
           return;
         }
+        trapModalFocus(topModal.el, e);
+      }
+
+      if (!dom.flashcardModal.hidden) {
         if (dom.fcStage.hidden) return;
         if (e.key === " " || e.key === "Enter") {
           if (!state.flashcards.revealed) {
@@ -2550,12 +2914,6 @@
         !dom.progressModal.hidden ||
         !dom.mesaDrawer.hidden
       ) {
-        if (e.key === "Escape") {
-          dom.exportModal.hidden = true;
-          dom.newQuoteModal.hidden = true;
-          dom.progressModal.hidden = true;
-          dom.mesaDrawer.hidden = true;
-        }
         return;
       }
 
@@ -2610,4 +2968,28 @@
   }
 
   document.addEventListener("DOMContentLoaded", init);
+
+  // Exposto apenas em execução fora do navegador (testes automatizados).
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports.__test__ = {
+      formatAbntReference,
+      formatEssayQuote,
+      formatQuoteForCopy,
+      formatMesaMarkdown,
+      normalizeText,
+      formatTagLabel,
+      formatSourceFull,
+    };
+  }
+  if (typeof window !== "undefined") {
+    window.__citacoesTestApi = {
+      formatAbntReference,
+      formatEssayQuote,
+      formatQuoteForCopy,
+      formatMesaMarkdown,
+      normalizeText,
+      formatTagLabel,
+      formatSourceFull,
+    };
+  }
 })();

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
-import { buildCitationsFromMarkdown, loadAuthorsMetadata } from "./sync-markdown.mjs";
+import { buildCitationsFromMarkdown, loadAuthorsMetadata, parseMarkdownFile } from "./sync-markdown.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const JSON_PATH = path.join(ROOT, "citacoes.json");
@@ -122,6 +122,47 @@ function main() {
         errors.push(
           "citacoes.json está fora de sincronia com dados/*.md / dados/autores.json. Execute `node scripts/sync-markdown.mjs`."
         );
+      }
+
+      // Round-trip: o Markdown exportado pelo próprio painel (10 colunas, com "Eixo")
+      // precisa ser lido corretamente pelo parser, senão o usuário exporta um arquivo
+      // que não pode ser reimportado em dados/*.md.
+      const header =
+        "| ID | Eixo | Citação | Autor | Fonte/Ano | Conceito-chave | Tags | Tema principal | Como usar na redação | Verificação |\n" +
+        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |";
+      const rows = data.map((q) => {
+        const src = [q.fonte, q.ano ? `(${[q.ano, q.pagina].filter(Boolean).join(", ")})` : ""]
+          .filter(Boolean)
+          .join(" ");
+        return `| ${q.id} | ${q.eixo} | “${q.citacao}” | ${q.autor} | ${src || "-"} | ${q.conceito_chave} | ${q.tags.join(" ")} | ${q.tema_principal} | ${q.como_usar} | ${q.verificacao} |`;
+      });
+      const tmpFile = path.join(ROOT, ".export-roundtrip.tmp.md");
+      fs.writeFileSync(tmpFile, `### EIXO: Educação\n\n${header}\n${rows.join("\n")}\n`, "utf8");
+      try {
+        const reparsed = parseMarkdownFile(tmpFile);
+        if (reparsed.length !== data.length) {
+          errors.push(
+            `Round-trip da exportação: esperadas ${data.length} linhas, o parser reconheceu ${reparsed.length}.`
+          );
+        }
+        const byId = new Map(reparsed.map((r) => [r.id, r]));
+        for (const q of data) {
+          const r = byId.get(q.id);
+          if (!r) continue;
+          const problems = [];
+          if (r.citacao !== q.citacao) problems.push("citação");
+          if (r.autor !== q.autor) problems.push("autor");
+          if (r.conceito_chave !== q.conceito_chave) problems.push("conceito-chave");
+          if (r.tema_principal !== q.tema_principal) problems.push("tema principal");
+          if (r.como_usar !== q.como_usar) problems.push("como usar");
+          if (r.verificacao !== q.verificacao) problems.push("verificação");
+          if (JSON.stringify(r.tags) !== JSON.stringify(q.tags)) problems.push("tags");
+          if (problems.length > 0) {
+            errors.push(`[${q.id}] Round-trip da exportação perdeu/alterou: ${problems.join(", ")}.`);
+          }
+        }
+      } finally {
+        fs.rmSync(tmpFile, { force: true });
       }
     } catch (err) {
       errors.push(`Falha ao verificar sincronia com dados/*.md: ${err.message}`);

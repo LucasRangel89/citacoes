@@ -1,0 +1,245 @@
+#!/usr/bin/env node
+/**
+ * Testes automatizados do Banco de Citações.
+ *
+ * - Testes de unidade sobre os formatadores (ABNT, citação para redação etc.).
+ * - Teste de fumaça da interface com DOM simulado: carrega index.html + app.js,
+ *   injeta citacoes.json e verifica busca, favoritos, Mesa, estatísticas e
+ *   o comportamento de acessibilidade dos modais (foco, Escape e retorno).
+ *
+ * Uso: node --test tests/
+ */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const CITACOES = JSON.parse(fs.readFileSync(path.join(ROOT, "citacoes.json"), "utf8"));
+const byId = new Map(CITACOES.map((q) => [q.id, q]));
+
+let JSDOM = null;
+let VirtualConsole = null;
+try {
+  ({ JSDOM, VirtualConsole } = await import("jsdom"));
+} catch {
+  console.warn("[testes] jsdom não está instalado; os testes de interface serão ignorados.");
+}
+
+/* ------------------------------------------------------------------ */
+/* Unidade: formatadores                                               */
+/* ------------------------------------------------------------------ */
+
+let helpersCache = null;
+
+function testableApi() {
+  if (helpersCache) return helpersCache;
+  const { window } = buildAppWindow();
+  // O app roda no DOMContentLoaded; aqui só precisamos dos formatadores.
+  helpersCache = window.__citacoesTestApi;
+  assert.ok(helpersCache, "o app não expôs os formatadores para teste");
+  return helpersCache;
+}
+
+test("normalizeText ignora acentos e caixa", () => {
+  const { normalizeText } = testableApi();
+  assert.equal(normalizeText("Educação ÉTICA"), "educacao etica");
+});
+
+test("formatTagLabel traduz tags conhecidas e desconhecidas", () => {
+  const { formatTagLabel } = testableApi();
+  assert.equal(formatTagLabel("#uso-tese"), "Tese");
+  assert.equal(formatTagLabel("#tema-urbanismo-moradia"), "Urbanismo Moradia");
+});
+
+test("formatSourceFull junta fonte, ano e página", () => {
+  const { formatSourceFull } = testableApi();
+  assert.equal(formatSourceFull(byId.get("EDU01")), "Sobre a Pedagogia (1999, p. 32)");
+});
+
+test("referência ABNT de pessoa e de norma", () => {
+  const { formatAbntReference } = testableApi();
+  assert.equal(formatAbntReference(byId.get("EDU01")), "IMMANUEL KANT. Sobre a Pedagogia, 1999. p. 32.");
+  assert.equal(
+    formatAbntReference(byId.get("EDU07")),
+    "BRASIL. Constituição Federal de 1988, art. 205."
+  );
+  const onu = formatAbntReference(byId.get("IDO15"));
+  assert.match(onu, /^ORGANIZAÇÃO DAS NAÇÕES UNIDAS \(ONU\)\./);
+});
+
+test("citação para redação remove marcações de paráfrase e alusão", () => {
+  const { formatEssayQuote } = testableApi();
+  const allusions = CITACOES.filter((q) => /\(Alusão literária\)$/i.test(q.citacao));
+  assert.ok(allusions.length > 0, "a base deve conter alusões literárias");
+  for (const q of allusions) {
+    const out = formatEssayQuote(q);
+    assert.ok(!/Alusão literária/.test(out), `${q.id} manteve a marcação de alusão`);
+    assert.ok(out.length > 20, `${q.id} gerou citação vazia`);
+  }
+  const paraphrasis = CITACOES.filter((q) => /\(Paráfrase conceitual\)$/i.test(q.citacao));
+  for (const q of paraphrasis) {
+    assert.ok(
+      !/Paráfrase conceitual/.test(formatEssayQuote(q)),
+      `${q.id} manteve a marcação de paráfrase`
+    );
+  }
+});
+
+test("cada citação gera texto para redação sem campos vazios", () => {
+  const { formatEssayQuote } = testableApi();
+  for (const q of CITACOES) {
+    const out = formatEssayQuote(q);
+    assert.ok(out && out.length > 10, `${q.id} gerou saída vazia`);
+    assert.ok(!/undefined|\[object|NaN/.test(out), `${q.id} gerou saída inválida: ${out}`);
+  }
+});
+
+test("toda citação tem ano ou fonte com data identificável", () => {
+  const semAno = CITACOES.filter((q) => !q.ano);
+  // Histórico: 22 itens sem ano antes da correção do parser; agora os anos
+  // presentes no texto da fonte são extraídos automaticamente.
+  assert.ok(semAno.length <= 19, `esperado no máximo 19 itens sem ano, obtidos ${semAno.length}`);
+  for (const id of ["CUL10", "IDO12", "URB09", "IDO15", "DDH09"]) {
+    assert.ok(byId.get(id).ano, `${id} deveria ter ano extraído da fonte`);
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* Interface: DOM simulado                                             */
+/* ------------------------------------------------------------------ */
+
+function buildAppWindow() {
+  const virtualConsole = new VirtualConsole();
+  const errors = [];
+  virtualConsole.on("jsdomError", (e) => errors.push(`jsdomError: ${e.message}`));
+  virtualConsole.on("error", (...args) => errors.push(`console.error: ${args.join(" ")}`));
+
+  const dom = new JSDOM(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), {
+    url: "https://example.test/citacoes/",
+    runScripts: "outside-only",
+    pretendToBeVisual: true,
+    virtualConsole,
+  });
+  const { window } = dom;
+  window.fetch = async (url) => {
+    const rel = String(url).replace(/^\.\//, "");
+    const body = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    return {
+      ok: true,
+      status: 200,
+      json: async () => JSON.parse(body),
+      text: async () => body,
+    };
+  };
+  window.eval(fs.readFileSync(path.join(ROOT, "app.js"), "utf8"));
+  return { dom, window, errors };
+}
+
+async function appContext() {
+  if (!JSDOM) return { dom: null, window: null, document: null };
+  if (appContext.cache) return appContext.cache;
+
+  const { dom, window, errors } = buildAppWindow();
+  window.document.dispatchEvent(new window.Event("DOMContentLoaded"));
+
+  const waitFor = async (predicate, timeout = 3000) => {
+    const started = Date.now();
+    while (Date.now() - started < timeout) {
+      if (predicate()) return true;
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    return false;
+  };
+  const loaded = await waitFor(
+    () => window.document.getElementById("cardsGrid").children.length > 0
+  );
+  assert.ok(loaded, "o painel não renderizou os cartões no tempo esperado");
+
+  appContext.cache = { dom, window, document: window.document, errors, testApi: window.__citacoesTestApi || {} };
+  return appContext.cache;
+}
+
+test("renderiza o acervo completo e mostra o total", async () => {
+  if (!JSDOM) return;
+  const { document } = await appContext();
+  assert.equal(document.querySelectorAll("#cardsGrid .quote-card").length, CITACOES.length);
+  assert.match(document.getElementById("poolBadge").textContent, /255 citações/);
+  assert.equal(document.getElementById("resultsCounter").textContent.trim(), "Exibindo todas as 255 citações");
+});
+
+test("busca textual atualiza contagem e URL", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+  const input = document.getElementById("searchInput");
+  input.value = "kant";
+  input.dispatchEvent(new window.Event("input", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 50));
+  assert.match(document.getElementById("resultsCounter").textContent, /Exibindo 5 de 255/);
+  assert.match(window.location.search, /q=kant/);
+  input.value = "";
+  input.dispatchEvent(new window.Event("input", { bubbles: true }));
+});
+
+test("favoritar persiste no localStorage", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+  const firstCard = document.querySelector("#cardsGrid .quote-card");
+  const favBtn = firstCard.querySelector("button[aria-label*='favoritos'], button[aria-label*='Favoritar']");
+  assert.ok(favBtn, "botão de favorito não encontrado");
+  favBtn.click();
+  await new Promise((r) => setTimeout(r, 30));
+  const saved = JSON.parse(window.localStorage.getItem("citacoes_favoritas_v1") || "[]");
+  assert.ok(saved.length >= 1, "favorito não foi salvo");
+  assert.ok(document.getElementById("favoritesCount").textContent.length > 0);
+});
+
+test("adiciona citação à Mesa de Redação", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+  const card = document.querySelector("#cardsGrid .quote-card");
+  const mesaBtn = [...card.querySelectorAll("button")].find((b) => /mesa/i.test(b.textContent));
+  assert.ok(mesaBtn, "botão + Mesa não encontrado");
+  mesaBtn.click();
+  await new Promise((r) => setTimeout(r, 30));
+  assert.match(document.getElementById("mesaCount").textContent, /^[1-4]\/4$/);
+});
+
+test("visão de estatísticas renderiza KPIs e gráficos", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+  document.getElementById("btnViewStats").click();
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(document.getElementById("statsView").hidden, false);
+  assert.ok(document.querySelectorAll("#statsKpis .kpi-card").length >= 4);
+  assert.ok(document.querySelectorAll("#statsAxes .stats-bar-row").length >= 15);
+  assert.ok(document.querySelectorAll("#statsUsage .stats-bar-row").length >= 4);
+  assert.match(window.location.search, /view=stats/);
+  document.getElementById("btnViewCards").click();
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(document.getElementById("statsView").hidden, true);
+});
+
+test("modal devolve o foco ao fechar e Escape fecha o diálogo", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+  const opener = document.getElementById("btnOpenProgress");
+  opener.focus();
+  opener.click();
+  await new Promise((r) => setTimeout(r, 30));
+  const modal = document.getElementById("progressModal");
+  assert.equal(modal.hidden, false, "modal não abriu");
+  assert.ok(modal.contains(document.activeElement), "foco não foi para dentro do modal");
+
+  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(modal.hidden, true, "Escape não fechou o modal");
+  assert.equal(document.activeElement, opener, "o foco não voltou ao botão de origem");
+});
+
+test("não há erros de console durante a inicialização", async () => {
+  if (!JSDOM) return;
+  const { errors } = await appContext();
+  assert.deepEqual(errors, []);
+});
