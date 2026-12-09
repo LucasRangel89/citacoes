@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
-import { buildCitationsFromMarkdown, loadAuthorsMetadata, parseMarkdownFile } from "./sync-markdown.mjs";
+import {
+  buildCitationsFromMarkdown,
+  deriveTipoCitacao,
+  loadAuthorsMetadata,
+  parseMarkdownFile,
+} from "./sync-markdown.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const JSON_PATH = path.join(ROOT, "citacoes.json");
@@ -79,8 +84,31 @@ function main() {
       seenQuotes.set(normQuote, label);
     }
 
-    if (!["#fonte-confirmada", "#verificar-fonte"].includes(item.verificacao)) {
+    if (!["#fonte-confirmada", "#fonte-conferida", "#verificar-fonte"].includes(item.verificacao)) {
       errors.push(`[${label}] Verificação inválida: ${item.verificacao}`);
+    }
+
+    if (!["literal", "parafrase", "alusao"].includes(item.tipo_citacao)) {
+      errors.push(`[${label}] tipo_citacao inválido: ${item.tipo_citacao}`);
+    } else {
+      const esperado = deriveTipoCitacao(item.citacao);
+      if (item.tipo_citacao !== esperado) {
+        errors.push(
+          `[${label}] tipo_citacao "${item.tipo_citacao}" não corresponde ao texto da citação (esperado "${esperado}").`
+        );
+      }
+      // Uma paráfrase nunca pode ser apresentada como reprodução literal confirmada:
+      // ou o conceito foi conferido na obra (#fonte-conferida) ou ainda falta conferir.
+      if (item.tipo_citacao === "parafrase" && item.verificacao === "#fonte-confirmada") {
+        errors.push(
+          `[${label}] Paráfrase marcada como #fonte-confirmada; use #fonte-conferida ou #verificar-fonte.`
+        );
+      }
+      if (item.tipo_citacao !== "parafrase" && item.verificacao === "#fonte-conferida") {
+        errors.push(
+          `[${label}] #fonte-conferida é exclusivo de paráfrases; citações literais usam #fonte-confirmada.`
+        );
+      }
     }
 
     if (!Array.isArray(item.tags) || item.tags.length === 0) {
@@ -156,6 +184,7 @@ function main() {
           if (r.tema_principal !== q.tema_principal) problems.push("tema principal");
           if (r.como_usar !== q.como_usar) problems.push("como usar");
           if (r.verificacao !== q.verificacao) problems.push("verificação");
+          if (r.tipo_citacao !== q.tipo_citacao) problems.push("tipo_citacao");
           if (JSON.stringify(r.tags) !== JSON.stringify(q.tags)) problems.push("tags");
           if (problems.length > 0) {
             errors.push(`[${q.id}] Round-trip da exportação perdeu/alterou: ${problems.join(", ")}.`);
@@ -182,8 +211,15 @@ function main() {
 
   const eixos = new Set(data.map((d) => d.eixo));
   const confirmedCount = data.filter((d) => d.verificacao === "#fonte-confirmada").length;
+  const checkedCount = data.filter((d) => d.verificacao === "#fonte-conferida").length;
+  const literais = data.filter((d) => d.tipo_citacao === "literal").length;
+  const parafrases = data.filter((d) => d.tipo_citacao === "parafrase").length;
+  const alusoes = data.filter((d) => d.tipo_citacao === "alusao").length;
   console.log(
-    `Validação concluída com sucesso: ${data.length} citações válidas em ${eixos.size} eixos temáticos (${confirmedCount} confirmadas, ${data.length - confirmedCount} para verificação).`
+    `Validação concluída com sucesso: ${data.length} citações válidas em ${eixos.size} eixos temáticos ` +
+      `(${confirmedCount} confirmadas, ${checkedCount} conceitos conferidos, ` +
+      `${data.length - confirmedCount - checkedCount} para verificação; ` +
+      `${literais} literais, ${parafrases} paráfrases, ${alusoes} alusões).`
   );
 }
 

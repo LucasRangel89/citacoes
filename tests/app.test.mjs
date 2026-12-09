@@ -96,6 +96,25 @@ test("cada citação gera texto para redação sem campos vazios", () => {
   }
 });
 
+test("tipo_citacao é coerente com o texto e com o selo de confiança", () => {
+  for (const q of CITACOES) {
+    const marcaParafrase = /\(Paráfrase( conceitual)?\)$/i.test(q.citacao);
+    const marcaAlusao = /\(Alusão literária\)$/i.test(q.citacao);
+    if (marcaParafrase) assert.equal(q.tipo_citacao, "parafrase", `${q.id}`);
+    else if (marcaAlusao) assert.equal(q.tipo_citacao, "alusao", `${q.id}`);
+    else assert.equal(q.tipo_citacao, "literal", `${q.id}`);
+    if (q.tipo_citacao === "parafrase") {
+      assert.ok(
+        ["#fonte-conferida", "#verificar-fonte"].includes(q.verificacao),
+        `${q.id}: paráfrase precisa estar como #fonte-conferida ou #verificar-fonte`
+      );
+    }
+    if (q.verificacao === "#fonte-conferida") {
+      assert.equal(q.tipo_citacao, "parafrase", `${q.id}: #fonte-conferida é só para paráfrases`);
+    }
+  }
+});
+
 test("toda citação tem ano ou fonte com data identificável", () => {
   const semAno = CITACOES.filter((q) => !q.ano);
   // Histórico: 22 itens sem ano antes da correção do parser; agora os anos
@@ -165,8 +184,14 @@ test("renderiza o acervo completo e mostra o total", async () => {
   if (!JSDOM) return;
   const { document } = await appContext();
   assert.equal(document.querySelectorAll("#cardsGrid .quote-card").length, CITACOES.length);
-  assert.match(document.getElementById("poolBadge").textContent, /255 citações/);
-  assert.equal(document.getElementById("resultsCounter").textContent.trim(), "Exibindo todas as 255 citações");
+  const total = CITACOES.length;
+  assert.match(document.getElementById("poolBadge").textContent, new RegExp(`${total} citações`));
+  assert.equal(
+    document.getElementById("resultsCounter").textContent.trim(),
+    `Exibindo todas as ${total} citações`
+  );
+  // selo de natureza do texto em cada cartão
+  assert.equal(document.querySelectorAll("#cardsGrid .tipo-badge").length, total);
 });
 
 test("busca textual atualiza contagem e URL", async () => {
@@ -176,7 +201,7 @@ test("busca textual atualiza contagem e URL", async () => {
   input.value = "kant";
   input.dispatchEvent(new window.Event("input", { bubbles: true }));
   await new Promise((r) => setTimeout(r, 50));
-  assert.match(document.getElementById("resultsCounter").textContent, /Exibindo 5 de 255/);
+  assert.match(document.getElementById("resultsCounter").textContent, new RegExp(`Exibindo 5 de ${CITACOES.length}`));
   assert.match(window.location.search, /q=kant/);
   input.value = "";
   input.dispatchEvent(new window.Event("input", { bubbles: true }));
@@ -221,6 +246,55 @@ test("visão de estatísticas renderiza KPIs e gráficos", async () => {
   assert.equal(document.getElementById("statsView").hidden, true);
 });
 
+test("estatísticas mostram natureza do texto e concursos", async () => {
+  if (!JSDOM) return;
+  const { document } = await appContext();
+  document.getElementById("btnViewStats").click();
+  await new Promise((r) => setTimeout(r, 50));
+  const tipos = document.querySelectorAll("#statsTiposCitacao .stats-bar-row");
+  assert.equal(tipos.length, 3, "deveria listar literal, paráfrase e alusão");
+  const concursos = [...document.querySelectorAll("#statsConcursos .stats-bar-label")].map((el) => el.textContent);
+  assert.ok(concursos.some((t) => /TRT/i.test(t)), `concurso TRT/FCC ausente: ${concursos.join(", ")}`);
+  document.getElementById("btnViewCards").click();
+  await new Promise((r) => setTimeout(r, 30));
+});
+
+test("filtro de natureza do texto restringe e volta ao total", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+  const select = document.getElementById("filterTipoCitacao");
+  const totalAlusoes = CITACOES.filter((q) => q.tipo_citacao === "alusao").length;
+  select.value = "alusao";
+  select.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 50));
+  assert.match(
+    document.getElementById("resultsCounter").textContent,
+    new RegExp(`Exibindo ${totalAlusoes} de ${CITACOES.length}`)
+  );
+  assert.match(window.location.search, /tipo_citacao=alusao/);
+  assert.equal(document.querySelectorAll("#cardsGrid .quote-card").length, totalAlusoes);
+  const chip = [...document.querySelectorAll("#activeFiltersList button")].map((b) => b.textContent).join(" | ");
+  assert.match(chip, /Tipo de citação: Alusão/);
+  select.value = "";
+  select.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(document.querySelectorAll("#cardsGrid .quote-card").length, CITACOES.length);
+});
+
+test("base TRT/FCC tem cobertura mínima de trabalho e administração", () => {
+  const trt = CITACOES.filter((q) => q.tags.includes("#concurso-trt-fcc"));
+  assert.ok(trt.length >= 20, `esperado ao menos 20 citações TRT/FCC, obtidas ${trt.length}`);
+  const eixos = new Set(trt.map((q) => q.eixo));
+  for (const eixo of ["Trabalho", "Administração Pública", "Ética"]) {
+    assert.ok(eixos.has(eixo), `eixo ${eixo} sem citação marcada para o concurso`);
+  }
+  // Todas precisam ser literais e confirmadas, para uso seguro na prova.
+  for (const q of trt) {
+    assert.equal(q.tipo_citacao, "literal", `${q.id} não é literal`);
+    assert.equal(q.verificacao, "#fonte-confirmada", `${q.id} não está confirmada`);
+  }
+});
+
 test("modal devolve o foco ao fechar e Escape fecha o diálogo", async () => {
   if (!JSDOM) return;
   const { document, window } = await appContext();
@@ -242,4 +316,32 @@ test("não há erros de console durante a inicialização", async () => {
   if (!JSDOM) return;
   const { errors } = await appContext();
   assert.deepEqual(errors, []);
+});
+
+test("paráfrase declarada não é apresentada como citação textual", () => {
+  const { formatEssayQuote } = testableApi();
+  const parafrase = CITACOES.find((q) => q.tipo_citacao === "parafrase");
+  assert.ok(parafrase, "acervo deveria conter paráfrases");
+  const texto = formatEssayQuote(parafrase);
+  assert.match(texto, /síntese conceitual, não citação textual/);
+  assert.ok(!texto.includes("“"), `paráfrase não deve vir entre aspas: ${texto}`);
+
+  const literal = CITACOES.find((q) => q.tipo_citacao === "literal" && q.autor_tipo === "pessoa");
+  const textoLiteral = formatEssayQuote(literal);
+  assert.ok(textoLiteral.includes("“"), `citação literal deve vir entre aspas: ${textoLiteral}`);
+});
+
+test("filtro de concurso TRT/FCC aplica recorte na barra de eixos", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+  const totalTrt = CITACOES.filter((q) => q.tags.includes("#concurso-trt-fcc")).length;
+  const botao = [...document.querySelectorAll("#axesStrip button")].find((b) => /Concurso TRT\/FCC/.test(b.textContent));
+  assert.ok(botao, "botão do concurso ausente na barra de eixos");
+  botao.click();
+  await new Promise((r) => setTimeout(r, 50));
+  assert.match(document.getElementById("resultsCounter").textContent, new RegExp(`Exibindo ${totalTrt} de ${CITACOES.length}`));
+  assert.match(window.location.search, /tag=%23concurso-trt-fcc/);
+  botao.click();
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(document.querySelectorAll("#cardsGrid .quote-card").length, CITACOES.length);
 });

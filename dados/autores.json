@@ -798,5 +798,70 @@
     "artigo": "o",
     "info": "sociólogo e filósofo polonês",
     "tipo": "pessoa"
+  },
+  "Consolidação das Leis do Trabalho (CLT — Decreto-Lei nº 5.452)": {
+    "artigo": "a",
+    "tipo": "norma",
+    "info": "diploma que consolida o direito do trabalho brasileiro"
+  },
+  "Lei 6.019/1974 (Trabalho Temporário e Terceirização)": {
+    "artigo": "a",
+    "tipo": "norma",
+    "info": "lei que rege o trabalho temporário e a prestação de serviços a terceiros"
+  },
+  "Lei 9.029/1995 (Discriminação no Trabalho)": {
+    "artigo": "a",
+    "tipo": "norma",
+    "info": "lei que proíbe práticas discriminatórias no acesso e na manutenção do emprego"
+  },
+  "Lei 14.611/2023 (Igualdade Salarial)": {
+    "artigo": "a",
+    "tipo": "norma",
+    "info": "lei da igualdade salarial e de critérios remuneratórios entre mulheres e homens"
+  },
+  "Emenda Constitucional 103/2019 (Previdência)": {
+    "artigo": "a",
+    "tipo": "norma",
+    "info": "reforma da previdência que alterou o regime próprio e o Regime Geral"
+  },
+  "Lei 8.112/1990 (Regime Jurídico dos Servidores)": {
+    "artigo": "a",
+    "tipo": "norma",
+    "info": "regime jurídico dos servidores públicos civis federais"
+  },
+  "Lei 9.784/1999 (Processo Administrativo Federal)": {
+    "artigo": "a",
+    "tipo": "norma",
+    "info": "lei que regula o processo administrativo no âmbito federal"
+  },
+  "Lei 8.429/1992 (Improbidade Administrativa)": {
+    "artigo": "a",
+    "tipo": "norma",
+    "info": "Lei de Improbidade Administrativa, reformada pela Lei 14.230/2021"
+  },
+  "Lei 14.133/2021 (Licitações e Contratos)": {
+    "artigo": "a",
+    "tipo": "norma",
+    "info": "nova Lei de Licitações e Contratos Administrativos"
+  },
+  "Decreto 1.171/1994 (Código de Ética do Servidor Federal)": {
+    "artigo": "o",
+    "tipo": "norma",
+    "info": "Código de Ética Profissional do Servidor Público Civil do Poder Executivo Federal"
+  },
+  "Tribunal Superior do Trabalho (TST)": {
+    "artigo": "o",
+    "tipo": "instituicao",
+    "info": "tribunal de cúpula da Justiça do Trabalho"
+  },
+  "Supremo Tribunal Federal (STF)": {
+    "artigo": "o",
+    "tipo": "instituicao",
+    "info": "guardião da Constituição e órgão de cúpula do Judiciário"
+  },
+  "Decreto 9.571/2018 (Diretrizes Nacionais sobre Empresas e Direitos Humanos)": {
+    "artigo": "o",
+    "tipo": "norma",
+    "info": "diretrizes nacionais sobre empresas e direitos humanos, revogado em 2023 pelo Decreto nº 11.772"
   }
 }

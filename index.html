@@ -16,12 +16,12 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Banco de Citações">
   <meta property="og:title" content="Banco de Citações — Repertório para Redação e Concursos">
-  <meta property="og:description" content="255 citações curadas em 18 eixos temáticos, com filtros, favoritos, Mesa de Redação e estatísticas de uso para o seu concurso.">
+  <meta property="og:description" content="277 citações curadas em 18 eixos temáticos, com recorte para o concurso TRT/FCC, filtros, favoritos, Mesa de Redação e estatísticas de uso.">
   <meta property="og:image" content="icons/icon-512.png">
   <meta property="og:locale" content="pt_BR">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Banco de Citações — Repertório para Redação e Concursos">
-  <meta name="twitter:description" content="255 citações curadas em 18 eixos temáticos, com filtros, favoritos, Mesa de Redação e estatísticas de uso.">
+  <meta name="twitter:description" content="277 citações curadas em 18 eixos temáticos, com recorte para o concurso TRT/FCC, filtros, favoritos, Mesa de Redação e estatísticas de uso.">
   <meta name="twitter:image" content="icons/icon-512.png">
 </head>
 <body>
@@ -198,6 +198,16 @@
             </div>
 
             <div class="facet-field">
+              <label for="filterTipoCitacao">Natureza do texto</label>
+              <select id="filterTipoCitacao">
+                <option value="">Todas</option>
+                <option value="literal">Citação literal</option>
+                <option value="parafrase">Paráfrase conceitual</option>
+                <option value="alusao">Alusão literária</option>
+              </select>
+            </div>
+
+            <div class="facet-field">
               <label for="sortOrder">Ordenar por</label>
               <select id="sortOrder">
                 <option value="default">Eixo e ID (padrão)</option>
@@ -340,6 +350,17 @@
             <section class="stats-card" aria-labelledby="statsVerifTitle">
               <h3 id="statsVerifTitle">Confiabilidade da fonte</h3>
               <div class="stats-bars" id="statsVerif"></div>
+            </section>
+
+            <section class="stats-card" aria-labelledby="statsTiposCitacaoTitle">
+              <h3 id="statsTiposCitacaoTitle">Natureza do texto citado</h3>
+              <div class="stats-bars" id="statsTiposCitacao"></div>
+              <p class="stats-empty" style="margin-top:8px">Paráfrases e alusões não devem ser citadas como reprodução literal na prova.</p>
+            </section>
+
+            <section class="stats-card" aria-labelledby="statsConcursosTitle">
+              <h3 id="statsConcursosTitle">Concursos e bancas</h3>
+              <div class="stats-bars" id="statsConcursos"></div>
             </section>
 
             <section class="stats-card" aria-labelledby="statsAuthorsTitle">
@@ -573,6 +594,7 @@
 
         <div class="modal-footer modal-footer-inline">
           <button type="button" class="btn btn-secondary" id="btnCopyExport">Copiar conteúdo</button>
+          <button type="button" class="btn btn-secondary" id="btnExportCsv" title="Exportar o recorte atual em CSV para Excel/Sheets">Baixar CSV (planilha)</button>
           <button type="button" class="btn btn-primary" id="btnDownloadExport">Baixar arquivo</button>
         </div>
       </div>
@@ -714,7 +736,8 @@
           <div class="form-group">
             <label for="nqVerificacao">Verificação</label>
             <select id="nqVerificacao">
-              <option value="#fonte-confirmada">#fonte-confirmada</option>
+              <option value="#fonte-confirmada">#fonte-confirmada (trecho literal)</option>
+              <option value="#fonte-conferida">#fonte-conferida (conceito)</option>
               <option value="#verificar-fonte">#verificar-fonte</option>
             </select>
           </div>

@@ -535,6 +535,17 @@ a:focus-visible,
   background: var(--primary-soft);
 }
 
+.axis-filter-highlight {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.axis-filter-highlight.active {
+  background: var(--accent);
+  color: #fff;
+}
+
 .axis-filter-btn.active {
   background: var(--primary);
   border-color: var(--primary);
@@ -884,6 +895,12 @@ a:focus-visible,
 .verif-confirmed {
   background: var(--success-soft);
   color: var(--success);
+}
+
+.verif-checked {
+  background: var(--tag-uso-bg);
+  color: var(--tag-uso-fg);
+  border: 1px dashed currentColor;
 }
 
 .verif-pending {
@@ -1974,6 +1991,51 @@ kbd {
   display: none;
 }
 
+/* Selo de natureza do texto */
+.tipo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.verif-badge + .tipo-badge,
+.tipo-badge + .verif-badge {
+  margin-left: 2px;
+}
+
+.td-verif-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.tipo-literal {
+  background: var(--tag-uso-bg);
+  color: var(--tag-uso-fg);
+  border-color: currentColor;
+}
+
+.tipo-parafrase {
+  background: var(--tag-arg-bg);
+  color: var(--tag-arg-fg);
+  border-color: currentColor;
+}
+
+.tipo-alusao {
+  background: var(--tag-tom-bg);
+  color: var(--tag-tom-fg);
+  border-color: currentColor;
+}
+
 /* Mesa: fonte e referência ABNT */
 .mesa-slot-source {
   font-size: 0.8rem;
@@ -2103,6 +2165,10 @@ kbd {
 
 .stats-bar-fill.is-warning {
   background: var(--warning);
+}
+
+.stats-bar-fill.is-info {
+  background: var(--tag-uso-fg);
 }
 
 .stats-bar-value {

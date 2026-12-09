@@ -69,7 +69,10 @@
     "#tom-reflexivo": "Reflexivo",
 
     "#fonte-confirmada": "Fonte confirmada",
+    "#fonte-conferida": "Conceito conferido na obra",
     "#verificar-fonte": "Verificar fonte",
+
+    "#concurso-trt-fcc": "Concurso TRT/FCC",
   };
 
   const state = {
@@ -86,6 +89,7 @@
     tom: "",
     autor: "",
     verificacao: "",
+    tipoCitacao: "",
     extraTag: "",
     onlyFavorites: false,
 
@@ -161,6 +165,7 @@
       "filterTom",
       "filterAutor",
       "filterVerificacao",
+      "filterTipoCitacao", "btnExportCsv",
       "sortOrder",
       "activeFiltersBar",
       "activeFiltersList",
@@ -180,6 +185,8 @@
       "statsVerif",
       "statsAuthors",
       "statsSrs",
+      "statsTiposCitacao",
+      "statsConcursos",
       "btnStatsExport",
       "simuladoBanner",
       "btnRevealAll",
@@ -304,6 +311,51 @@
       .join(" ");
   }
 
+  const TIPO_CITACAO_LABELS = {
+    literal: "Literal",
+    parafrase: "Paráfrase",
+    alusao: "Alusão",
+  };
+
+  function formatTipoCitacao(tipo) {
+    return TIPO_CITACAO_LABELS[tipo] || "Literal";
+  }
+
+  const VERIF_LABELS = {
+    "#fonte-confirmada": { texto: "Confirmada", titulo: "Trecho conferido na fonte, pode ser citado entre aspas" },
+    "#fonte-conferida": { texto: "Conceito conferido", titulo: "Conceito conferido na obra; é síntese, não citação literal" },
+    "#verificar-fonte": { texto: "Verificar", titulo: "Fonte ainda não conferida" },
+  };
+
+  function createVerifBadge(verificacao, { short = false } = {}) {
+    const meta = VERIF_LABELS[verificacao] || VERIF_LABELS["#verificar-fonte"];
+    const span = document.createElement("span");
+    const tone =
+      verificacao === "#fonte-confirmada"
+        ? "verif-confirmed"
+        : verificacao === "#fonte-conferida"
+          ? "verif-checked"
+          : "verif-pending";
+    span.className = `verif-badge ${tone}`;
+    span.textContent =
+      verificacao === "#fonte-confirmada" ? (short ? "Confirmada" : "✓ Confirmada") : meta.texto;
+    span.title = meta.titulo;
+    return span;
+  }
+
+  function createTipoBadge(tipo) {
+    const badge = document.createElement("span");
+    badge.className = `tipo-badge tipo-${tipo}`;
+    badge.textContent = formatTipoCitacao(tipo);
+    badge.title =
+      tipo === "literal"
+        ? "Reprodução literal do trecho original"
+        : tipo === "parafrase"
+          ? "Síntese conceitual da obra — não é citação textual"
+          : "Referência interpretativa à obra — não é citação textual";
+    return badge;
+  }
+
   function getTagCategoryClass(tag) {
     if (tag.startsWith("#uso-")) return "tag-uso";
     if (tag.startsWith("#tipo-")) return "tag-tipo";
@@ -397,6 +449,7 @@
     if (params.has("tom")) state.tom = params.get("tom") || "";
     if (params.has("autor")) state.autor = params.get("autor") || "";
     if (params.has("verif")) state.verificacao = params.get("verif") || "";
+    if (params.has("tipo_citacao")) state.tipoCitacao = params.get("tipo_citacao") || "";
     if (params.has("tag")) state.extraTag = params.get("tag") || "";
     if (params.get("fav") === "1") state.onlyFavorites = true;
     if (params.get("simulado") === "1") {
@@ -425,6 +478,7 @@
     if (state.tom) params.set("tom", state.tom);
     if (state.autor) params.set("autor", state.autor);
     if (state.verificacao) params.set("verif", state.verificacao);
+    if (state.tipoCitacao) params.set("tipo_citacao", state.tipoCitacao);
     if (state.extraTag) params.set("tag", state.extraTag);
     if (state.onlyFavorites) params.set("fav", "1");
     if (state.simulado) params.set("simulado", "1");
@@ -562,6 +616,16 @@
     return parts.join(", ");
   }
 
+  function loweredFirst(texto) {
+    const limpo = String(texto || "").trim();
+    if (!limpo) return "";
+    // Mantém siglas e nomes próprios grafados em maiúscula.
+    if (/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{2,}/.test(limpo) && !/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{2,}\s+[a-záéíóúâêôãõç]/.test(limpo)) {
+      return limpo;
+    }
+    return limpo.charAt(0).toLowerCase() + limpo.slice(1);
+  }
+
   function formatEssayQuote(q) {
     const srcInline = formatSourceInline(q);
     const info = (q.autor_info || "").trim();
@@ -580,6 +644,16 @@
       const authorWithInfo = info ? `${q.autor} (${info})` : q.autor;
       const ref = srcInline ? `${srcInline}, de ${authorWithInfo}` : authorWithInfo;
       return `Na obra ${ref}, observa-se que ${lowered}`;
+    }
+
+    if (q.tipo_citacao === "parafrase") {
+      // Paráfrase declarada: o texto é uma síntese conceitual, nunca uma citação textual.
+      const authorWithInfo = info ? `${q.autor} (${info})` : q.autor;
+      const ref = srcInline ? `${srcInline}, de ${authorWithInfo}` : authorWithInfo;
+      return (
+        `A obra ${ref} permite sustentar que ${loweredFirst(cleanQuote)} ` +
+        `(síntese conceitual, não citação textual).`
+      );
     }
 
     if (q.autor_tipo === "norma") {
@@ -649,6 +723,9 @@
       tema_principal: String(item.tema_principal || ""),
       como_usar: String(item.como_usar || ""),
       verificacao: String(item.verificacao || "#fonte-confirmada"),
+      tipo_citacao: ["literal", "parafrase", "alusao"].includes(item.tipo_citacao)
+        ? item.tipo_citacao
+        : "literal",
       _isDraft: Boolean(item._isDraft),
       _order: index,
     };
@@ -844,6 +921,24 @@
     });
     dom.axesStrip.appendChild(allBtn);
 
+    const concursoCount = state.allQuotes.filter((q) => q.tags.includes("#concurso-trt-fcc")).length;
+    if (concursoCount > 0) {
+      const cBtn = document.createElement("button");
+      cBtn.type = "button";
+      cBtn.className = `axis-filter-btn axis-filter-highlight${state.extraTag === "#concurso-trt-fcc" ? " active" : ""}`;
+      cBtn.title = "Citações curadas para provas discursivas do TRT (banca FCC)";
+      cBtn.textContent = "Concurso TRT/FCC ";
+      const cCount = document.createElement("span");
+      cCount.className = "axis-count";
+      cCount.textContent = `(${concursoCount})`;
+      cBtn.appendChild(cCount);
+      cBtn.addEventListener("click", () => {
+        state.extraTag = state.extraTag === "#concurso-trt-fcc" ? "" : "#concurso-trt-fcc";
+        applyFilters();
+      });
+      dom.axesStrip.appendChild(cBtn);
+    }
+
     for (const [eixo, count] of eixoCounts.entries()) {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -877,6 +972,7 @@
       if (state.verificacao && q.verificacao !== state.verificacao && !q.tags.includes(state.verificacao)) {
         return false;
       }
+      if (state.tipoCitacao && q.tipo_citacao !== state.tipoCitacao) return false;
       if (state.extraTag && !q.tags.includes(state.extraTag)) return false;
 
       if (terms.length > 0) {
@@ -972,6 +1068,23 @@
     if (state.autor) {
       active.push({ label: `Autor: ${state.autor}`, clear: () => { state.autor = ""; dom.filterAutor.value = ""; } });
     }
+    if (state.tipoCitacao) {
+      active.push({
+        label: `Tipo de citação: ${formatTipoCitacao(state.tipoCitacao)}`,
+        clear: () => {
+          state.tipoCitacao = "";
+          if (dom.filterTipoCitacao) dom.filterTipoCitacao.value = "";
+        },
+      });
+    }
+    if (state.extraTag) {
+      active.push({
+        label: `Tag: ${state.extraTag}`,
+        clear: () => {
+          state.extraTag = "";
+        },
+      });
+    }
     if (state.verificacao) {
       active.push({ label: `Verificação: ${formatTagLabel(state.verificacao)}`, clear: () => { state.verificacao = ""; dom.filterVerificacao.value = ""; } });
     }
@@ -1004,6 +1117,7 @@
     state.tom = "";
     state.autor = "";
     state.verificacao = "";
+    state.tipoCitacao = "";
     state.extraTag = "";
     state.onlyFavorites = false;
 
@@ -1015,6 +1129,7 @@
     dom.filterTom.value = "";
     dom.filterAutor.value = "";
     dom.filterVerificacao.value = "";
+    if (dom.filterTipoCitacao) dom.filterTipoCitacao.value = "";
     updateFavoritesBadge();
     applyFilters();
   }
@@ -1117,7 +1232,7 @@
       if (matching) {
         state.eixo = state.eixo === matching.eixo ? "" : matching.eixo;
       }
-    } else if (tag === "#fonte-confirmada" || tag === "#verificar-fonte") {
+    } else if (["#fonte-confirmada", "#fonte-conferida", "#verificar-fonte"].includes(tag)) {
       state.verificacao = state.verificacao === tag ? "" : tag;
       dom.filterVerificacao.value = state.verificacao;
     } else {
@@ -1299,12 +1414,8 @@
         }
       }
 
-      const verifSpan = document.createElement("span");
-      const isConfirmed = q.verificacao === "#fonte-confirmada";
-      verifSpan.className = `verif-badge ${isConfirmed ? "verif-confirmed" : "verif-pending"}`;
-      verifSpan.textContent = isConfirmed ? "✓ Confirmada" : "⚠ Verificar";
-      verifSpan.title = q.verificacao;
-      metaLeft.appendChild(verifSpan);
+      metaLeft.appendChild(createTipoBadge(q.tipo_citacao));
+      metaLeft.appendChild(createVerifBadge(q.verificacao));
 
       const actions = document.createElement("div");
       actions.className = "card-actions";
@@ -1563,11 +1674,9 @@
       tr.appendChild(tdTags);
 
       const tdVerif = document.createElement("td");
-      const vSpan = document.createElement("span");
-      const isConfirmed = q.verificacao === "#fonte-confirmada";
-      vSpan.className = `verif-badge ${isConfirmed ? "verif-confirmed" : "verif-pending"}`;
-      vSpan.textContent = isConfirmed ? "Confirmada" : "Verificar";
-      tdVerif.appendChild(vSpan);
+      tdVerif.className = "td-verif-badges";
+      tdVerif.appendChild(createTipoBadge(q.tipo_citacao));
+      tdVerif.appendChild(createVerifBadge(q.verificacao, { short: true }));
       tr.appendChild(tdVerif);
 
       const tdActions = document.createElement("td");
@@ -1625,6 +1734,7 @@
     const total = state.allQuotes.length;
     const shown = filtered.length;
     const confirmed = filtered.filter((q) => q.verificacao === "#fonte-confirmada").length;
+    const checkedConceito = filtered.filter((q) => q.verificacao === "#fonte-conferida").length;
     const withUso = filtered.filter((q) => q.tags.some((t) => t.startsWith("#uso-"))).length;
     const favorited = filtered.filter((q) => state.favorites.has(q.id)).length;
 
@@ -1633,6 +1743,7 @@
     const kpis = [
       { value: shown, label: shown === total ? "Citações no recorte" : `Recorte de ${total}` },
       { value: `${Math.round((confirmed / (shown || 1)) * 100)}%`, label: "Fonte confirmada" },
+      { value: checkedConceito, label: "Conceito conferido" },
       { value: withUso, label: "Com orientação de uso" },
       { value: favorited, label: "Favoritas neste recorte" },
     ];
@@ -1707,12 +1818,40 @@
     const tipoMap = countBy(filtered, (q) => q.tags.find((t) => t.startsWith("#tipo-")));
     renderBars(dom.statsTypes, sortedEntries(tipoMap), { formatLabel: (t) => formatTagLabel(t) });
 
+    /* Natureza do texto (literal / paráfrase / alusão) */
+    if (dom.statsTiposCitacao) {
+      const tipoCitMap = new Map([
+        ["literal", 0],
+        ["parafrase", 0],
+        ["alusao", 0],
+      ]);
+      for (const q of filtered) {
+        tipoCitMap.set(q.tipo_citacao, (tipoCitMap.get(q.tipo_citacao) || 0) + 1);
+      }
+      renderBars(
+        dom.statsTiposCitacao,
+        [...tipoCitMap.entries()].filter(([, v]) => v > 0),
+        { formatLabel: (k) => `${formatTipoCitacao(k)} (${k})` }
+      );
+    }
+
+    /* Concursos / bancas */
+    if (dom.statsConcursos) {
+      const concursosMap = countBy(filtered, (q) =>
+        q.tags.filter((t) => t.startsWith("#concurso-")).map((t) => formatTagLabel(t))
+      );
+      renderBars(dom.statsConcursos, sortedEntries(concursosMap), {
+        emptyText: "Nenhuma citação marcada para um concurso no recorte atual.",
+      });
+    }
+
     /* Verificação */
     const verifMap = countBy(filtered, (q) => q.verificacao);
     renderBars(
       dom.statsVerif,
       [
         ["#fonte-confirmada", verifMap.get("#fonte-confirmada") || 0],
+        ["#fonte-conferida", verifMap.get("#fonte-conferida") || 0],
         ["#verificar-fonte", verifMap.get("#verificar-fonte") || 0],
       ],
       { formatLabel: (t) => formatTagLabel(t), tone: "" }
@@ -1720,7 +1859,8 @@
     /* Cor própria por categoria */
     const verifRows = dom.statsVerif.querySelectorAll(".stats-bar-fill");
     if (verifRows[0]) verifRows[0].classList.add("is-success");
-    if (verifRows[1]) verifRows[1].classList.add("is-warning");
+    if (verifRows[1]) verifRows[1].classList.add("is-info");
+    if (verifRows[2]) verifRows[2].classList.add("is-warning");
 
     /* Autores mais frequentes */
     renderBars(dom.statsAuthors, sortedEntries(countBy(filtered, (q) => q.autor)), { limit: 10 });
@@ -1756,6 +1896,7 @@
       "Uso na redacao",
       "Tipo",
       "Verificacao",
+      "TipoCitacao",
       "Favorita",
       "Status SRS",
       "Revisoes",
@@ -1774,7 +1915,12 @@
         q.conceito_chave || q.tema_principal,
         q.tags.filter((t) => t.startsWith("#uso-")).map((t) => formatTagLabel(t)).join(" / "),
         q.tags.filter((t) => t.startsWith("#tipo-")).map((t) => formatTagLabel(t)).join(" / "),
-        q.verificacao === "#fonte-confirmada" ? "confirmada" : "verificar",
+        q.verificacao === "#fonte-confirmada"
+          ? "confirmada"
+          : q.verificacao === "#fonte-conferida"
+            ? "conceito-conferido"
+            : "verificar",
+        q.tipo_citacao,
         state.favorites.has(q.id) ? "sim" : "nao",
         getSrsStatus(q.id),
         rec.reps || 0,
@@ -2591,6 +2737,7 @@
     dom.filterTom.addEventListener("change", (e) => { state.tom = e.target.value; applyFilters(); });
     dom.filterAutor.addEventListener("change", (e) => { state.autor = e.target.value; applyFilters(); });
     dom.filterVerificacao.addEventListener("change", (e) => { state.verificacao = e.target.value; applyFilters(); });
+    dom.filterTipoCitacao.addEventListener("change", (e) => { state.tipoCitacao = e.target.value; applyFilters(); });
     dom.sortOrder.addEventListener("change", (e) => { state.sortOrder = e.target.value; state.tableSort.col = null; applyFilters(); });
 
     dom.btnClearAllFilters.addEventListener("click", clearAllFilters);
@@ -2626,6 +2773,7 @@
     dom.btnViewTable.addEventListener("click", () => setView("table"));
     dom.btnViewStats.addEventListener("click", () => setView("stats"));
     dom.btnStatsExport.addEventListener("click", downloadStatsCsv);
+    dom.btnExportCsv.addEventListener("click", downloadStatsCsv);
 
     dom.quotesTable.querySelectorAll("thead th.sortable").forEach((th) => {
       th.addEventListener("click", () => {
