@@ -115,14 +115,15 @@ test("tipo_citacao é coerente com o texto e com o selo de confiança", () => {
   }
 });
 
-test("eixos de trabalho, urbanismo, administração e ética não têm fontes pendentes", () => {
-  const eixosConferidos = ["Trabalho", "Urbanismo e Moradia", "Administração Pública", "Ética"];
-  for (const eixo of eixosConferidos) {
-    const pendentes = CITACOES.filter((q) => q.eixo === eixo && q.verificacao === "#verificar-fonte");
-    assert.deepEqual(pendentes.map((q) => q.id), [], `${eixo} ainda tem pendências de fonte`);
-  }
+test("nenhuma citação ficou sem classificação de fonte", () => {
+  const pendentes = CITACOES.filter((q) => q.verificacao === "#verificar-fonte");
+  assert.deepEqual(pendentes.map((q) => q.id), [], "ainda há fontes pendentes de verificação");
   const conferidas = CITACOES.filter((q) => q.verificacao === "#fonte-conferida");
-  assert.ok(conferidas.length >= 20, `esperado ao menos 20 conceitos conferidos, obtidos ${conferidas.length}`);
+  assert.ok(conferidas.length >= 70, `esperado ao menos 70 conceitos conferidos, obtidos ${conferidas.length}`);
+  // Toda paráfrase precisa estar como conceito conferido (nunca "confirmada" nem pendente).
+  for (const q of CITACOES.filter((x) => x.tipo_citacao === "parafrase")) {
+    assert.equal(q.verificacao, "#fonte-conferida", `${q.id}: paráfrase deveria estar como #fonte-conferida`);
+  }
 });
 
 test("toda citação tem ano ou fonte com data identificável", () => {
