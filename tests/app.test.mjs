@@ -115,6 +115,16 @@ test("tipo_citacao é coerente com o texto e com o selo de confiança", () => {
   }
 });
 
+test("eixos de trabalho, urbanismo, administração e ética não têm fontes pendentes", () => {
+  const eixosConferidos = ["Trabalho", "Urbanismo e Moradia", "Administração Pública", "Ética"];
+  for (const eixo of eixosConferidos) {
+    const pendentes = CITACOES.filter((q) => q.eixo === eixo && q.verificacao === "#verificar-fonte");
+    assert.deepEqual(pendentes.map((q) => q.id), [], `${eixo} ainda tem pendências de fonte`);
+  }
+  const conferidas = CITACOES.filter((q) => q.verificacao === "#fonte-conferida");
+  assert.ok(conferidas.length >= 20, `esperado ao menos 20 conceitos conferidos, obtidos ${conferidas.length}`);
+});
+
 test("toda citação tem ano ou fonte com data identificável", () => {
   const semAno = CITACOES.filter((q) => !q.ano);
   // Histórico: 22 itens sem ano antes da correção do parser; agora os anos

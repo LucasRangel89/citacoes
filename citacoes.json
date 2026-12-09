@@ -2719,11 +2719,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-raymundo-faoro",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Patrimonialismo no Brasil",
     "como_usar": "Para explicar raízes históricas do clientelismo, fisiologismo e captura do orçamento público no Brasil.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "jurista, historiador e sociólogo brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -2975,11 +2975,11 @@
       "#uso-tese",
       "#tom-formal",
       "#autor-bandeira-de-mello",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Supremacia do interesse público",
     "como_usar": "Repertório doutrinário essencial para temas de concursos públicos sobre probidade, licitações e deveres dos agentes estatais.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "jurista e administrativista brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -3000,11 +3000,11 @@
       "#uso-contrargumento",
       "#tom-propositivo",
       "#autor-bresser-pereira",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Modernização e governo digital",
     "como_usar": "Para defender desburocratização, avaliação de desempenho de políticas públicas e serviços digitais acessíveis.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "economista, cientista político e ex-ministro brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -3410,11 +3410,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-arendt",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Crítica à obediência acrítica",
     "como_usar": "Fundamental para criticar a naturalização da violência, do preconceito ou da corrupção cotidiana.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofa política alemã de origem judaica",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -3460,11 +3460,11 @@
       "#uso-tese",
       "#tom-reflexivo",
       "#autor-bauman",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Alteridade e compromisso moral",
     "como_usar": "Para sustentar a responsabilidade coletiva diante de grupos vulneráveis em sociedades marcadas pelo individualismo.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "sociólogo e filósofo polonês",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -3485,11 +3485,11 @@
       "#uso-contrargumento",
       "#tom-formal",
       "#autor-weber",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Ética das consequências públicas",
     "como_usar": "Para refutar discursos puramente ideológicos ou irresponsáveis que ignoram impactos concretos das políticas sobre a população.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "sociólogo e jurista alemão",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -3535,11 +3535,11 @@
       "#uso-desenvolvimento",
       "#tom-formal",
       "#autor-john-stuart-mill",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Bem-estar coletivo e decisão",
     "como_usar": "Útil para discutir dilemas bioéticos, alocação de recursos públicos escassos e saúde coletiva.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofo e economista britânico",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -3560,11 +3560,11 @@
       "#uso-conclusao",
       "#tom-reflexivo",
       "#autor-espinosa",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Razão, afetos e liberdade",
     "como_usar": "Para concluir reflexões éticas conectando educação crítica, convivência solidária e superação do ódio social.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "filósofo racionalista neerlandês",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -6558,11 +6558,11 @@
       "#uso-desenvolvimento",
       "#tom-propositivo",
       "#autor-jane-jacobs",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Urbanismo a escala humana",
     "como_usar": "Excelente para defender iluminação pública, calçadas acessíveis, uso misto dos bairros e transporte ativo.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "jornalista e teórica urbana norte-americana",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -6583,11 +6583,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-raquel-rolnik",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Especulação imobiliária e despejos",
     "como_usar": "Para criticar o encarecimento dos aluguéis centrais e defender habitação de interesse social bem localizada.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "arquiteta e urbanista brasileira",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -6608,11 +6608,11 @@
       "#uso-desenvolvimento",
       "#tom-critico",
       "#autor-erminia-maricato",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Cidade formal vs. cidade informal",
     "como_usar": "Repertório brasileiro de referência para explicar deslizamentos em encostas, ocupações precárias e falta de saneamento.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "arquiteta e urbanista brasileira",
     "autor_artigo": "a",
     "autor_tipo": "pessoa"
@@ -6633,11 +6633,11 @@
       "#uso-contrargumento",
       "#tom-critico",
       "#autor-milton-santos",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Crise da mobilidade urbana",
     "como_usar": "Para contrapor investimentos exclusivos em vias para carros à urgência de metrôs, corredores de ônibus e ciclovias.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "geógrafo e intelectual brasileiro",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
@@ -6670,12 +6670,12 @@
   {
     "id": "URB09",
     "eixo": "Urbanismo e Moradia",
-    "citacao": "A inscrição constitucional da moradia como direito social vincula o Poder Público à redução do déficit habitacional e à urbanização de assentamentos precários. (Paráfrase conceitual)",
-    "tipo_citacao": "parafrase",
+    "citacao": "A propriedade urbana cumpre sua função social quando atende às exigências fundamentais de ordenação da cidade expressas no plano diretor.",
+    "tipo_citacao": "literal",
     "autor": "Constituição Federal de 1988",
-    "fonte": "Art. 6º (EC nº 26/2000)",
-    "ano": "2000",
-    "conceito_chave": "Moradia como direito social fundamental",
+    "fonte": "Art. 182, § 2º",
+    "ano": "1988",
+    "conceito_chave": "Função social da propriedade urbana",
     "tags": [
       "#tema-urbanismo-moradia",
       "#tipo-juridica",
@@ -6683,11 +6683,11 @@
       "#uso-tese",
       "#tom-formal",
       "#autor-constituicao",
-      "#verificar-fonte"
+      "#fonte-confirmada"
     ],
-    "tema_principal": "Direito social à moradia",
-    "como_usar": "Para sustentar políticas habitacionais, regularização fundiária e saneamento básico universalizados.",
-    "verificacao": "#verificar-fonte",
+    "tema_principal": "Estatuto da Cidade e planejamento urbano",
+    "como_usar": "Para sustentar que o plano diretor e o Estatuto da Cidade são instrumentos de efetivação da função social da propriedade e da moradia.",
+    "verificacao": "#fonte-confirmada",
     "autor_info": "Lei Maior do ordenamento jurídico brasileiro",
     "autor_artigo": "a",
     "autor_tipo": "norma"
@@ -6708,11 +6708,11 @@
       "#uso-conclusao",
       "#tom-propositivo",
       "#autor-david-harvey",
-      "#verificar-fonte"
+      "#fonte-conferida"
     ],
     "tema_principal": "Planejamento urbano democrático",
     "como_usar": "Para concluir propondo conselhos municipais participativos, IPTU progressivo no tempo e investimentos periféricos.",
-    "verificacao": "#verificar-fonte",
+    "verificacao": "#fonte-conferida",
     "autor_info": "geógrafo e teórico social britânico",
     "autor_artigo": "o",
     "autor_tipo": "pessoa"
