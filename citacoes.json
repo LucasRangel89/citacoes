@@ -281,7 +281,7 @@
     "citacao": "Não aprendemos para a escola, mas para a vida.",
     "tipo_citacao": "literal",
     "autor": "Sêneca",
-    "fonte": "Cartas a Lucílio, Carta 106",
+    "fonte": "Cartas a Lucílio, Carta 106 (séc. I d.C.)",
     "ano": "",
     "conceito_chave": "Saber aplicado à existência",
     "tags": [
@@ -431,7 +431,7 @@
     "citacao": "A doença chamada sagrada não é mais divina ou sagrada que qualquer outra doença; tem uma causa natural.",
     "tipo_citacao": "literal",
     "autor": "Hipócrates",
-    "fonte": "A Doença Sagrada",
+    "fonte": "A Doença Sagrada (séc. V a.C.)",
     "ano": "",
     "conceito_chave": "Racionalidade científica na medicina",
     "tags": [
@@ -581,8 +581,8 @@
     "citacao": "Não há saúde sem saúde mental.",
     "tipo_citacao": "literal",
     "autor": "Organização Mundial da Saúde (OMS)",
-    "fonte": "Plano de Ação em Saúde Mental",
-    "ano": "",
+    "fonte": "Plano de Ação em Saúde Mental 2013-2020 (OMS, 2013)",
+    "ano": "2013",
     "conceito_chave": "Indissociabilidade da saúde mental",
     "tags": [
       "#tema-saude",
@@ -1208,7 +1208,7 @@
     "tipo_citacao": "literal",
     "autor": "Leonardo Boff",
     "fonte": "Entrevista à Agência Brasil",
-    "ano": "",
+    "ano": "2010",
     "conceito_chave": "Racismo e injustiça socioambiental",
     "tags": [
       "#tema-meio-ambiente",
@@ -2812,7 +2812,7 @@
     "tipo_citacao": "literal",
     "autor": "Hely Lopes Meirelles",
     "fonte": "Direito Administrativo Brasileiro",
-    "ano": "",
+    "ano": "1964",
     "conceito_chave": "Princípio da legalidade estrita",
     "tags": [
       "#tema-administracao-publica",
@@ -2966,7 +2966,7 @@
     "tipo_citacao": "parafrase",
     "autor": "Celso Antônio Bandeira de Mello",
     "fonte": "Curso de Direito Administrativo",
-    "ano": "",
+    "ano": "1980",
     "conceito_chave": "Pedras de toque do Direito Administrativo",
     "tags": [
       "#tema-administracao-publica",
@@ -3350,7 +3350,7 @@
     "citacao": "O homem é a medida de todas as coisas: das que são enquanto são e das que não são enquanto não são.",
     "tipo_citacao": "literal",
     "autor": "Protágoras (por Platão)",
-    "fonte": "Teeteto (Fragmento B1)",
+    "fonte": "Teeteto (séc. IV a.C.) (Fragmento B1)",
     "ano": "",
     "conceito_chave": "Subjetivismo e relativismo",
     "tags": [
@@ -4643,8 +4643,8 @@
     "citacao": "O regime próprio de previdência social dos servidores titulares de cargos efetivos terá caráter contributivo e solidário, mediante contribuição do respectivo ente federativo, de servidores ativos, de aposentados e de pensionistas.",
     "tipo_citacao": "literal",
     "autor": "Emenda Constitucional 103/2019 (Previdência)",
-    "fonte": "Art. 40, caput, da CF/1988, com redação da EC nº 103/2019",
-    "ano": "",
+    "fonte": "Art. 40, caput, da CF/1988 (redação da EC nº 103/2019)",
+    "ano": "2019",
     "conceito_chave": "Previdência e caráter contributivo-solidário",
     "tags": [
       "#tema-trabalho",
@@ -4847,7 +4847,7 @@
     "tipo_citacao": "parafrase",
     "autor": "Sérgio Adorno",
     "fonte": "Estudos do NEV-USP sobre violência e democracia",
-    "ano": "",
+    "ano": "1987",
     "conceito_chave": "Cidadania incompleta e violência",
     "tags": [
       "#tema-seguranca-publica",
@@ -5274,7 +5274,7 @@
     "tipo_citacao": "parafrase",
     "autor": "James Heckman",
     "fonte": "Equação de Heckman / Pesquisas sobre Primeira Infância",
-    "ano": "",
+    "ano": "2012",
     "conceito_chave": "Retorno social da primeira infância",
     "tags": [
       "#tema-infancia-juventude",
@@ -5874,7 +5874,7 @@
     "tipo_citacao": "literal",
     "autor": "Dom Demétrio Valentini",
     "fonte": "Deficiência e Plenitude",
-    "ano": "",
+    "ano": "2006",
     "conceito_chave": "Vulnerabilidade compartilhada humana",
     "tags": [
       "#tema-pessoa-com-deficiencia",
@@ -6949,7 +6949,7 @@
     "tipo_citacao": "parafrase",
     "autor": "UNESCO",
     "fonte": "Alfabetização Midiática e Informacional (AMI)",
-    "ano": "",
+    "ano": "2016",
     "conceito_chave": "Educação midiática e checagem crítica",
     "tags": [
       "#tema-comunicacao-ciencia",

@@ -128,9 +128,18 @@ test("nenhuma citação ficou sem classificação de fonte", () => {
 
 test("toda citação tem ano ou fonte com data identificável", () => {
   const semAno = CITACOES.filter((q) => !q.ano);
-  // Histórico: 22 itens sem ano antes da correção do parser; agora os anos
-  // presentes no texto da fonte são extraídos automaticamente.
-  assert.ok(semAno.length <= 19, `esperado no máximo 19 itens sem ano, obtidos ${semAno.length}`);
+  // Histórico: 22 itens sem ano antes da correção do parser. Os anos escritos
+  // no texto da fonte são extraídos automaticamente; restam apenas clássicos
+  // gregos e latinos, cuja data é convencional e fica no próprio texto da obra
+  // (ex.: "Ética a Nicômaco (séc. IV a.C.)").
+  assert.ok(semAno.length <= 10, `esperado no máximo 10 itens sem ano, obtidos ${semAno.length}`);
+  for (const q of semAno) {
+    assert.match(
+      q.fonte,
+      /a\.C\.|séc\./i,
+      `${q.id} não tem ano e também não indica data convencional na fonte ("${q.fonte}")`
+    );
+  }
   for (const id of ["CUL10", "IDO12", "URB09", "IDO15", "DDH09"]) {
     assert.ok(byId.get(id).ano, `${id} deveria ter ano extraído da fonte`);
   }
