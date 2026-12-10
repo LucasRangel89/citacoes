@@ -269,7 +269,7 @@
               Estatísticas
             </button>
             <button type="button" class="view-btn" id="btnViewEssay" data-view="essay" aria-pressed="false">
-              Modo Redação
+              Escrever
             </button>
           </div>
         </div>
@@ -378,19 +378,64 @@
           </div>
         </div>
 
-        <!-- Modo Redação: arquitetura do texto a partir das citações escolhidas -->
+        <!-- Escrever: a Mesa é o passo 1, o esqueleto é o passo 2, a conferência é o passo 3 -->
         <div class="essay-view" id="essayView" hidden>
           <div class="essay-header">
             <div>
-              <h2>Modo Redação</h2>
+              <h2>Escrever</h2>
               <p class="essay-subtitle">
-                Escolha citações e veja a <strong>arquitetura</strong> do texto: o papel de cada parágrafo,
-                o argumento que cada citação sustenta e o conectivo que faz a progressão.
-                O texto final é seu — a FCC zera redação copiada de modelo pronto.
+                Um caminho só, em três passos: escolher o repertório, montar o esqueleto de cada parágrafo
+                e conferir os critérios da banca. O texto final é seu — a FCC zera redação copiada de modelo pronto.
               </p>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" id="btnEssayReset">Recomeçar</button>
           </div>
+
+          <!-- PASSO 1 · Repertório -->
+          <section class="essay-step" aria-labelledby="step1Title">
+            <header class="essay-step-head">
+              <span class="essay-step-num" aria-hidden="true">1</span>
+              <div>
+                <h3 id="step1Title">Escolha o repertório</h3>
+                <p class="essay-step-desc">
+                  Filtre por eixo e clique em <strong>+ Mesa</strong> nas citações que você quer usar.
+                  De 2 a 3 já bastam: dois argumentos bem desenvolvidos valem mais que quatro citados de passagem.
+                </p>
+              </div>
+            </header>
+
+            <div class="essay-step1-body">
+              <div class="essay-pick">
+                <div class="form-group essay-field essay-field-sm">
+                  <label for="essayPickEixo">Eixo para escolher</label>
+                  <select id="essayPickEixo">
+                    <option value="">Todos os eixos</option>
+                  </select>
+                </div>
+                <div class="essay-pick-list" id="essayPickList" role="list"></div>
+              </div>
+
+              <div class="essay-mesa-panel">
+                <div class="essay-mesa-head">
+                  <h4>Na mesa: <span id="essayMesaCount">0/4</span></h4>
+                  <button type="button" class="btn-link" id="btnEssayClearMesa">Limpar</button>
+                </div>
+                <div class="essay-mesa-slots" id="essayMesaSlots"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PASSO 2 · Esqueleto -->
+          <section class="essay-step" aria-labelledby="step2Title">
+            <header class="essay-step-head">
+              <span class="essay-step-num" aria-hidden="true">2</span>
+              <div>
+                <h3 id="step2Title">Monte o esqueleto</h3>
+                <p class="essay-step-desc">
+                  O esqueleto distribui as citações pelos parágrafos e mostra o que escrever em cada um.
+                </p>
+              </div>
+            </header>
 
           <div class="essay-config">
             <div class="form-group essay-field">
@@ -398,13 +443,13 @@
               <input type="text" id="essayTheme" placeholder="Ex: Desafios da saúde mental no trabalho contemporâneo">
             </div>
             <div class="form-group essay-field essay-field-sm">
-              <label for="essayEixo">Eixo temático</label>
+              <label for="essayEixo">Eixo do esqueleto</label>
               <select id="essayEixo">
                 <option value="">Todos os eixos</option>
               </select>
             </div>
             <div class="form-group essay-field">
-              <label for="essayAnchor">Citação de partida (modo citação-primeira)</label>
+              <label for="essayAnchor">Citação de partida (quando não há Mesa)</label>
               <select id="essayAnchor">
                 <option value="">Sem citação de partida</option>
               </select>
@@ -425,10 +470,20 @@
           <div class="essay-routes" id="essayRoutes" hidden></div>
           <div class="essay-alerts" id="essayAlerts" hidden></div>
           <div class="essay-skeleton" id="essaySkeleton"></div>
+          </section>
 
+          <!-- PASSO 3 · Conferência -->
           <section class="essay-fcc" aria-labelledby="essayFccTitle">
             <div class="essay-fcc-head">
-              <h3 id="essayFccTitle">Conferência pelo espelho da FCC</h3>
+              <div class="essay-step-head">
+                <span class="essay-step-num essay-step-num-light" aria-hidden="true">3</span>
+                <div>
+                  <h3 id="essayFccTitle">Confira pelos critérios da banca</h3>
+                  <p class="essay-step-desc">
+                    Antes de passar a limpo, confira o que a FCC pontua de fato.
+                  </p>
+                </div>
+              </div>
               <p class="essay-fcc-sub">
                 Redação do TRT (Técnico e Analistas fora da Área Judiciária): 20 a 30 linhas, nota 0 a 10,
                 mínimo 6,00. Tema vale 7,00 dos 10 pontos; coesão (1,60) vale quase o triplo da morfossintaxe (0,60).

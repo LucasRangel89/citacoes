@@ -23,6 +23,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 - **Treino em Flashcards com Repetição Espaçada (SRS) e Painel de Progresso:**
   - Registra acertos e revisões por carta no `localStorage` com escada de intervalos (`1 → 3 → 7 → 14 → 28…` dias, teto de 60), reiniciando quando você marca "revisar".
   - Permite treinar a **Seleção do painel**, **Pendentes de revisão (SRS)** ou **Ainda não estudadas**, além de acompanhar o domínio por eixo em **Progresso**.
+- **Aba Escrever (um caminho só, em três passos):** escolher o repertório, montar o esqueleto e conferir os critérios da banca — tudo na mesma tela. O passo 1 permite filtrar por eixo e marcar citações sem sair da aba; o passo 2 reage na hora às escolhas; o passo 3 traz o checklist da FCC.
 - **Modo Redação (arquitetura do texto, não redação pronta):** a partir das citações que você escolhe, o painel monta o **esqueleto** da dissertação com as seis casas (Introdução, Tese, Desenvolvimento 1, Desenvolvimento 2, Contraponto, Conclusão), mostrando o **papel de cada parágrafo**, o **argumento que cada citação sustenta** e o **conectivo** que faz a progressão.
   - **Por papéis:** as citações da Mesa viram parágrafos na função marcada em cada uma (`#uso-*`).
   - **Por caminhos (citação-primeira):** escolha uma citação de partida e veja os pares de argumentos que ela sustenta, ordenados por quantas casas o par preenche.
