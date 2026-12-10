@@ -1051,7 +1051,10 @@
     };
 
     const base = mapa[key] || { titulo: key, funcao: "", conectivo: "", guia: "" };
-    return Object.assign({ key, index, quote: q, frase: q ? formatEssayQuote(q) : "" }, base);
+    return Object.assign(
+      { key, index, quote: q, frase: q ? formatEssayQuote(q) : "", movimentos: ESSAY_PARAGRAPH_MOVES[key] || [] },
+      base
+    );
   }
 
   function essaySlotOrder() {
@@ -1141,6 +1144,48 @@
     });
   }
 
+  /* Movimentos internos de cada parágrafo, extraídos do padrão que se repete
+     nas redações de nota máxima (ENEM 1000 e espelhos FCC): as aprovadas não
+     são "melhores escritas", são construídas na mesma ordem — tópico frasal,
+     repertório, análise, fechamento. A introdução tem cinco movimentos e a
+     conclusão substitui o fechamento pela proposta de intervenção. */
+  const ESSAY_PARAGRAPH_MOVES = {
+    intro: [
+      { nome: "Tópico frasal", texto: "A ideia do parágrafo em uma frase, sem rodeio." },
+      { nome: "Contextualização", texto: "O dado, o fato ou a obra que situa o problema." },
+      { nome: "Apresentação do tema", texto: "A tradução do repertório para o recorte pedido." },
+      { nome: "Consequência", texto: "Por que isso importa para a vida coletiva." },
+      { nome: "Tese", texto: "O ponto de vista que os dois desenvolvimentos vão provar." },
+    ],
+    tese: [
+      { nome: "Tese", texto: "Uma única frase, com posição clara e verificável." },
+    ],
+    d1: [
+      { nome: "Tópico frasal", texto: "Anuncia o argumento — não o tema." },
+      { nome: "Repertório", texto: "A citação ou o dado que sustenta o argumento." },
+      { nome: "Análise", texto: "A explicação que liga repertório ao recorte. É aqui que se ganha progressão." },
+      { nome: "Fechamento", texto: "Amarra o parágrafo e prepara o próximo." },
+    ],
+    d2: [
+      { nome: "Tópico frasal", texto: "Anuncia o SEGUNDO argumento, diferente do primeiro." },
+      { nome: "Repertório", texto: "Um repertório de natureza diferente do usado em D1." },
+      { nome: "Análise", texto: "Aprofunda em vez de repetir o argumento anterior com outras palavras." },
+      { nome: "Fechamento", texto: "Retoma a tese pelo segundo ângulo." },
+    ],
+    contra: [
+      { nome: "Objeção", texto: "A melhor razão contrária, em uma frase, sem caricatura." },
+      { nome: "Refutação", texto: "A resposta, apoiada no argumento central." },
+      { nome: "Fechamento", texto: "Retorno à tese, já considerando a objeção." },
+    ],
+    conc: [
+      { nome: "Retomada da tese", texto: "Uma linha que recapitula o percurso." },
+      { nome: "Proposta: agente", texto: "Quem executa a ação — órgão, escola, mídia, sociedade." },
+      { nome: "Proposta: ação e meio", texto: "O que será feito e por qual via." },
+      { nome: "Proposta: finalidade", texto: "O efeito esperado, ligado ao que foi argumentado." },
+      { nome: "Detalhamento", texto: "O elemento que mais separa a nota máxima da mediana: um detalhe concreto de execução." },
+    ],
+  };
+
   /* Checklist do espelho da FCC (TRT-4/TRT-8 2026, redação). Serve de
      conferência objetiva antes de passar o texto a limpo. */
   const FCC_ESPELLHO = [
@@ -1185,6 +1230,9 @@
       if (key === "d2") linhas.push(`- **Argumento:** ${ARGUMENT_LABELS[arch.argSecundario] || arch.argSecundario}`);
       linhas.push(`- **Citação (${d.quote.id}):** ${d.frase}`);
       linhas.push(`- **Como usar:** ${d.quote.como_usar}`);
+      if (d.movimentos && d.movimentos.length) {
+        linhas.push(`- **Movimentos do parágrafo:** ${d.movimentos.map((m) => m.nome).join(" → ")}`);
+      }
       linhas.push("");
     }
     linhas.push("## Conferência (espelho FCC)", "");
@@ -2045,6 +2093,28 @@
       guia.className = "essay-slot-guia";
       guia.textContent = d.guia;
       card.appendChild(guia);
+
+      // Movimentos internos do parágrafo (padrão das redações de nota máxima).
+      if (d.movimentos && d.movimentos.length) {
+        const movTitulo = document.createElement("p");
+        movTitulo.className = "essay-moves-title";
+        movTitulo.textContent = "Movimentos do parágrafo";
+        card.appendChild(movTitulo);
+
+        const lista = document.createElement("ol");
+        lista.className = "essay-moves";
+        for (const mov of d.movimentos) {
+          const li = document.createElement("li");
+          const nome = document.createElement("strong");
+          nome.textContent = mov.nome;
+          const txt = document.createElement("span");
+          txt.textContent = ` — ${mov.texto}`;
+          li.appendChild(nome);
+          li.appendChild(txt);
+          lista.appendChild(li);
+        }
+        card.appendChild(lista);
+      }
 
       dom.essaySkeleton.appendChild(card);
     }

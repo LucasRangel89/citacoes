@@ -2,7 +2,7 @@
 
 Painel estático e instalável (**PWA offline**) em **HTML + CSS + JavaScript puro (Vanilla JS)** alimentado por [`citacoes.json`](citacoes.json), desenvolvido para consulta rápida, estudo com repetição espaçada e montagem de projetos de texto em simulados e treinos de redação.
 
-A base atual reúne **277 citações curadas** distribuídas em **18 eixos temáticos**, todas com autoria nominal/normativa, qualificação do autor (`autor_info`), `conceito_chave`, destaque tipográfico na citação e classificação de confiança em três níveis — `#fonte-confirmada` (trecho literal conferido), `#fonte-conferida` (conceito da obra conferido, texto em paráfrase) e `#verificar-fonte` — hoje **197 trechos literais confirmados e 80 conceitos conferidos — nenhuma fonte pendente** **e de natureza do texto** (`tipo_citacao`: `literal`, `parafrase` ou `alusao`). Há ainda um recorte pronto para prova discursiva: **39 citações marcadas com `#concurso-trt-fcc`** — todas literais e com fonte confirmada — cobrindo trabalho e uberização, terceirização, previdência, ética e probidade, licitações e nepotismo.
+A base atual reúne **295 citações curadas** distribuídas em **18 eixos temáticos**, todas com autoria nominal/normativa, qualificação do autor (`autor_info`), `conceito_chave`, destaque tipográfico na citação e classificação de confiança em três níveis — `#fonte-confirmada` (trecho literal conferido), `#fonte-conferida` (conceito da obra conferido, texto em paráfrase) e `#verificar-fonte` — hoje **197 trechos literais confirmados e 80 conceitos conferidos — nenhuma fonte pendente** **e de natureza do texto** (`tipo_citacao`: `literal`, `parafrase` ou `alusao`). Há ainda um recorte pronto para prova discursiva: **39 citações marcadas com `#concurso-trt-fcc`** — todas literais e com fonte confirmada — cobrindo trabalho e uberização, terceirização, previdência, ética e probidade, licitações e nepotismo.
 
 Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desigualdade Social · Democracia · Administração Pública · Ética · Cultura · Trabalho · Segurança Pública · Infância e Juventude · Idoso · Pessoa com Deficiência · Igualdade de Gênero · Urbanismo e Moradia · Comunicação e Ciência
 
@@ -28,6 +28,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
   - **Por caminhos (citação-primeira):** escolha uma citação de partida e veja os pares de argumentos que ela sustenta, ordenados por quantas casas o par preenche.
   - **Diversidade de autor:** o algoritmo evita repetir o mesmo nome em todos os parágrafos — repetição é justamente o que a banca lê como "texto feito de citações".
   - **Consulta ao espelho da FCC:** pesos reais da redação (recorte 2,00 · interpretação 2,00 · progressão 3,00 · vocabulário 0,80 · coesão 1,60 · morfossintaxe 0,60), conferência de extensão (20–30 linhas; até 7 linhas = zero) e alertas de risco. Exporta em `.md`.
+  - **Movimentos de parágrafo:** cada casa traz a sequência que se repete nas redações de nota máxima (tópico frasal → repertório → análise → fechamento; cinco movimentos na introdução e os cinco elementos da proposta na conclusão), para você escrever seguindo a ordem que a banca reconhece.
   - **O que ele não faz:** não escreve o texto final. Os editais da FCC dão **nota zero** a redação copiada de modelo pronto e cortam ponto do texto que "se detém predominantemente na citação de autores".
 - **Mesa de Redação e Desafio 5 min:**
   - Fixe citações diretamente nos 4 parágrafos da dissertação (**Introdução**, **Desenvolvimento 1**, **Desenvolvimento 2**, **Conclusão**) e exporte o projeto de texto pronto em Markdown.
@@ -36,7 +37,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
   - `manifest.webmanifest` e `sw.js` permitem instalar o painel e usá-lo offline no celular ou desktop.
   - Na aba **Backup do Usuário** em **Dados**, é possível exportar e restaurar favoritos, histórico SRS, Mesa de Redação e rascunhos locais em `.json`.
 - **Cópia Rápida, Exportação e Nova Citação:** copie em 5 formatos (incluindo **Para redação com aposto** e **Referência ABNT**), exporte em `.json`, `.md` ou `.txt`, ou crie rascunhos/objetos JSON direto pelo botão **+ Nova**.
-- **Natureza e nível de confiança em três estados:** selo `Literal`, `Paráfrase` ou `Alusão` em cada cartão, combinado com `#fonte-confirmada` (trecho conferido), `#fonte-conferida` (conceito conferido na obra) ou `#verificar-fonte`. **Todos os 18 eixos estão 100% conferidos** — as 80 paráfrases foram cotejadas com as obras e marcadas como *conceito conferido*, sem nenhuma pendência aberta.
+- **Natureza e nível de confiança em três estados:** selo `Literal`, `Paráfrase` ou `Alusão` em cada cartão, combinado com `#fonte-confirmada` (trecho conferido), `#fonte-conferida` (conceito conferido na obra) ou `#verificar-fonte`. **Todos os 18 eixos estão 100% conferidos** — as 84 paráfrases foram cotejadas com as obras e marcadas como *conceito conferido*, sem nenhuma pendência aberta.
 - **Estatísticas do Acervo (aba Estatísticas):** KPIs e gráficos de distribuição por eixo, uso na redação, tipo de repertório, confiabilidade da fonte, autores mais frequentes e andamento do seu SRS — sempre refletindo filtros e busca ativos. Botão **Baixar CSV** exporta o recorte (com status de favorito e de revisão) para abrir no Excel/Sheets.
 - **Referências ABNT:** a Mesa de Redação mostra a referência de cada citação no padrão NBR 6023 (normas e instituições já normalizadas como `BRASIL. …`) e permite copiá-la com um clique.
 - **Impressão:** folha de consulta limpa via `Ctrl+P` (sem menus, com cartões sem quebra de página).
@@ -51,7 +52,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 ├── index.html                   # Interface principal do painel
 ├── styles.css                   # Estilos (tema claro/escuro, drawer e responsividade)
 ├── app.js                       # Busca, filtros na URL, SRS, Mesa, Desafio e PWA
-├── citacoes.json                # Base estruturada com as 277 citações
+├── citacoes.json                # Base estruturada com as 295 citações
 ├── manifest.webmanifest         # Manifesto PWA para instalação e uso offline
 ├── sw.js                        # Service Worker com cache offline
 ├── icon.svg                     # Ícone vetorial do app
@@ -112,7 +113,7 @@ npm run check      # valida dados + round-trip da exportação + testes
 ```
 
 Os testes (`tests/app.test.mjs`) sobem o app em um DOM simulado (jsdom) e cobrem:
-renderização das 277 citações, busca, favoritos, Mesa de Redação, aba de
+renderização das 295 citações, busca, favoritos, Mesa de Redação, aba de
 estatísticas, formatadores (incluindo referência ABNT) e o ciclo de foco dos
 modais (abre → foca → `Esc` → devolve o foco). O GitHub Actions roda esses
 testes em todo push e pull request.
