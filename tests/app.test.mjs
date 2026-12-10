@@ -672,3 +672,51 @@ test("briefing de escrita instrui cada parágrafo e não entrega redação pront
   // Nunca deve conter um parágrafo de redação pronto para colar.
   assert.ok(!/^[A-ZÁÉÍÓÚ][^#\n]{200,}$/m.test(brief), "o briefing parece conter texto corrido de redação");
 });
+
+test("a aba Escrever reúne os três passos na mesma tela", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+
+  const aba = document.getElementById("btnViewEssay");
+  assert.equal(aba.textContent.trim(), "Escrever", "a aba precisa ter um nome que o usuário entenda");
+
+  aba.click();
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(document.getElementById("essayView").hidden, false);
+
+  // Os três passos, numerados e na ordem certa.
+  const passos = [...document.querySelectorAll("#essayView .essay-step-num")].map((n) => n.textContent.trim());
+  assert.equal(passos.join(">"), "1>2>3");
+  const titulos = [...document.querySelectorAll("#essayView .essay-step-head h3")].map((n) => n.textContent.trim());
+  assert.equal(titulos.length, 3, `esperado 3 passos, obtidos ${titulos.length}`);
+  assert.match(titulos[0], /repert/i);
+  assert.match(titulos[1], /esqueleto/i);
+  assert.match(titulos[2], /banca|crit/i);
+
+  // O passo 1 precisa permitir escolher sem sair da aba.
+  assert.equal(document.querySelectorAll("#essayMesaSlots .essay-mesa-slot").length, 4);
+
+  const pickEixo = document.getElementById("essayPickEixo");
+  pickEixo.value = "Trabalho";
+  pickEixo.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 80));
+
+  const itens = document.querySelectorAll("#essayPickList .essay-pick-item");
+  assert.ok(itens.length >= 15, `poucas citações listadas: ${itens.length}`);
+
+  // O contexto do jsdom é compartilhado entre os testes, então a Mesa pode
+  // já ter itens de um teste anterior. Limpa antes de medir.
+  document.getElementById("btnEssayClearMesa").click();
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(document.getElementById("essayMesaCount").textContent, "0/4");
+
+  itens[0].querySelector("button").click();
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(document.getElementById("essayMesaCount").textContent, "1/4");
+
+  // O passo 2 precisa reagir sozinho à escolha do passo 1.
+  const preenchidas = [...document.querySelectorAll("#essaySkeleton .essay-slot")].filter((c) =>
+    c.querySelector(".essay-slot-frase")
+  );
+  assert.ok(preenchidas.length >= 5, `esqueleto não reagiu: ${preenchidas.length}/6 casas`);
+});

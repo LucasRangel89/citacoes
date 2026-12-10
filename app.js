@@ -76,7 +76,7 @@
   };
 
   const state = {
-    essay: { tema: "", eixo: "", anchorId: "", modo: "slots", linhas: "" },
+    essay: { tema: "", eixo: "", anchorId: "", modo: "slots", linhas: "", pickEixo: "" },
 
     baseQuotes: [],
     draftQuotes: [],
@@ -194,6 +194,11 @@
       "essayLengthStatus",
       "essayFccList",
       "btnEssayReset",
+      "essayPickEixo",
+      "essayPickList",
+      "essayMesaCount",
+      "essayMesaSlots",
+      "btnEssayClearMesa",
       "btnEssayCopy",
       "btnEssayDownload",
       "statsKpis",
@@ -2246,6 +2251,128 @@
     return arch;
   }
 
+  /* Passo 1 dentro de "Escrever": escolher o repertório sem sair da tela.
+     Antes a seleção vivia noutro lugar (um drawer no topo), o que fazia o
+     usuário achar que o fluxo terminava na Mesa. Agora a escolha, o
+     esqueleto e a conferência estão na mesma aba, em ordem. */
+
+  function essayPickPool() {
+    const eixo = state.essay.pickEixo || "";
+    return state.allQuotes.filter((q) => !eixo || q.eixo === eixo);
+  }
+
+  function renderEssayPickEixo() {
+    const eixos = [...new Set(state.allQuotes.map((q) => q.eixo))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const atual = state.essay.pickEixo || "";
+    dom.essayPickEixo.textContent = "";
+    const todos = document.createElement("option");
+    todos.value = "";
+    todos.textContent = "Todos os eixos";
+    dom.essayPickEixo.appendChild(todos);
+    for (const eixo of eixos) {
+      const opt = document.createElement("option");
+      opt.value = eixo;
+      opt.textContent = eixo;
+      opt.selected = eixo === atual;
+      dom.essayPickEixo.appendChild(opt);
+    }
+    dom.essayPickEixo.value = atual;
+  }
+
+  function renderEssayPickList() {
+    dom.essayPickList.textContent = "";
+    const naMesa = new Set(Object.values(state.mesa.slots).filter(Boolean));
+    const pool = essayPickPool();
+
+    if (!pool.length) {
+      const vazio = document.createElement("p");
+      vazio.className = "essay-pick-empty";
+      vazio.textContent = "Nenhuma citação neste eixo.";
+      dom.essayPickList.appendChild(vazio);
+      return;
+    }
+
+    for (const q of pool) {
+      const item = document.createElement("div");
+      item.className = `essay-pick-item${naMesa.has(q.id) ? " is-picked" : ""}`;
+      item.setAttribute("role", "listitem");
+
+      const texto = document.createElement("div");
+      texto.className = "essay-pick-text";
+
+      const cit = document.createElement("p");
+      cit.className = "essay-pick-quote";
+      cit.textContent = `“${q.citacao}”`;
+      texto.appendChild(cit);
+
+      const meta = document.createElement("p");
+      meta.className = "essay-pick-meta";
+      meta.textContent = `${q.id} · ${q.autor} · ${q.conceito_chave || q.tema_principal}`;
+      texto.appendChild(meta);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `btn btn-sm ${naMesa.has(q.id) ? "btn-ghost" : "btn-secondary"}`;
+      btn.textContent = naMesa.has(q.id) ? "Remover" : "+ Mesa";
+      btn.setAttribute("aria-pressed", String(naMesa.has(q.id)));
+      btn.addEventListener("click", () => {
+        toggleMesaQuote(q);
+        renderEssayPanel();
+      });
+
+      item.appendChild(texto);
+      item.appendChild(btn);
+      dom.essayPickList.appendChild(item);
+    }
+  }
+
+  function renderEssayMesaSlots() {
+    dom.essayMesaSlots.textContent = "";
+    const preenchidos = MESA_SLOTS.filter((sl) => state.mesa.slots[sl.key]).length;
+    dom.essayMesaCount.textContent = `${preenchidos}/4`;
+
+    for (const slot of MESA_SLOTS) {
+      const id = state.mesa.slots[slot.key];
+      const q = id ? state.allQuotes.find((x) => x.id === id) : null;
+      const card = document.createElement("div");
+      card.className = `essay-mesa-slot${q ? "" : " is-empty"}`;
+
+      const head = document.createElement("div");
+      head.className = "essay-mesa-slot-head";
+      const titulo = document.createElement("strong");
+      titulo.textContent = slot.label;
+      head.appendChild(titulo);
+      if (q) {
+        const remover = document.createElement("button");
+        remover.type = "button";
+        remover.className = "btn-link";
+        remover.textContent = "Remover";
+        remover.addEventListener("click", () => {
+          state.mesa.slots[slot.key] = null;
+          saveMesa();
+          updateMesaBadge();
+          renderEssayPanel();
+        });
+        head.appendChild(remover);
+      }
+      card.appendChild(head);
+
+      const corpo = document.createElement("p");
+      corpo.className = q ? "essay-mesa-slot-quote" : "essay-mesa-slot-hint";
+      corpo.textContent = q ? `“${q.citacao}”` : slot.hint;
+      card.appendChild(corpo);
+
+      if (q) {
+        const autor = document.createElement("p");
+        autor.className = "essay-mesa-slot-meta";
+        autor.textContent = `${q.id} · ${q.autor}`;
+        card.appendChild(autor);
+      }
+
+      dom.essayMesaSlots.appendChild(card);
+    }
+  }
+
   function renderEssayPanel() {
     if (!dom.essaySkeleton) return;
     /* Se o usuário nunca escolheu eixo mas já selecionou citações na Mesa,
@@ -2257,6 +2384,9 @@
     }
     renderEssayEixoOptions();
     renderEssayAnchorOptions();
+    renderEssayPickEixo();
+    renderEssayPickList();
+    renderEssayMesaSlots();
 
     const routesActive = state.essay.modo === "routes";
     dom.btnEssayModeSlots.classList.toggle("active", !routesActive);
@@ -3853,6 +3983,19 @@
     dom.btnViewTable.addEventListener("click", () => setView("table"));
     dom.btnViewStats.addEventListener("click", () => setView("stats"));
     dom.btnViewEssay.addEventListener("click", () => setView("essay"));
+    /* Passo 1 da aba Escrever */
+    dom.essayPickEixo.addEventListener("change", (e) => {
+      state.essay.pickEixo = e.target.value;
+      renderEssayPanel();
+    });
+    dom.btnEssayClearMesa.addEventListener("click", () => {
+      for (const slot of MESA_SLOTS) state.mesa.slots[slot.key] = null;
+      saveMesa();
+      updateMesaBadge();
+      renderEssayPanel();
+      showToast("Mesa limpa.");
+    });
+
     /* Ponte Mesa → Modo Redação: o fluxo não termina no botão de copiar. */
     dom.btnMesaToEssay.addEventListener("click", () => {
       const tema = (dom.mesaThemeInput.value || "").trim();
