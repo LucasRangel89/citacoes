@@ -224,6 +224,7 @@
       "mesaSlots",
       "btnClearMesa",
       "btnDownloadMesa",
+      "btnMesaToEssay",
       "btnCopyMesa",
       "flashcardModal",
       "flashcardDeckInfo",
@@ -800,11 +801,19 @@
     return "adicao";
   }
 
-  function pickConectivo(relacao, seed) {
+  /* Escolhe um conectivo evitando os já usados no mesmo esqueleto: repetir o
+     mesmo conectivo em parágrafos seguidos é um dos erros que mais custa
+     pontos na competência de coesão. `evitar` recebe a lista já escolhida. */
+  function pickConectivo(relacao, seed, evitar) {
     const lista = CONECTIVOS[relacao] || CONECTIVOS.adicao;
     const n = String(seed || "")
       .split("")
       .reduce((acc, c) => acc + c.charCodeAt(0), 0);
+    const usados = new Set((evitar || []).map((c) => c.trim()));
+    for (let i = 0; i < lista.length; i++) {
+      const candidato = lista[(n + i) % lista.length];
+      if (!usados.has(candidato.trim())) return candidato;
+    }
     return lista[n % lista.length];
   }
 
@@ -1004,7 +1013,7 @@
 
   /* Texto de cada casa do esqueleto: papel, argumento, conectivo e a frase
      de encaixe da citação. É deliberadamente um roteiro, não uma redação. */
-  function describeSlot(key, arch, index) {
+  function describeSlot(key, arch, index, conectivosUsados) {
     const q = arch.slots[key];
     const foco = ARGUMENT_PHRASE[arch.argFocal] || "o argumento central";
     const segundo = ARGUMENT_PHRASE[arch.argSecundario] || foco;
@@ -1027,25 +1036,25 @@
       d1: {
         titulo: "Desenvolvimento 1",
         funcao: "Primeiro argumento, explicado e ilustrado — não apenas citado.",
-        conectivo: pickConectivo("adicao", seed),
+        conectivo: pickConectivo("adicao", seed, conectivosUsados),
         guia: `Desenvolva ${foco} em 5 a 7 linhas: apresente o argumento, explique o mecanismo e só então ancore na citação.`,
       },
       d2: {
         titulo: "Desenvolvimento 2",
         funcao: "Segundo argumento, em relação explícita com o primeiro.",
-        conectivo: pickConectivo(arch.relacao, seed),
+        conectivo: pickConectivo(arch.relacao, seed, conectivosUsados),
         guia: `Avança para ${segundo}. O conectivo sugerido marca a relação "${RELATION_LABEL[arch.relacao] || arch.relacao}" com o parágrafo anterior — ajuste se a sua leitura for outra.`,
       },
       contra: {
         titulo: "Contraponto",
         funcao: "Reconhecer a objeção mais forte e responder a ela (opcional, mas rende progressão).",
-        conectivo: pickConectivo("contraste", seed),
+        conectivo: pickConectivo("contraste", seed, conectivosUsados),
         guia: "Exponha a objeção em uma frase, refute-a com o argumento central e siga. Não deixe o contraponto maior que a defesa.",
       },
       conc: {
         titulo: "Conclusão",
         funcao: "Retomar a tese e fechar ligando a síntese aos argumentos já defendidos.",
-        conectivo: pickConectivo("conclusao", seed),
+        conectivo: pickConectivo("conclusao", seed, conectivosUsados),
         guia: `Encerre mostrando como os dois argumentos levam a ${intent}. Se propuser intervenção, amarre-a ao que foi discutido: o edital corta proposta solta.`,
       },
     };
@@ -1217,8 +1226,10 @@
   function formatEssayArchitectureMarkdown(arch) {
     const tema = arch.tema || "[recorte temático não definido]";
     const linhas = [`# Esqueleto de redação`, "", `**Tema/recorte:** ${tema}`, `**Eixo:** ${arch.eixo || "não definido"}`, ""];
+    const conectivosMd = [];
     for (const key of essaySlotOrder()) {
-      const d = describeSlot(key, arch, 0);
+      const d = describeSlot(key, arch, 0, conectivosMd);
+      if (d.conectivo) conectivosMd.push(d.conectivo);
       linhas.push(`## ${d.titulo}`);
       if (!d.quote) {
         linhas.push(`_Vaga._ ${d.guia}`, "");
@@ -1839,13 +1850,34 @@
     return null;
   }
 
+  /* Escolhe a vaga da Mesa levando em conta o que já está lá.
+     A versão anterior pegava a primeira vaga vazia: com um tema de saúde
+     mental no trabalho, duas citações de Educação aterrissavam na
+     Introdução e no Desenvolvimento 1 sem nenhum aviso. Agora o encaixe
+     respeita o eixo das citações já escolhidas e avisa quando mistura
+     eixos, que é o que a banca lê como fuga parcial ao tema. */
   function inferPreferredSlot(q) {
-    if (q.tags.includes("#uso-introducao") && !state.mesa.slots.intro) return "intro";
-    if ((q.tags.includes("#uso-tese") || q.tags.includes("#uso-desenvolvimento")) && !state.mesa.slots.d1) return "d1";
-    if (q.tags.includes("#uso-contrargumento") && !state.mesa.slots.d2) return "d2";
-    if (q.tags.includes("#uso-conclusao") && !state.mesa.slots.conc) return "conc";
-    const firstEmpty = MESA_SLOTS.find((s) => !state.mesa.slots[s.key]);
-    return firstEmpty ? firstEmpty.key : "d1";
+    const jaNaMesa = MESA_SLOTS.map((slot) => state.mesa.slots[slot.key])
+      .filter(Boolean)
+      .map((id) => state.allQuotes.find((x) => x.id === id))
+      .filter(Boolean);
+
+    const eixosNaMesa = new Set(jaNaMesa.map((x) => x.eixo));
+    const mesmoEixo = eixosNaMesa.size === 0 || eixosNaMesa.has(q.eixo);
+
+    /* Ordem de preferência pela função declarada da citação. Quando o eixo
+       confere, aceita a função principal; quando não confere, ainda aceita,
+       mas a Mesa sinaliza a mistura. */
+    const prefs = ["intro", "d1", "d2", "conc"];
+    const funcao = prefs.filter((k) => slotFit(q)[k === "d1" || k === "d2" ? "desenvolvimento" : k === "conc" ? "conclusao" : k]);
+    const ordem = funcao.concat(prefs.filter((k) => !funcao.includes(k)));
+
+    const vagaLivre = ordem.find((k) => !state.mesa.slots[k]);
+    if (vagaLivre) return { slot: vagaLivre, mesmoEixo };
+
+    // Mesa cheia: substitui a vaga da mesma função, se houver.
+    const primeira = ordem[0] || "d1";
+    return { slot: primeira, mesmoEixo };
   }
 
   function toggleMesaQuote(q) {
@@ -1860,14 +1892,19 @@
       return;
     }
 
-    const targetSlot = inferPreferredSlot(q);
+    const escolha = inferPreferredSlot(q);
+    const targetSlot = escolha.slot;
     state.mesa.slots[targetSlot] = q.id;
     saveMesa();
     updateMesaBadge();
     renderResults();
     if (!dom.mesaDrawer.hidden) renderMesaDrawer();
     const slotLabel = MESA_SLOTS.find((s) => s.key === targetSlot)?.label || targetSlot;
-    showToast(`${q.id} adicionada à Mesa (${slotLabel})!`);
+    showToast(
+      escolha.mesmoEixo
+        ? `${q.id} adicionada à Mesa (${slotLabel}).`
+        : `${q.id} é do eixo ${q.eixo}, diferente das demais da Mesa. Confira o recorte temático.`
+    );
   }
 
   /* Render Views */
@@ -2016,8 +2053,10 @@
     cabecalho.appendChild(mapa);
     dom.essaySkeleton.appendChild(cabecalho);
 
+    const conectivosUsados = [];
     for (const key of essaySlotOrder()) {
-      const d = describeSlot(key, arch, 0);
+      const d = describeSlot(key, arch, 0, conectivosUsados);
+      if (d.conectivo) conectivosUsados.push(d.conectivo);
       const card = document.createElement("article");
       card.className = `essay-slot${d.quote ? "" : " is-empty"}`;
 
@@ -2974,6 +3013,125 @@
     }
   }
 
+  /* Briefing de escrita: o que "Copiar Projeto" deveria entregar.
+     Um bloco de citações não ajuda a escrever. Este documento diz, em cada
+     parágrafo, o que fazer com o repertório: os movimentos do parágrafo, o
+     conectivo de abertura, a frase de encaixe e a pergunta que o parágrafo
+     precisa responder. É instrução de escrita, não texto pronto — a FCC zera
+     redação copiada de modelo, então nada aqui pode ser colado como redação. */
+  function formatMesaBriefing() {
+    const tema = (dom.mesaThemeInput && dom.mesaThemeInput.value.trim()) || state.mesa.theme || "";
+    const citadas = getMesaQuotes().filter((x) => x.quote);
+
+    const linhas = [];
+    linhas.push("# Briefing de redação");
+    linhas.push("");
+    linhas.push(`**Recorte temático:** ${tema || "[defina o recorte antes de escrever]"}`);
+    linhas.push("**Banca:** FCC — texto dissertativo-argumentativo, 20 a 30 linhas, nota 0 a 10 (mínimo 6,00).");
+    linhas.push("**Tema vale 7,00 dos 10 pontos**; coesão vale 1,60 e morfossintaxe, 0,60.");
+    linhas.push("");
+    linhas.push("> Este briefing é um roteiro de escrita, não uma redação. A FCC dá nota zero a texto copiado de modelo pronto e corta ponto do texto que se detém na citação de autores. Escreva com suas palavras.");
+    linhas.push("");
+
+    if (!citadas.length) {
+      linhas.push("_Nenhuma citação na Mesa. Escolha de 2 a 3 citações do mesmo eixo antes de começar._");
+      return linhas.join("\n");
+    }
+
+    const eixos = new Set(citadas.map((x) => x.quote.eixo));
+
+    linhas.push("## Mapa do texto");
+    linhas.push("");
+    linhas.push("| Parágrafo | Linhas | O que precisa acontecer |");
+    linhas.push("| :--- | :--- | :--- |");
+    linhas.push("| Introdução | 5 a 7 | Contextualize, apresente o recorte e feche com a tese |");
+    linhas.push("| Desenvolvimento 1 | 8 a 10 | Primeiro argumento, explicado — não apenas citado |");
+    linhas.push("| Desenvolvimento 2 | 8 a 10 | Segundo argumento, de natureza diferente do primeiro |");
+    linhas.push("| Conclusão | 5 a 7 | Retome a tese e feche ligando a síntese aos argumentos |");
+    linhas.push("");
+
+    if (eixos.size > 1) {
+      linhas.push(`> **Atenção:** a Mesa mistura ${eixos.size} eixos (${[...eixos].join(", ")}). Se o recorte não cobrir os dois, a banca pode ler como abordagem parcial do tema.`);
+      linhas.push("");
+    }
+
+    const porKey = {};
+    for (const { slot, quote } of getMesaQuotes()) if (quote) porKey[slot.key] = quote;
+
+    const ROTEIRO = {
+      intro: {
+        movimentos: ["Contextualização", "Apresentação do tema", "Tese"],
+        conectivoIntro: "",
+        pergunta: "Que problema este texto vai discutir, e qual é a sua posição sobre ele?",
+      },
+      d1: {
+        movimentos: ["Tópico frasal", "Repertório", "Análise", "Fechamento"],
+        conectivoIntro: "Primeiramente,",
+        pergunta: "Qual é o primeiro argumento, e como a citação acima o sustenta?",
+      },
+      d2: {
+        movimentos: ["Tópico frasal", "Repertório", "Análise", "Fechamento"],
+        conectivoIntro: "Além disso,",
+        pergunta: "Qual é o segundo argumento, e por que ele NÃO repete o primeiro?",
+      },
+      conc: {
+        movimentos: ["Retomada da tese", "Proposta: agente", "Proposta: ação e meio", "Proposta: finalidade", "Detalhamento"],
+        conectivoIntro: "Diante disso,",
+        pergunta: "Quem faz o quê, como, para quê — e qual detalhe concreto de execução?",
+      },
+    };
+
+    const ordem = ["intro", "d1", "d2", "conc"];
+    for (const key of ordem) {
+      const slot = MESA_SLOTS.find((s) => s.key === key);
+      const quote = porKey[key];
+      const roteiro = ROTEIRO[key];
+      linhas.push(`## ${slot.label}`);
+      linhas.push("");
+
+      if (!quote) {
+        linhas.push(`_Vaga. ${roteiro.pergunta}_`);
+        linhas.push("");
+        continue;
+      }
+
+      if (roteiro.conectivoIntro) {
+        linhas.push(`**Conectivo de abertura:** ${roteiro.conectivoIntro}`);
+        linhas.push("");
+      }
+      linhas.push(`**Movimentos do parágrafo:** ${roteiro.movimentos.join(" → ")}`);
+      linhas.push("");
+      linhas.push(`**Pergunta que o parágrafo responde:** ${roteiro.pergunta}`);
+      linhas.push("");
+      linhas.push(`**Repertório (${quote.id} · ${quote.eixo}):** ${formatEssayQuote(quote)}`);
+      linhas.push("");
+      linhas.push(`**Conceito-chave:** ${quote.conceito_chave || quote.tema_principal}`);
+      linhas.push("");
+      linhas.push(`**Como usar:** ${quote.como_usar}`);
+      linhas.push("");
+      const abnt = formatAbntReference(quote);
+      if (abnt) {
+        linhas.push(`**Referência (ABNT):** ${abnt}`);
+        linhas.push("");
+      }
+    }
+
+    linhas.push("## Conferência antes de passar a limpo");
+    linhas.push("");
+    linhas.push("- [ ] O recorte do tema aparece na tese, em uma frase? (2,00)");
+    linhas.push("- [ ] Interpretei o repertório, em vez de apenas citá-lo? (2,00)");
+    linhas.push("- [ ] Cada parágrafo avança a partir do anterior? (3,00)");
+    linhas.push("- [ ] Variei os conectivos, sem repetir o mesmo em parágrafos seguidos? (1,60)");
+    linhas.push("- [ ] O texto tem entre 20 e 30 linhas? (fora disso há perda de pontos)");
+    linhas.push("- [ ] A conclusão propõe algo ligado ao que foi argumentado, com um detalhe concreto?");
+    linhas.push("");
+    linhas.push("---");
+    linhas.push("");
+    linhas.push("Quer sugestões para cada parágrafo? Abra a aba **Modo Redação**, que monta o esqueleto completo com o papel de cada parágrafo e as alternativas de repertório.");
+
+    return linhas.join("\n");
+  }
+
   function formatMesaMarkdown() {
     const theme = dom.mesaThemeInput.value.trim() || state.mesa.theme || "Projeto de Redação";
     const lines = [`# ${theme}`, ""];
@@ -3695,6 +3853,22 @@
     dom.btnViewTable.addEventListener("click", () => setView("table"));
     dom.btnViewStats.addEventListener("click", () => setView("stats"));
     dom.btnViewEssay.addEventListener("click", () => setView("essay"));
+    /* Ponte Mesa → Modo Redação: o fluxo não termina no botão de copiar. */
+    dom.btnMesaToEssay.addEventListener("click", () => {
+      const tema = (dom.mesaThemeInput.value || "").trim();
+      if (tema) state.essay.tema = tema;
+      const daMesa = essayAnchors();
+      if (daMesa.length && !state.essay.eixo) state.essay.eixo = daMesa[0].eixo;
+      if (daMesa.length) state.essay.modo = "slots";
+      state.essay.swaps = {};
+      state.essay.routeArg = "";
+      closeModal(dom.mesaDrawer);
+      setView("essay");
+      dom.essayTheme.value = state.essay.tema;
+      renderEssayPanel();
+      showToast("Esqueleto montado a partir das citações da Mesa.");
+    });
+
     /* Modo Redação */
     dom.essayTheme.addEventListener("input", (e) => {
       state.essay.tema = e.target.value;
@@ -3779,11 +3953,11 @@
       showToast("Mesa de Redação limpa.");
     });
     dom.btnCopyMesa.addEventListener("click", () => {
-      copyToClipboard(formatMesaMarkdown(), null, "Projeto de texto copiado!");
+      copyToClipboard(formatMesaBriefing(), null, "Briefing copiado! Ele diz o que escrever em cada parágrafo.");
     });
     dom.btnDownloadMesa.addEventListener("click", () => {
-      downloadFile("projeto-de-texto.md", formatMesaMarkdown(), "text/markdown;charset=utf-8");
-      showToast("Arquivo projeto-de-texto.md baixado!");
+      downloadFile("briefing-de-redacao.md", formatMesaBriefing(), "text/markdown;charset=utf-8");
+      showToast("Briefing baixado: roteiro de escrita parágrafo por parágrafo.");
     });
 
     /* Challenge Bar */
@@ -4096,6 +4270,8 @@
       formatEssayQuote,
       formatQuoteForCopy,
       formatMesaMarkdown,
+    formatMesaBriefing,
+      formatMesaBriefing,
       buildEssayArchitecture,
       describeSlot,
       listEssayRoutes,
@@ -4117,6 +4293,8 @@
       formatEssayQuote,
       formatQuoteForCopy,
       formatMesaMarkdown,
+    formatMesaBriefing,
+      formatMesaBriefing,
       buildEssayArchitecture,
       describeSlot,
       listEssayRoutes,

@@ -622,3 +622,53 @@ test("o acervo dos eixos expandidos passou de 10 para 16 citações", () => {
     assert.ok(autores >= 10, `${eixo} tem apenas ${autores} autores diferentes`);
   }
 });
+
+test("conectivos não se repetem entre parágrafos do esqueleto", () => {
+  const { buildEssayArchitecture, describeSlot, essaySlotOrder } = testableApi();
+  const eixos = [...new Set(CITACOES.map((q) => q.eixo))];
+
+  for (const eixo of eixos) {
+    const arch = buildEssayArchitecture({ tema: "Recorte", eixoFiltro: eixo });
+    const usados = [];
+    for (const key of essaySlotOrder()) {
+      const d = describeSlot(key, arch, 0, usados);
+      if (d.conectivo) usados.push(d.conectivo);
+    }
+    // Repetir conectivo em parágrafos seguidos custa ponto de coesão.
+    assert.equal(
+      usados.length,
+      new Set(usados.map((c) => c.trim())).size,
+      `eixo ${eixo} repetiu conectivo: ${usados.join(" / ")}`
+    );
+  }
+});
+
+test("briefing de escrita instrui cada parágrafo e não entrega redação pronta", async () => {
+  if (!JSDOM) return;
+  const { document, window, testApi } = await appContext();
+
+  // Monta a Mesa pelo caminho real do usuário: dois cliques em "+ Mesa".
+  const cards = [...document.querySelectorAll("#cardsGrid .quote-card")];
+  cards[0].querySelector(".btn-mesa").click();
+  cards[1].querySelector(".btn-mesa").click();
+  document.getElementById("btnOpenMesa").click();
+  const temaInput = document.getElementById("mesaThemeInput");
+  temaInput.value = "Desafios da saúde mental no trabalho";
+  temaInput.dispatchEvent(new window.Event("input", { bubbles: true }));
+
+  const brief = testApi.formatMesaBriefing();
+
+  assert.match(brief, /# Briefing de redação/);
+  assert.match(brief, /Mapa do texto/);
+  assert.match(brief, /Conferência antes de passar a limpo/);
+
+  // Precisa instruir a escrita, e não só listar citações.
+  assert.match(brief, /Movimentos do parágrafo/);
+  assert.match(brief, /Pergunta que o parágrafo responde/);
+  assert.match(brief, /Conectivo de abertura/);
+  assert.match(brief, /20 e 30 linhas/);
+  assert.match(brief, /modelo pronto/i);
+
+  // Nunca deve conter um parágrafo de redação pronto para colar.
+  assert.ok(!/^[A-ZÁÉÍÓÚ][^#\n]{200,}$/m.test(brief), "o briefing parece conter texto corrido de redação");
+});

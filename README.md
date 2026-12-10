@@ -31,7 +31,9 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
   - **Movimentos de parágrafo:** cada casa traz a sequência que se repete nas redações de nota máxima (tópico frasal → repertório → análise → fechamento; cinco movimentos na introdução e os cinco elementos da proposta na conclusão), para você escrever seguindo a ordem que a banca reconhece.
   - **O que ele não faz:** não escreve o texto final. Os editais da FCC dão **nota zero** a redação copiada de modelo pronto e cortam ponto do texto que "se detém predominantemente na citação de autores".
 - **Mesa de Redação e Desafio 5 min:**
-  - Fixe citações diretamente nos 4 parágrafos da dissertação (**Introdução**, **Desenvolvimento 1**, **Desenvolvimento 2**, **Conclusão**) e exporte o projeto de texto pronto em Markdown.
+  - Fixe citações diretamente nos 4 parágrafos da dissertação (**Introdução**, **Desenvolvimento 1**, **Desenvolvimento 2**, **Conclusão**). O encaixe respeita o eixo das citações já escolhidas e avisa quando a Mesa mistura eixos.
+  - **Copiar briefing** entrega um roteiro de escrita, não uma lista de citações: mapa do texto com faixa de linhas por parágrafo, movimentos de cada parágrafo, conectivo de abertura, a pergunta que o parágrafo responde, a frase de encaixe do repertório e o checklist da banca.
+  - O botão **Montar esqueleto no Modo Redação** é o próximo passo do fluxo: leva as citações da Mesa para o esqueleto completo, em vez de encerrar o trabalho na cópia.
   - **Desafio 5m** sorteia temas de redação e inicia um cronômetro regressivo enquanto você monta o projeto na Mesa.
 - **PWA Offline + Backup do Usuário:**
   - `manifest.webmanifest` e `sw.js` permitem instalar o painel e usá-lo offline no celular ou desktop.

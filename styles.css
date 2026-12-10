@@ -2715,3 +2715,50 @@ kbd {
   color: var(--accent);
   font-weight: 700;
 }
+
+/* Mesa: próximo passo em destaque */
+.mesa-footer {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.mesa-next-step {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+}
+
+.mesa-next-title {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.mesa-next-desc {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  max-width: 70ch;
+}
+
+.mesa-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .mesa-footer-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mesa-footer-actions .modal-footer-actions {
+    flex-direction: column;
+  }
+}
