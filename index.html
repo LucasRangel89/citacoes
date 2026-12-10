@@ -268,6 +268,9 @@
             <button type="button" class="view-btn" id="btnViewStats" data-view="stats" aria-pressed="false">
               Estatísticas
             </button>
+            <button type="button" class="view-btn" id="btnViewEssay" data-view="essay" aria-pressed="false">
+              Modo Redação
+            </button>
           </div>
         </div>
       </section>
@@ -372,6 +375,76 @@
               <h3 id="statsSrsTitle">Seu estudo (SRS)</h3>
               <div class="stats-bars" id="statsSrs"></div>
             </section>
+          </div>
+        </div>
+
+        <!-- Modo Redação: arquitetura do texto a partir das citações escolhidas -->
+        <div class="essay-view" id="essayView" hidden>
+          <div class="essay-header">
+            <div>
+              <h2>Modo Redação</h2>
+              <p class="essay-subtitle">
+                Escolha citações e veja a <strong>arquitetura</strong> do texto: o papel de cada parágrafo,
+                o argumento que cada citação sustenta e o conectivo que faz a progressão.
+                O texto final é seu — a FCC zera redação copiada de modelo pronto.
+              </p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnEssayReset">Recomeçar</button>
+          </div>
+
+          <div class="essay-config">
+            <div class="form-group essay-field">
+              <label for="essayTheme">Tema ou tese (seu recorte)</label>
+              <input type="text" id="essayTheme" placeholder="Ex: Desafios da saúde mental no trabalho contemporâneo">
+            </div>
+            <div class="form-group essay-field essay-field-sm">
+              <label for="essayEixo">Eixo temático</label>
+              <select id="essayEixo">
+                <option value="">Todos os eixos</option>
+              </select>
+            </div>
+            <div class="form-group essay-field">
+              <label for="essayAnchor">Citação de partida (modo citação-primeira)</label>
+              <select id="essayAnchor">
+                <option value="">Sem citação de partida</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="essay-modes" role="group" aria-label="Estratégia de montagem">
+            <button type="button" class="essay-mode active" id="btnEssayModeSlots" aria-pressed="true">
+              <strong>Por papéis</strong>
+              <span>As citações que já estão na Mesa viram introdução, tese, desenvolvimentos e conclusão.</span>
+            </button>
+            <button type="button" class="essay-mode" id="btnEssayModeRoutes" aria-pressed="false">
+              <strong>Por caminhos</strong>
+              <span>A partir da citação de partida, veja os argumentos que ela sustenta e quantas citações cada rota tem.</span>
+            </button>
+          </div>
+
+          <div class="essay-routes" id="essayRoutes" hidden></div>
+          <div class="essay-alerts" id="essayAlerts" hidden></div>
+          <div class="essay-skeleton" id="essaySkeleton"></div>
+
+          <section class="essay-fcc" aria-labelledby="essayFccTitle">
+            <div class="essay-fcc-head">
+              <h3 id="essayFccTitle">Conferência pelo espelho da FCC</h3>
+              <p class="essay-fcc-sub">
+                Redação do TRT (Técnico e Analistas fora da Área Judiciária): 20 a 30 linhas, nota 0 a 10,
+                mínimo 6,00. Tema vale 7,00 dos 10 pontos; coesão (1,60) vale quase o triplo da morfossintaxe (0,60).
+              </p>
+            </div>
+            <div class="essay-length">
+              <label for="essayLines">Linhas do seu texto</label>
+              <input type="number" id="essayLines" min="0" max="60" inputmode="numeric" placeholder="0">
+              <span class="essay-length-status" id="essayLengthStatus" role="status"></span>
+            </div>
+            <ul class="essay-fcc-list" id="essayFccList"></ul>
+          </section>
+
+          <div class="essay-actions">
+            <button type="button" class="btn btn-secondary" id="btnEssayDownload">Baixar .md</button>
+            <button type="button" class="btn btn-primary" id="btnEssayCopy">Copiar esqueleto</button>
           </div>
         </div>
 

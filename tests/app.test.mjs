@@ -128,9 +128,18 @@ test("nenhuma citação ficou sem classificação de fonte", () => {
 
 test("toda citação tem ano ou fonte com data identificável", () => {
   const semAno = CITACOES.filter((q) => !q.ano);
-  // Histórico: 22 itens sem ano antes da correção do parser; agora os anos
-  // presentes no texto da fonte são extraídos automaticamente.
-  assert.ok(semAno.length <= 19, `esperado no máximo 19 itens sem ano, obtidos ${semAno.length}`);
+  // Histórico: 22 itens sem ano antes da correção do parser. Os anos escritos
+  // no texto da fonte são extraídos automaticamente; restam apenas clássicos
+  // gregos e latinos, cuja data é convencional e fica no próprio texto da obra
+  // (ex.: "Ética a Nicômaco (séc. IV a.C.)").
+  assert.ok(semAno.length <= 10, `esperado no máximo 10 itens sem ano, obtidos ${semAno.length}`);
+  for (const q of semAno) {
+    assert.match(
+      q.fonte,
+      /a\.C\.|séc\./i,
+      `${q.id} não tem ano e também não indica data convencional na fonte ("${q.fonte}")`
+    );
+  }
   for (const id of ["CUL10", "IDO12", "URB09", "IDO15", "DDH09"]) {
     assert.ok(byId.get(id).ano, `${id} deveria ter ano extraído da fonte`);
   }
@@ -355,4 +364,220 @@ test("filtro de concurso TRT/FCC aplica recorte na barra de eixos", async () => 
   botao.click();
   await new Promise((r) => setTimeout(r, 50));
   assert.equal(document.querySelectorAll("#cardsGrid .quote-card").length, CITACOES.length);
+});
+
+/* ------------------------------------------------------------------ */
+/* Modo Redação: arquitetura do texto                                  */
+/* ------------------------------------------------------------------ */
+
+test("cada eixo monta um esqueleto com as seis casas preenchidas", () => {
+  const { buildEssayArchitecture, essaySlotOrder } = testableApi();
+  const eixos = [...new Set(CITACOES.map((q) => q.eixo))];
+  assert.equal(eixos.length, 18);
+
+  for (const eixo of eixos) {
+    const arch = buildEssayArchitecture({ tema: "Recorte de teste", eixoFiltro: eixo });
+    const preenchidos = essaySlotOrder().filter((k) => arch.slots[k]);
+    assert.equal(
+      preenchidos.length,
+      6,
+      `eixo ${eixo} preencheu só ${preenchidos.length}/6 casas: ${preenchidos.join(", ")}`
+    );
+    for (const k of essaySlotOrder()) {
+      const q = arch.slots[k];
+      assert.ok(q, `eixo ${eixo}: casa ${k} vazia`);
+      assert.equal(q.eixo, eixo, `eixo ${eixo}: casa ${k} trouxe citação de ${q.eixo}`);
+    }
+  }
+});
+
+test("o esqueleto não repete autor quando o eixo oferece alternativas", () => {
+  const { buildEssayArchitecture } = testableApi();
+  const eixos = [...new Set(CITACOES.map((q) => q.eixo))];
+  let comDiversidade = 0;
+
+  for (const eixo of eixos) {
+    const arch = buildEssayArchitecture({ tema: "Recorte", eixoFiltro: eixo });
+    const autores = Object.values(arch.slots).filter(Boolean).map((q) => q.autor);
+    const distintos = new Set(autores).size;
+    // O eixo tem autores variados suficientes para não repetir ninguém.
+    const autoresNoEixo = new Set(CITACOES.filter((q) => q.eixo === eixo).map((q) => q.autor)).size;
+    const minimoEsperado = Math.min(6, autoresNoEixo);
+    assert.ok(
+      distintos >= minimoEsperado,
+      `eixo ${eixo}: apenas ${distintos} autores distintos (esperado ≥${minimoEsperado})`
+    );
+    if (distintos === 6) comDiversidade++;
+  }
+  // A maioria dos eixos deve entregar seis autores diferentes.
+  assert.ok(comDiversidade >= 12, `só ${comDiversidade} eixos entregaram 6 autores distintos`);
+});
+
+test("citação de partida entra no esqueleto e define o argumento central", () => {
+  const { buildEssayArchitecture, essaySlotOrder } = testableApi();
+  const ancora = CITACOES.find((q) => q.tags.includes("#uso-tese"));
+  const arch = buildEssayArchitecture({ tema: "Recorte", eixoFiltro: ancora.eixo, ancoras: [ancora] });
+  const ids = essaySlotOrder().map((k) => arch.slots[k] && arch.slots[k].id);
+  assert.ok(ids.includes(ancora.id), "a citação de partida precisa aparecer no esqueleto");
+  const argsAncora = ancora.tags.filter((t) => t.startsWith("#arg-"));
+  assert.ok(
+    argsAncora.length === 0 || argsAncora.includes(arch.argFocal),
+    "o argumento central deveria vir da citação de partida"
+  );
+});
+
+test("rotas de redação são pares de argumentos e medem a força do par", () => {
+  const { listEssayRoutes } = testableApi();
+  const ancora = CITACOES.find((q) => q.eixo === "Trabalho" && q.tags.includes("#arg-dignidade-humana"));
+  const rotas = listEssayRoutes([ancora], "Trabalho");
+
+  assert.ok(rotas.length >= 3, `esperado ao menos 3 caminhos, obtidos ${rotas.length}`);
+  for (const r of rotas) {
+    assert.match(r.rotulo, /×/, `caminho sem par de argumentos: ${r.rotulo}`);
+    assert.notEqual(r.argFocal, r.argSecundario, "o segundo argumento precisa diferir do central");
+    assert.ok(r.casasDoPar >= 1 && r.casasDoPar <= 6, `casasDoPar fora da faixa: ${r.casasDoPar}`);
+    assert.ok(r.total > 0, "caminho sem citações de apoio");
+  }
+  // A ordenação põe primeiro os caminhos viáveis com mais casas preenchidas.
+  const viaveis = rotas.filter((r) => r.viavel);
+  assert.ok(viaveis.length > 0, "nenhum caminho viável");
+  assert.ok(rotas[0].viavel, "o primeiro caminho deveria ser viável");
+});
+
+test("alertas avisam sobre excesso de citações e falta de conclusão", () => {
+  const { buildEssayArchitecture } = testableApi();
+  // Muitas âncoras: deve acusar risco de "texto feito de citações".
+  const traballho = CITACOES.filter((q) => q.eixo === "Trabalho").slice(0, 5);
+  const arch = buildEssayArchitecture({ tema: "Recorte", eixoFiltro: "Trabalho", ancoras: traballho });
+  assert.ok(
+    arch.alertas.some((a) => a.tipo === "risco-citacao"),
+    "faltou o alerta de excesso de citações"
+  );
+
+  // Sem recorte, deve cobrar o recorte temático.
+  const semTema = buildEssayArchitecture({ eixoFiltro: "Saúde" });
+  assert.ok(semTema.alertas.some((a) => a.tipo === "recorte"), "faltou o alerta de recorte temático");
+});
+
+test("checklist da FCC soma exatamente 10,00 e cobre as seis competências", () => {
+  const { FCC_ESPELLHO, FCC_LIMITES } = testableApi();
+  assert.equal(FCC_ESPELLHO.length, 6);
+  const soma = FCC_ESPELLHO.reduce((acc, i) => acc + i.pontos, 0);
+  assert.equal(Number(soma.toFixed(2)), 10);
+  for (const i of FCC_ESPELLHO) assert.ok(i.pontos > 0 && i.criterio && i.dica, "item incompleto no checklist");
+  // Pesos do edital TRT-4/TRT-8 (redação).
+  const porId = Object.fromEntries(FCC_ESPELLHO.map((i) => [i.id, i.pontos]));
+  const esperado = { recorte: 2, interpretacao: 2, progressao: 3, vocabulario: 0.8, coesao: 1.6, morfossintaxe: 0.6 };
+  assert.equal(Object.keys(porId).length, 6, "ids inesperados no checklist");
+  for (const [id, pontos] of Object.entries(esperado)) {
+    assert.equal(porId[id], pontos, `peso divergente em ${id}`);
+  }
+  // Comparação campo a campo: o objeto vem do realm do jsdom, então um
+  // deepEqual falharia pelo protótipo, não pelos valores.
+  assert.equal(FCC_LIMITES.min, 20);
+  assert.equal(FCC_LIMITES.max, 30);
+  assert.equal(FCC_LIMITES.zero, 7);
+});
+
+test("checagem de linhas aplica os limites da FCC", () => {
+  const { checkEssayLength } = testableApi();
+  assert.equal(checkEssayLength(0).status, "curto");
+  assert.equal(checkEssayLength(7).status, "zero");
+  assert.equal(checkEssayLength(12).status, "curto");
+  assert.equal(checkEssayLength(20).status, "ok");
+  assert.equal(checkEssayLength(25).status, "ok");
+  assert.equal(checkEssayLength(30).status, "ok");
+  assert.equal(checkEssayLength(31).status, "longo");
+  assert.match(checkEssayLength(25).texto, /faixa de 20 a 30/);
+});
+
+test("esqueleto em markdown traz citações, funções e a conferência da banca", () => {
+  const { buildEssayArchitecture, formatEssayArchitectureMarkdown, FCC_ESPELLHO } = testableApi();
+  const arch = buildEssayArchitecture({ tema: "Saúde mental no trabalho", eixoFiltro: "Trabalho" });
+  const md = formatEssayArchitectureMarkdown(arch);
+
+  assert.match(md, /# Esqueleto de redação/);
+  assert.match(md, /\*\*Tema\/recorte:\*\* Saúde mental no trabalho/);
+  for (const titulo of ["Introdução", "Tese", "Desenvolvimento 1", "Desenvolvimento 2", "Contraponto", "Conclusão"]) {
+    assert.match(md, new RegExp(`## ${titulo}`), `seção ausente: ${titulo}`);
+  }
+  for (const item of FCC_ESPELLHO) assert.ok(md.includes(item.criterio), `critério ausente: ${item.criterio}`);
+  // O texto de apoio precisa lembrar que a redação é do candidato.
+  assert.match(md, /modelo pronto/i);
+});
+
+test("o esqueleto nunca vira redação pronta: não emenda parágrafos corridos", () => {
+  const { buildEssayArchitecture, describeSlot, essaySlotOrder } = testableApi();
+  const arch = buildEssayArchitecture({ tema: "Recorte", eixoFiltro: "Educação" });
+
+  for (const key of essaySlotOrder()) {
+    const d = describeSlot(key, arch, 0);
+    // Cada casa descreve um papel, com um guia de escrita — nunca um parágrafo final.
+    assert.ok(d.funcao.length > 20, `casa ${key} sem descrição de função`);
+    assert.ok(d.guia.length > 20, `casa ${key} sem orientação de escrita`);
+    // O guia orienta a escrita ("Desenvolva...", "Encerre..."); se ele
+    // começasse a encadear parágrafos prontos, teria mais de uma citação
+    // literal emendada. A checagem real é essa: no máximo uma citação por casa.
+    const citacoesEmendadas = (d.guia.match(/“[^”]{20,}”/g) || []).length;
+    assert.ok(citacoesEmendadas <= 1, `casa ${key} emenda citações prontas no guia`);
+    if (d.quote) {
+      // A citação aparece isolada, com sua própria frase de encaixe.
+      assert.ok(d.frase.includes(d.quote.autor.split(" ")[0]), `frase sem autor em ${key}`);
+    }
+  }
+});
+
+test("Modo Redação renderiza esqueleto, rotas e checklist na interface", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+
+  document.getElementById("btnViewEssay").click();
+  await new Promise((r) => setTimeout(r, 120));
+
+  assert.equal(document.getElementById("essayView").hidden, false, "a view não abriu");
+  assert.ok(document.getElementById("btnViewEssay").classList.contains("active"), "aba não ficou ativa");
+  assert.equal(
+    document.getElementById("essayEixo").options.length - 1,
+    18,
+    "o seletor de eixo deveria listar os 18 eixos"
+  );
+  assert.equal(
+    document.querySelectorAll("#essaySkeleton .essay-slot").length,
+    6,
+    "o esqueleto deveria ter seis casas"
+  );
+  assert.equal(
+    document.querySelectorAll("#essayFccList li").length,
+    6,
+    "o checklist deveria ter seis critérios"
+  );
+  // Cada casa ocupada mostra a frase de encaixe pronta para copiar.
+  assert.ok(
+    document.querySelectorAll("#essaySkeleton .essay-slot-frase").length >= 5,
+    "faltaram as frases de encaixe"
+  );
+
+  // Trocar o eixo muda o esqueleto.
+  const antes = [...document.querySelectorAll("#essaySkeleton .essay-slot-meta")].map((n) => n.textContent).join("|");
+  const select = document.getElementById("essayEixo");
+  select.value = "Saúde";
+  select.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 80));
+  const depois = [...document.querySelectorAll("#essaySkeleton .essay-slot-meta")].map((n) => n.textContent).join("|");
+  assert.notEqual(antes, depois, "trocar o eixo deveria trocar as citações");
+  assert.match(depois, /SAU\d{2}/, "o eixo Saúde deveria trazer citações SAU");
+
+  // Modo citação-primeira: escolher uma partida lista caminhos.
+  const ancora = document.getElementById("essayAnchor");
+  ancora.value = ancora.options[1].value;
+  ancora.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(document.getElementById("essayRoutes").hidden, false, "as rotas deveriam aparecer");
+  assert.ok(document.querySelectorAll("#essayRoutes .essay-route").length >= 2, "poucos caminhos listados");
+
+  // Voltar para cartões esconde o painel.
+  document.getElementById("btnViewCards").click();
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(document.getElementById("essayView").hidden, true, "o painel deveria sumir ao voltar");
+  assert.equal(document.getElementById("cardsGrid").hidden, false, "os cartões deveriam voltar");
 });
