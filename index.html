@@ -489,11 +489,23 @@
         <div class="mesa-slots" id="mesaSlots"></div>
       </div>
 
-      <footer class="modal-footer modal-footer-between">
-        <button type="button" class="btn btn-ghost btn-sm" id="btnClearMesa">Limpar mesa</button>
-        <div class="modal-footer-actions">
-          <button type="button" class="btn btn-secondary" id="btnDownloadMesa">Baixar .md</button>
-          <button type="button" class="btn btn-primary" id="btnCopyMesa">Copiar Projeto</button>
+      <footer class="modal-footer mesa-footer">
+        <div class="mesa-next-step">
+          <p class="mesa-next-title">Próximo passo: montar o texto</p>
+          <p class="mesa-next-desc">
+            O Modo Redação usa estas citações para montar o esqueleto parágrafo por parágrafo,
+            com conectivos e alternativas de repertório.
+          </p>
+          <button type="button" class="btn btn-primary" id="btnMesaToEssay">
+            Montar esqueleto no Modo Redação →
+          </button>
+        </div>
+        <div class="mesa-footer-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnClearMesa">Limpar mesa</button>
+          <div class="modal-footer-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadMesa" title="Baixa o briefing completo em Markdown">Baixar briefing .md</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCopyMesa" title="Copia o briefing: o que escrever em cada parágrafo">Copiar briefing</button>
+          </div>
         </div>
       </footer>
     </aside>
