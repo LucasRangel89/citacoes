@@ -1,4 +1,4 @@
-const CACHE_NAME = "citacoes-cache-v8";
+const CACHE_NAME = "citacoes-cache-v9";
 const SHELL_ASSETS = [
   "./",
   "./index.html",

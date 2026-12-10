@@ -76,6 +76,8 @@
   };
 
   const state = {
+    essay: { tema: "", eixo: "", anchorId: "", modo: "slots", linhas: "" },
+
     baseQuotes: [],
     draftQuotes: [],
     allQuotes: [],
@@ -177,7 +179,23 @@
       "btnViewCards",
       "btnViewTable",
       "btnViewStats",
+      "btnViewEssay",
       "statsView",
+      "essayView",
+      "essayTheme",
+      "essayEixo",
+      "essayAnchor",
+      "btnEssayModeSlots",
+      "btnEssayModeRoutes",
+      "essayRoutes",
+      "essayAlerts",
+      "essaySkeleton",
+      "essayLines",
+      "essayLengthStatus",
+      "essayFccList",
+      "btnEssayReset",
+      "btnEssayCopy",
+      "btnEssayDownload",
       "statsKpis",
       "statsAxes",
       "statsUsage",
@@ -697,6 +715,484 @@
       return formatAbntReference(q) || `“${q.citacao}” — ${q.autor}`;
     }
     return `“${q.citacao}” — ${q.autor}${q.autor_info ? `, ${q.autor_info}` : ""}${srcInline ? ` (${srcInline})` : ""}`;
+  }
+
+  /* --------------------------------------------------------------------- */
+  /* Arquitetura de Redação: do recorte temático ao esqueleto              */
+  /*                                                                        */
+  /* A FCC premia arquitetura, não erudição: "progressão textual" vale 3,00 */
+  /* e "coesão" 1,60, enquanto morfossintaxe vale 0,60. O espelho da banca  */
+  /* também avisa que o texto perde ponto quando "se detém                */
+  /* predominantemente na citação de autores". Por isso este módulo NÃO    */
+  /* redige o texto final: ele monta o esqueleto com o papel de cada       */
+  /* parágrafo, o argumento que cada citação sustenta e o conectivo        */
+  /* adequado, deixando a redação para quem vai assinar o texto.           */
+  /* --------------------------------------------------------------------- */
+
+  /* Rampa de conectivos: cobrem as relações que a FCC chama de "progressão
+     textual" e "coesão". A escolha é determinística (derivada do id da
+     citação), para que o mesmo projeto reapareça igual a cada abertura. */
+  const CONECTIVOS = {
+    adicao: ["Além disso,", "Somado a isso,", "A esse cenário soma-se que", "Não basta: também"],
+    causa: ["Por consequência,", "Como resultado,", "Daí decorre que", "Não por acaso,"],
+    contraste: ["Em contrapartida,", "Se, de um lado, é verdade que", "Entretanto,", "Ainda assim,"],
+    conclusao: ["Diante disso,", "Dessa forma,", "Em síntese,", "Por tudo isso,"],
+    explicacao: ["Isso porque", "Afinal,", "Com efeito,", "Vale notar que"],
+  };
+
+  /* Função resumida de cada argumento-chave, quando aplicada à conclusão.
+     Não decide a solução: nada aqui pode ser confundido com proposta pronta,
+     porque o edital zera/interdita texto copiado de modelo público. */
+  const ARGUMENT_INTENT = {
+    "#arg-justica": "reparar a injustiça",
+    "#arg-igualdade": "igualar o acesso",
+    "#arg-liberdade": "preservar a autonomia",
+    "#arg-eficiencia": "tornar a resposta efetiva",
+    "#arg-participacao": "ampliar a participação",
+    "#arg-prevencao": "prevenir antes que se repita",
+    "#arg-solidariedade": "reforçar a responsabilidade coletiva",
+    "#arg-dignidade-humana": "assegurar a dignidade",
+  };
+
+  /* Locuções em minúsculas para usar no meio de frase: "Sustente que ...";
+     os rótulos nominais ("Justiça") ficam só para títulos e badges. */
+  const RELATION_LABEL = {
+    adicao: "adição",
+    causa: "causa e consequência",
+    contraste: "contraste",
+    conclusao: "conclusão",
+    explicacao: "explicação",
+  };
+
+  const ARGUMENT_PHRASE = {
+    "#arg-justica": "a justiça",
+    "#arg-igualdade": "a igualdade de acesso",
+    "#arg-liberdade": "a liberdade individual",
+    "#arg-eficiencia": "a eficiência da resposta pública",
+    "#arg-participacao": "a participação da sociedade",
+    "#arg-prevencao": "a prevenção",
+    "#arg-solidariedade": "a solidariedade",
+    "#arg-dignidade-humana": "a dignidade humana",
+  };
+
+  const ARGUMENT_LABELS = {
+    "#arg-justica": "Justiça",
+    "#arg-igualdade": "Igualdade",
+    "#arg-liberdade": "Liberdade",
+    "#arg-eficiencia": "Eficiência",
+    "#arg-participacao": "Participação",
+    "#arg-prevencao": "Prevenção",
+    "#arg-solidariedade": "Solidariedade",
+    "#arg-dignidade-humana": "Dignidade humana",
+  };
+
+  /* Relação argumentativa entre dois argumentos-chave: define o conectivo
+     do parágrafo de desenvolvimento 2. */
+  function relationBetweenArgs(argA, argB) {
+    if (!argA || !argB) return "adicao";
+    const par = [argA, argB].sort().join("|");
+    if (argA === argB) return "explicacao";
+    if (par.includes("#arg-eficiencia") && par.includes("#arg-justica")) return "contraste";
+    if (par.includes("#arg-prevencao") && par.includes("#arg-justica")) return "causa";
+    if (par.includes("#arg-liberdade") && par.includes("#arg-igualdade")) return "contraste";
+    if (par.includes("#arg-participacao") && par.includes("#arg-eficiencia")) return "contraste";
+    if (par.includes("#arg-solidariedade") && par.includes("#arg-dignidade-humana")) return "causa";
+    return "adicao";
+  }
+
+  function pickConectivo(relacao, seed) {
+    const lista = CONECTIVOS[relacao] || CONECTIVOS.adicao;
+    const n = String(seed || "")
+      .split("")
+      .reduce((acc, c) => acc + c.charCodeAt(0), 0);
+    return lista[n % lista.length];
+  }
+
+  function argTagsOf(q) {
+    return (q.tags || []).filter((t) => t.startsWith("#arg-"));
+  }
+
+  function primaryArg(q, fallback) {
+    const tags = argTagsOf(q);
+    if (tags.includes(fallback)) return fallback;
+    return tags[0] || fallback || "";
+  }
+
+  /* Cobertura de uma citação para cada casa do esqueleto. */
+  function slotFit(q) {
+    const t = q.tags || [];
+    return {
+      intro: t.includes("#uso-introducao"),
+      tese: t.includes("#uso-tese"),
+      desenvolvimento: t.includes("#uso-desenvolvimento") || t.includes("#uso-convargumento"),
+      contra: t.includes("#uso-contrargumento"),
+      conclusao: t.includes("#uso-conclusao"),
+    };
+  }
+
+  /* Quantas casas do esqueleto a citação preenche — usada para ordenar
+     candidatas no "modo citação-primeira". */
+  function anchorStrength(q) {
+    const f = slotFit(q);
+    return Number(f.intro) + Number(f.tese) + Number(f.desenvolvimento) + Number(f.contra) + Number(f.conclusao);
+  }
+
+  /* Núcleo do recurso: recebe as citações escolhidas e devolve a arquitetura.
+     - tema: recorte temático digitado pelo usuário (opcional)
+     - eixoFiltro: eixo que restringe as sugestões
+     - ancoras: citações obrigatórias (citação-primeira)
+     Retorna { parametros, slots, alertas, cobertura }. */
+  function buildEssayArchitecture(options) {
+    const opts = options || {};
+    const ancoras = (opts.ancoras || []).filter(Boolean);
+    const eixoFiltro = opts.eixoFiltro || "";
+    /* Sem eixo escolhido, o eixo vem das próprias citações selecionadas:
+       quem selecionou já disse qual é o recorte, e ignorar isso faria o
+       esqueleto trocar as escolhas do usuário por sugestões automáticas. */
+    const eixo = eixoFiltro || (ancoras[0] && ancoras[0].eixo) || "";
+
+    const doEixo = state.allQuotes.filter((q) => !eixo || q.eixo === eixo);
+    const pool = (eixo || ancoras.length ? doEixo : state.allQuotes).slice();
+    const usados = new Set(ancoras.map((q) => q.id));
+
+    /* Escolha com diversidade de autor: repetir o mesmo nome em todos os
+       parágrafos é justamente o "texto que se detém na citação de autores"
+       que o espelho da FCC manda evitar. Prefere autor ainda não usado,
+       desde que a citação cubra a função pedida. */
+    const autoresUsados = () => {
+      const set = new Set();
+      for (const q of Object.values(slots)) if (q) set.add(q.autor);
+      for (const q of ancoras) set.add(q.autor);
+      return set;
+    };
+
+    const escolher = (valor, fit, opts) => {
+      const opcoes = opts || {};
+      const cands = pool.filter(
+        (q) => !usados.has(q.id) && fit(q) && (!valor || argTagsOf(q).includes(valor))
+      );
+      if (!cands.length) return null;
+      const jaCitados = autoresUsados();
+      const ineditos = cands.filter((q) => !jaCitados.has(q.autor));
+      const lista = opcoes.exigirNovoAutor ? ineditos : ineditos.length ? ineditos : cands;
+      if (!lista.length) return null;
+      const q = lista[0];
+      usados.add(q.id);
+      return q;
+    };
+
+    /* 1. Argumento focal: o da âncora (que já foi encaixado), ou o argumento
+          do eixo com melhor cobertura de tese/desenvolvimento/conclusão. */
+    const contagem = new Map();
+    const peso = (q) => (slotFit(q).tese ? 2 : 0) + (slotFit(q).desenvolvimento ? 2 : 0) + (slotFit(q).conclusao ? 1 : 0);
+    for (const q of pool) {
+      for (const a of argTagsOf(q)) contagem.set(a, (contagem.get(a) || 0) + peso(q));
+    }
+    const argAncora = ancoras.length ? primaryArg(ancoras[0], "") : "";
+    const argFocal =
+      argAncora && contagem.has(argAncora)
+        ? argAncora
+        : [...contagem.entries()].sort((a, b) => b[1] - a[1]).map(([a]) => a)[0] || "";
+
+    /* 2. Segundo argumento: o que mais rende citações no eixo e difere do
+          focal — é ele que sustenta o parágrafo de desenvolvimento 2. */
+    const argSecundario =
+      (opts.forcarSecundario && contagem.has(opts.forcarSecundario) && opts.forcarSecundario !== argFocal
+        ? opts.forcarSecundario
+        : [...contagem.entries()]
+            .filter(([a]) => a !== argFocal)
+            .sort((a, b) => b[1] - a[1])
+            .map(([a]) => a)[0]) || argFocal;
+
+    const relacao = relationBetweenArgs(argFocal, argSecundario);
+
+    /* Distribuição das âncoras pelo papel mais adequado a cada uma. */
+    const inventario = essaySlotInventory();
+    const slots = inventario;
+    const encaixar = (q) => {
+      const f = slotFit(q);
+      if (f.intro && !inventario.intro) return (inventario.intro = q);
+      if (f.tese && !inventario.tese) return (inventario.tese = q);
+      if (f.desenvolvimento && !inventario.d1) return (inventario.d1 = q);
+      if (f.contra && !inventario.contra) return (inventario.contra = q);
+      if (f.conclusao && !inventario.conc) return (inventario.conc = q);
+      if (!inventario.d2) return (inventario.d2 = q);
+      if (!inventario.d1) return (inventario.d1 = q);
+      if (!inventario.intro) return (inventario.intro = q);
+      return null;
+    };
+
+    for (const q of ancoras) encaixar(q);
+
+    /* 4. Preenche as casas vazias respeitando argumento e função de uso. */
+    if (!inventario.tese) {
+      inventario.tese =
+        escolher(argFocal, (q) => slotFit(q).tese, { exigirNovoAutor: true }) ||
+        escolher(argFocal, () => true);
+    }
+    if (!inventario.d1) {
+      inventario.d1 =
+        escolher(argFocal, (q) => slotFit(q).desenvolvimento, { exigirNovoAutor: true }) ||
+        escolher(argFocal, () => true);
+    }
+    if (!inventario.d2) {
+      inventario.d2 =
+        escolher(argSecundario, (q) => slotFit(q).desenvolvimento, { exigirNovoAutor: true }) ||
+        escolher(argSecundario, () => true) ||
+        escolher("", (q) => slotFit(q).desenvolvimento, { exigirNovoAutor: true });
+    }
+    if (!inventario.intro) {
+      inventario.intro =
+        escolher(argFocal, (q) => slotFit(q).intro, { exigirNovoAutor: true }) ||
+        escolher("", (q) => slotFit(q).intro, { exigirNovoAutor: true });
+    }
+    if (!inventario.contra) {
+      inventario.contra =
+        escolher(argSecundario, (q) => slotFit(q).contra, { exigirNovoAutor: true }) ||
+        escolher("", (q) => slotFit(q).contra, { exigirNovoAutor: true });
+    }
+    if (!inventario.conc) {
+      inventario.conc =
+        escolher(argFocal, (q) => slotFit(q).conclusao, { exigirNovoAutor: true }) ||
+        escolher("", (q) => slotFit(q).conclusao, { exigirNovoAutor: true });
+    }
+
+    /* 5. Alertas que a banca cobraria. */
+    const alertas = [];
+    const totalCitacoes = Object.values(slots).filter(Boolean).length;
+    if (totalCitacoes > 3) {
+      alertas.push({
+        tipo: "risco-citacao",
+        texto: `${totalCitacoes} citações no esqueleto. O espelho da FCC corta ponto do texto que "se detém predominantemente na citação de autores": use no máximo 2 ou 3 e desenvolva o argumento com palavras próprias.`,
+      });
+    }
+    const eixosUsados = new Set(Object.values(slots).filter(Boolean).map((q) => q.eixo));
+    if (eixosUsados.size > 1) {
+      alertas.push({
+        tipo: "coerencia",
+        texto: `O esqueleto mistura ${eixosUsados.size} eixos (${[...eixosUsados].join(", ")}). Confira se o recorte temático cobre os dois, ou a banca pode ler como fuga parcial ao tema.`,
+      });
+    }
+    if (!slots.conc) {
+      alertas.push({
+        tipo: "conclusao",
+        texto: "Nenhuma citação do eixo tem marcação de conclusão. Encerre retomando a tese e ligue a síntese ao que foi argumentado: proposta desligada dos argumentos perde ponto.",
+      });
+    }
+    if (!opts.tema) {
+      alertas.push({
+        tipo: "recorte",
+        texto: "Sem recorte temático digitado, o esqueleto é genérico. O recorte vale 2,00 dos 10 pontos: escreva a tese em uma frase antes de começar.",
+      });
+    }
+
+    return {
+      tema: opts.tema || "",
+      eixo,
+      argFocal,
+      argSecundario,
+      relacao,
+      slots: inventario,
+      alertas,
+      cobertura: {
+        citacoes: totalCitacoes,
+        preenchidos: Object.values(slots).filter(Boolean).length,
+        total: Object.keys(slots).length,
+      },
+    };
+  }
+
+  /* Texto de cada casa do esqueleto: papel, argumento, conectivo e a frase
+     de encaixe da citação. É deliberadamente um roteiro, não uma redação. */
+  function describeSlot(key, arch, index) {
+    const q = arch.slots[key];
+    const foco = ARGUMENT_PHRASE[arch.argFocal] || "o argumento central";
+    const segundo = ARGUMENT_PHRASE[arch.argSecundario] || foco;
+    const intent = ARGUMENT_INTENT[arch.argFocal] || "sustentar a tese";
+    const seed = q ? q.id : key;
+
+    const mapa = {
+      intro: {
+        titulo: "Introdução",
+        funcao: "Contextualizar o tema e anunciar o recorte, sem antecipar a solução.",
+        conectivo: "",
+        guia: `Abra com um dado, um fato ou a própria citação. Termine o parágrafo deixando claro o recorte: ${arch.tema || "[escreva seu recorte]"} — e mostre por que ele importa para ${foco}.`,
+      },
+      tese: {
+        titulo: "Tese",
+        funcao: "Uma frase que assume um ponto de vista e que os dois desenvolvimentos provam.",
+        conectivo: "",
+        guia: `Assuma uma posição sobre ${foco} e defenda-a numa única frase. A citação abaixo serve de fundamento; escreva a tese com suas palavras antes de citá-la, porque a banca cobra interpretação, não paráfrase.`,
+      },
+      d1: {
+        titulo: "Desenvolvimento 1",
+        funcao: "Primeiro argumento, explicado e ilustrado — não apenas citado.",
+        conectivo: pickConectivo("adicao", seed),
+        guia: `Desenvolva ${foco} em 5 a 7 linhas: apresente o argumento, explique o mecanismo e só então ancore na citação.`,
+      },
+      d2: {
+        titulo: "Desenvolvimento 2",
+        funcao: "Segundo argumento, em relação explícita com o primeiro.",
+        conectivo: pickConectivo(arch.relacao, seed),
+        guia: `Avança para ${segundo}. O conectivo sugerido marca a relação "${RELATION_LABEL[arch.relacao] || arch.relacao}" com o parágrafo anterior — ajuste se a sua leitura for outra.`,
+      },
+      contra: {
+        titulo: "Contraponto",
+        funcao: "Reconhecer a objeção mais forte e responder a ela (opcional, mas rende progressão).",
+        conectivo: pickConectivo("contraste", seed),
+        guia: "Exponha a objeção em uma frase, refute-a com o argumento central e siga. Não deixe o contraponto maior que a defesa.",
+      },
+      conc: {
+        titulo: "Conclusão",
+        funcao: "Retomar a tese e fechar ligando a síntese aos argumentos já defendidos.",
+        conectivo: pickConectivo("conclusao", seed),
+        guia: `Encerre mostrando como os dois argumentos levam a ${intent}. Se propuser intervenção, amarre-a ao que foi discutido: o edital corta proposta solta.`,
+      },
+    };
+
+    const base = mapa[key] || { titulo: key, funcao: "", conectivo: "", guia: "" };
+    return Object.assign({ key, index, quote: q, frase: q ? formatEssayQuote(q) : "" }, base);
+  }
+
+  function essaySlotOrder() {
+    return ["intro", "tese", "d1", "d2", "contra", "conc"];
+  }
+
+  /* Esqueleto vazio: as seis casas que a arquitetura preenche. */
+  function essaySlotInventory() {
+    return { intro: null, tese: null, d1: null, d2: null, contra: null, conc: null };
+  }
+
+  /* Modo citação-primeira: dado o que o usuário escolheu, lista as rotas de
+     redação possíveis. Cada rota é um argumento-chave que a citação sustenta,
+     com as citações que já existem no acervo para completar o esqueleto. */
+  function listEssayRoutes(selecionadas, eixoFiltro) {
+    const lista = (selecionadas || []).filter(Boolean);
+    if (!lista.length) return [];
+
+    const ancoras = lista.slice(0, 3);
+    const eixo = eixoFiltro || ancoras[0].eixo;
+    const doEixo = state.allQuotes.filter((q) => q.eixo === eixo);
+
+    /* O argumento da citação de partida é fixo: ela precisa sustentá-lo.
+       O que varia é o SEGUNDO argumento — é esse par que dá a "cara" da
+       redação. Por isso cada rota é um par (focal × secundário), e não um
+       argumento solto: uma redação se define pela relação entre dois
+       argumentos, não por um tema colado a uma citação. */
+    const argsAncora = [...new Set(ancoras.flatMap(argTagsOf))];
+    const argFocal = argsAncora[0] || "";
+    if (!argFocal) return [];
+
+    const cobertura = (arg) => {
+      const qs = doEixo.filter((q) => argTagsOf(q).includes(arg));
+      return {
+        arg,
+        total: qs.length,
+        tese: qs.filter((q) => slotFit(q).tese).length,
+        des: qs.filter((q) => slotFit(q).desenvolvimento).length,
+        con: qs.filter((q) => slotFit(q).conclusao).length,
+      };
+    };
+
+    const outros = [...new Set(doEixo.flatMap(argTagsOf))].filter((a) => a !== argFocal);
+    const rotas = outros.map((argSec) => {
+      const cSec = cobertura(argSec);
+      const cFoc = cobertura(argFocal);
+      const arch = buildEssayArchitecture({
+        tema: "",
+        eixoFiltro: eixo,
+        ancoras,
+      });
+      // Simula a rota: força o par de argumentos e mede o preenchimento.
+      const simulada = buildEssayArchitecture({
+        tema: "",
+        eixoFiltro: eixo,
+        ancoras,
+        forcarSecundario: argSec,
+      });
+      const preenchidos = Object.values(simulada.slots).filter(Boolean).length;
+      /* "Força" da rota: quantas casas são preenchidas por citações do par de
+         argumentos, e não por fallback. É isso que diferencia uma rota da
+         outra — o preenchimento total empata, porque o algoritmo sempre
+         completa o esqueleto. */
+      const casasDoPar = Object.values(simulada.slots).filter(
+        (q) => q && argTagsOf(q).some((a) => a === argFocal || a === argSec)
+      ).length;
+      return {
+        arg: `${argFocal}|${argSec}`,
+        argFocal,
+        argSecundario: argSec,
+        rotulo: `${ARGUMENT_LABELS[argFocal] || argFocal} × ${ARGUMENT_LABELS[argSec] || argSec}`,
+        relacao: relationBetweenArgs(argFocal, argSec),
+        total: cFoc.total + cSec.total,
+        tese: cFoc.tese + cSec.tese,
+        des: cFoc.des + cSec.des,
+        con: cFoc.con + cSec.con,
+        preenchidos,
+        casasDoPar,
+        viavel: cSec.tese > 0 || cSec.des > 0 || cSec.total >= 2,
+      };
+    });
+
+    return rotas.sort((a, b) => {
+      if (a.viavel !== b.viavel) return a.viavel ? -1 : 1;
+      if (b.casasDoPar !== a.casasDoPar) return b.casasDoPar - a.casasDoPar;
+      return b.total - a.total;
+    });
+  }
+
+  /* Checklist do espelho da FCC (TRT-4/TRT-8 2026, redação). Serve de
+     conferência objetiva antes de passar o texto a limpo. */
+  const FCC_ESPELLHO = [
+    { id: "recorte", criterio: "Recorte temático", pontos: 2.0, dica: "A tese responde exatamente ao tema, em uma frase?" },
+    { id: "interpretacao", criterio: "Interpretação crítica dos textos de apoio", pontos: 2.0, dica: "Você discutiu as ideias ou só as parafraseou?" },
+    { id: "progressao", criterio: "Progressão textual", pontos: 3.0, dica: "Cada parágrafo avança a partir do anterior?" },
+    { id: "vocabulario", criterio: "Propriedade vocabular", pontos: 0.8, dica: "Palavras precisas, sem repetição e sem coloquialismo?" },
+    { id: "coesao", criterio: "Coesão textual", pontos: 1.6, dica: "Conectivos e retomadas guiam a leitura?" },
+    { id: "morfossintaxe", criterio: "Morfossintaxe", pontos: 0.6, dica: "Ortografia, concordância, regência e crase revisadas?" },
+  ];
+
+  const FCC_LIMITES = { min: 20, max: 30, zero: 7 };
+
+  function checkEssayLength(linhas) {
+    const n = Number(linhas) || 0;
+    if (n > 0 && n <= FCC_LIMITES.zero) {
+      return { status: "zero", texto: `Até ${FCC_LIMITES.zero} linhas a nota é zero.` };
+    }
+    if (n < FCC_LIMITES.min) {
+      return { status: "curto", texto: `Faltam ${FCC_LIMITES.min - n} linha(s) para o mínimo de ${FCC_LIMITES.min}.` };
+    }
+    if (n > FCC_LIMITES.max) {
+      return { status: "longo", texto: `${n - FCC_LIMITES.max} linha(s) acima do máximo de ${FCC_LIMITES.max}: há perda de pontos.` };
+    }
+    return { status: "ok", texto: `${n} linhas: dentro da faixa de ${FCC_LIMITES.min} a ${FCC_LIMITES.max}.` };
+  }
+
+  /* Versão em texto do esqueleto, para copiar/baixar. */
+  function formatEssayArchitectureMarkdown(arch) {
+    const tema = arch.tema || "[recorte temático não definido]";
+    const linhas = [`# Esqueleto de redação`, "", `**Tema/recorte:** ${tema}`, `**Eixo:** ${arch.eixo || "não definido"}`, ""];
+    for (const key of essaySlotOrder()) {
+      const d = describeSlot(key, arch, 0);
+      linhas.push(`## ${d.titulo}`);
+      if (!d.quote) {
+        linhas.push(`_Vaga._ ${d.guia}`, "");
+        continue;
+      }
+      linhas.push(`- **Função:** ${d.funcao}`);
+      if (d.conectivo) linhas.push(`- **Conectivo sugerido:** ${d.conectivo}`);
+      if (key === "d1") linhas.push(`- **Argumento:** ${ARGUMENT_LABELS[arch.argFocal] || arch.argFocal}`);
+      if (key === "d2") linhas.push(`- **Argumento:** ${ARGUMENT_LABELS[arch.argSecundario] || arch.argSecundario}`);
+      linhas.push(`- **Citação (${d.quote.id}):** ${d.frase}`);
+      linhas.push(`- **Como usar:** ${d.quote.como_usar}`);
+      linhas.push("");
+    }
+    linhas.push("## Conferência (espelho FCC)", "");
+    for (const item of FCC_ESPELLHO) {
+      linhas.push(`- [ ] ${item.criterio} (${item.pontos.toFixed(2)}) — ${item.dica}`);
+    }
+    linhas.push("", "> Esqueleto de apoio. A FCC zera redação copiada de modelo pronto e corta ponto do texto que se detém na citação de autores: escreva o texto com suas palavras.");
+    return linhas.join("\n");
   }
 
   /* Data Normalization */
@@ -1327,6 +1823,348 @@
   }
 
   /* Render Views */
+  /* Modo Redação: renderização */
+
+  function essayAnchors() {
+    // Âncoras vêm da Mesa (seleção explícita) ou da citação de partida.
+    const daMesa = MESA_SLOTS.map((s) => state.mesa.slots[s.key])
+      .filter(Boolean)
+      .map((id) => state.allQuotes.find((q) => q.id === id))
+      .filter(Boolean);
+    if (state.essay.anchorId) {
+      const partida = state.allQuotes.find((q) => q.id === state.essay.anchorId);
+      if (partida && !daMesa.some((q) => q.id === partida.id)) return [partida].concat(daMesa);
+    }
+    return daMesa;
+  }
+
+  function renderEssayEixoOptions() {
+    const eixos = [...new Set(state.allQuotes.map((q) => q.eixo))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const atual = state.essay.eixo;
+    dom.essayEixo.textContent = "";
+    const optTodos = document.createElement("option");
+    optTodos.value = "";
+    optTodos.textContent = "Todos os eixos";
+    dom.essayEixo.appendChild(optTodos);
+    for (const eixo of eixos) {
+      const opt = document.createElement("option");
+      opt.value = eixo;
+      opt.textContent = eixo;
+      opt.selected = eixo === atual;
+      dom.essayEixo.appendChild(opt);
+    }
+    dom.essayEixo.value = atual;
+  }
+
+  function renderEssayAnchorOptions() {
+    // Candidatas: as do eixo escolhido, com as que mais preenchem casas primeiro.
+    const base = state.essay.eixo ? state.allQuotes.filter((q) => q.eixo === state.essay.eixo) : state.allQuotes;
+    const ordenadas = base.slice().sort((a, b) => anchorStrength(b) - anchorStrength(a));
+    const atual = state.essay.anchorId;
+    dom.essayAnchor.textContent = "";
+    const vazio = document.createElement("option");
+    vazio.value = "";
+    vazio.textContent = "Sem citação de partida";
+    dom.essayAnchor.appendChild(vazio);
+    for (const q of ordenadas) {
+      const opt = document.createElement("option");
+      opt.value = q.id;
+      opt.textContent = `${q.id} · ${q.autor} — ${(q.citacao || "").slice(0, 60)}${q.citacao.length > 60 ? "…" : ""}`;
+      opt.selected = q.id === atual;
+      dom.essayAnchor.appendChild(opt);
+    }
+    if (!ordenadas.some((q) => q.id === atual)) state.essay.anchorId = "";
+    dom.essayAnchor.value = state.essay.anchorId;
+  }
+
+  function renderEssayRoutes() {
+    const temAncora = Boolean(state.essay.anchorId);
+    dom.essayRoutes.hidden = !(state.essay.modo === "routes" && temAncora);
+    if (dom.essayRoutes.hidden) {
+      dom.essayRoutes.textContent = "";
+      return;
+    }
+    dom.essayRoutes.textContent = "";
+
+    const titulo = document.createElement("h3");
+    titulo.className = "essay-routes-title";
+    titulo.textContent = "Caminhos de redação a partir desta citação";
+    dom.essayRoutes.appendChild(titulo);
+
+    const selecionadas = essayAnchors();
+    const rotas = listEssayRoutes(selecionadas, state.essay.eixo);
+
+    if (!rotas.length) {
+      const aviso = document.createElement("p");
+      aviso.className = "essay-routes-empty";
+      aviso.textContent = "Escolha uma citação de partida para ver os caminhos possíveis.";
+      dom.essayRoutes.appendChild(aviso);
+      return;
+    }
+
+    const lista = document.createElement("div");
+    lista.className = "essay-routes-list";
+    rotas.forEach((rota) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `essay-route${rota.viavel ? "" : " is-weak"}${rota.arg === state.essay.routeArg ? " is-active" : ""}`;
+      card.setAttribute("aria-pressed", String(rota.arg === state.essay.routeArg));
+
+      const nome = document.createElement("strong");
+      nome.textContent = rota.rotulo;
+      card.appendChild(nome);
+
+      const meta = document.createElement("span");
+      meta.className = "essay-route-meta";
+      meta.textContent = rota.viavel
+        ? `${rota.casasDoPar} de 6 casas com citações do par · ${RELATION_LABEL[rota.relacao] || rota.relacao}`
+        : "Par sem citações de tese ou desenvolvimento neste eixo";
+      card.appendChild(meta);
+
+      const args = document.createElement("span");
+      args.className = "essay-route-args";
+      args.textContent = `${ARGUMENT_LABELS[rota.argFocal] || rota.argFocal} + ${
+        ARGUMENT_LABELS[rota.argSecundario] || rota.argSecundario
+      }`;
+      card.appendChild(args);
+
+      card.addEventListener("click", () => {
+        state.essay.routeArg = rota.arg;
+        renderEssayPanel();
+      });
+      lista.appendChild(card);
+    });
+    dom.essayRoutes.appendChild(lista);
+  }
+
+  function renderEssayAlerts(arch) {
+    dom.essayAlerts.textContent = "";
+    const visiveis = (arch.alertas || []).filter((a) => a.tipo !== "recorte" || arch.tema === "");
+    dom.essayAlerts.hidden = visiveis.length === 0;
+    for (const alerta of visiveis) {
+      const box = document.createElement("p");
+      box.className = `essay-alert is-${alerta.tipo}`;
+      box.textContent = alerta.texto;
+      dom.essayAlerts.appendChild(box);
+    }
+  }
+
+  function renderEssaySkeleton(arch) {
+    dom.essaySkeleton.textContent = "";
+
+    const cabecalho = document.createElement("div");
+    cabecalho.className = "essay-skeleton-head";
+    const foco = document.createElement("p");
+    foco.className = "essay-skeleton-thesis";
+    foco.textContent = arch.tema
+      ? `Recorte: ${arch.tema}`
+      : "Sem recorte digitado: escreva sua tese em uma frase antes de usar as citações.";
+    cabecalho.appendChild(foco);
+    const mapa = document.createElement("p");
+    mapa.className = "essay-skeleton-map";
+    mapa.textContent = `Argumento central: ${ARGUMENT_LABELS[arch.argFocal] || "—"} · segundo argumento: ${
+      ARGUMENT_LABELS[arch.argSecundario] || "—"
+    }`;
+    cabecalho.appendChild(mapa);
+    dom.essaySkeleton.appendChild(cabecalho);
+
+    for (const key of essaySlotOrder()) {
+      const d = describeSlot(key, arch, 0);
+      const card = document.createElement("article");
+      card.className = `essay-slot${d.quote ? "" : " is-empty"}`;
+
+      const head = document.createElement("div");
+      head.className = "essay-slot-head";
+      const titulo = document.createElement("h4");
+      titulo.textContent = d.titulo;
+      head.appendChild(titulo);
+      if (d.conectivo) {
+        const con = document.createElement("span");
+        con.className = "essay-conectivo";
+        con.textContent = d.conectivo;
+        con.title = "Conectivo sugerido para abrir o parágrafo";
+        head.appendChild(con);
+      }
+      card.appendChild(head);
+
+      const funcao = document.createElement("p");
+      funcao.className = "essay-slot-funcao";
+      funcao.textContent = d.funcao;
+      card.appendChild(funcao);
+
+      if (d.quote) {
+        const quote = document.createElement("p");
+        quote.className = "essay-slot-quote";
+        quote.textContent = `“${d.quote.citacao}”`;
+        card.appendChild(quote);
+
+        const meta = document.createElement("p");
+        meta.className = "essay-slot-meta";
+        meta.textContent = `${d.quote.id} · ${d.quote.autor}${d.quote.autor_info ? ` (${d.quote.autor_info})` : ""} · ${
+          d.quote.conceito_chave || d.quote.tema_principal
+        }`;
+        card.appendChild(meta);
+
+        const fraseLabel = document.createElement("p");
+        fraseLabel.className = "essay-frase-label";
+        fraseLabel.textContent = "Frase de encaixe:";
+        card.appendChild(fraseLabel);
+
+        const frase = document.createElement("p");
+        frase.className = "essay-slot-frase";
+        frase.textContent = d.frase;
+        card.appendChild(frase);
+
+        const acoes = document.createElement("div");
+        acoes.className = "essay-slot-actions";
+        const copiarFrase = document.createElement("button");
+        copiarFrase.type = "button";
+        copiarFrase.className = "btn-link";
+        copiarFrase.textContent = "copiar frase";
+        copiarFrase.addEventListener("click", () =>
+          copyToClipboard(d.frase, copiarFrase, "Frase de encaixe copiada!")
+        );
+        acoes.appendChild(copiarFrase);
+
+        const trocar = document.createElement("button");
+        trocar.type = "button";
+        trocar.className = "btn-link";
+        trocar.textContent = "outra citação";
+        trocar.addEventListener("click", () => swapEssaySlot(key, arch));
+        acoes.appendChild(trocar);
+
+        card.appendChild(acoes);
+      } else {
+        const vazio = document.createElement("p");
+        vazio.className = "essay-slot-empty";
+        vazio.textContent = "Casa vaga — o eixo não tem citação com essa função.";
+        card.appendChild(vazio);
+      }
+
+      const guia = document.createElement("p");
+      guia.className = "essay-slot-guia";
+      guia.textContent = d.guia;
+      card.appendChild(guia);
+
+      dom.essaySkeleton.appendChild(card);
+    }
+  }
+
+  /* Troca a citação de uma casa por outra do mesmo eixo e mesma função. */
+  function swapEssaySlot(key, arch) {
+    const atual = arch.slots[key];
+    const pool = state.allQuotes.filter((q) => q.eixo === arch.eixo && q.id !== (atual && atual.id));
+    if (!pool.length) return;
+    state.essay.swaps = state.essay.swaps || {};
+    const usados = new Set(Object.values(arch.slots).filter(Boolean).map((q) => q.id));
+    const fit = {
+      intro: (q) => slotFit(q).intro,
+      tese: (q) => slotFit(q).tese,
+      d1: (q) => slotFit(q).desenvolvimento,
+      d2: (q) => slotFit(q).desenvolvimento,
+      contra: (q) => slotFit(q).contra,
+      conc: (q) => slotFit(q).conclusao,
+    }[key];
+    const candidatas = pool.filter((q) => !usados.has(q.id) && fit(q));
+    if (!candidatas.length) {
+      showToast("Não há outra citação com essa função neste eixo.");
+      return;
+    }
+    state.essay.swaps[key] = candidatas[0].id;
+    renderEssayPanel();
+  }
+
+  function renderEssayFccChecklist() {
+    dom.essayFccList.textContent = "";
+    for (const item of FCC_ESPELLHO) {
+      const li = document.createElement("li");
+      const label = document.createElement("label");
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.className = "essay-fcc-check";
+      const texto = document.createElement("span");
+      texto.className = "essay-fcc-text";
+      const nome = document.createElement("strong");
+      nome.textContent = item.criterio;
+      const peso = document.createElement("span");
+      peso.className = "essay-fcc-peso";
+      peso.textContent = ` ${item.pontos.toFixed(2)}`;
+      const dica = document.createElement("em");
+      dica.className = "essay-fcc-dica";
+      dica.textContent = item.dica;
+      texto.appendChild(nome);
+      texto.appendChild(peso);
+      texto.appendChild(document.createElement("br"));
+      texto.appendChild(dica);
+      label.appendChild(check);
+      label.appendChild(texto);
+      li.appendChild(label);
+      dom.essayFccList.appendChild(li);
+    }
+  }
+
+  function updateEssayLength() {
+    const n = parseInt(dom.essayLines.value, 10);
+    const r = checkEssayLength(n);
+    dom.essayLengthStatus.textContent = n ? r.texto : `Faixa da FCC: ${FCC_LIMITES.min} a ${FCC_LIMITES.max} linhas.`;
+    dom.essayLengthStatus.className = `essay-length-status is-${n ? r.status : "neutral"}`;
+  }
+
+  function buildEssayaArchForUi() {
+    const ancoras = essayAnchors();
+    const arch = buildEssayArchitecture({
+      tema: state.essay.tema,
+      eixoFiltro: state.essay.eixo,
+      ancoras,
+    });
+    // Swap manual: substitui a escolha automática da casa, se houver.
+    if (state.essay.swaps) {
+      for (const [key, id] of Object.entries(state.essay.swaps)) {
+        const q = state.allQuotes.find((x) => x.id === id);
+        if (q) arch.slots[key] = q;
+      }
+    }
+    if (state.essay.routeArg && state.essay.routeArg.includes("|")) {
+      const [focal, secundario] = state.essay.routeArg.split("|");
+      const rota = buildEssayArchitecture({
+        tema: state.essay.tema,
+        eixoFiltro: state.essay.eixo,
+        ancoras,
+        forcarSecundario: secundario,
+      });
+      Object.assign(arch, rota);
+    }
+    return arch;
+  }
+
+  function renderEssayPanel() {
+    if (!dom.essaySkeleton) return;
+    /* Se o usuário nunca escolheu eixo mas já selecionou citações na Mesa,
+       assume o eixo delas — evita que o seletor mostre "Todos" enquanto o
+       esqueleto trabalha num eixo só. */
+    if (!state.essay.eixo) {
+      const daMesa = essayAnchors();
+      if (daMesa.length) state.essay.eixo = daMesa[0].eixo;
+    }
+    renderEssayEixoOptions();
+    renderEssayAnchorOptions();
+
+    const routesActive = state.essay.modo === "routes";
+    dom.btnEssayModeSlots.classList.toggle("active", !routesActive);
+    dom.btnEssayModeSlots.setAttribute("aria-pressed", String(!routesActive));
+    dom.btnEssayModeRoutes.classList.toggle("active", routesActive);
+    dom.btnEssayModeRoutes.setAttribute("aria-pressed", String(routesActive));
+
+    renderEssayRoutes();
+
+    const arch = buildEssayaArchForUi();
+    renderEssayAlerts(arch);
+    renderEssaySkeleton(arch);
+    renderEssayFccChecklist();
+    updateEssayLength();
+    state.essay._arch = arch;
+  }
+
   function renderResults() {
     const list = state.filteredQuotes;
     const isEmpty = list.length === 0 && state.allQuotes.length > 0;
@@ -1336,18 +2174,30 @@
       dom.cardsGrid.hidden = true;
       dom.tableWrapper.hidden = true;
       dom.statsView.hidden = true;
+      dom.essayView.hidden = true;
       return;
     }
 
     if (state.view === "stats") {
       dom.cardsGrid.hidden = true;
       dom.tableWrapper.hidden = true;
+      dom.essayView.hidden = true;
       dom.statsView.hidden = false;
       renderStats();
       return;
     }
 
+    if (state.view === "essay") {
+      dom.cardsGrid.hidden = true;
+      dom.tableWrapper.hidden = true;
+      dom.statsView.hidden = true;
+      dom.essayView.hidden = false;
+      renderEssayPanel();
+      return;
+    }
+
     dom.statsView.hidden = true;
+    dom.essayView.hidden = true;
 
     if (state.view === "cards") {
       dom.cardsGrid.hidden = false;
@@ -2622,6 +3472,7 @@
       ["cards", dom.btnViewCards],
       ["table", dom.btnViewTable],
       ["stats", dom.btnViewStats],
+      ["essay", dom.btnViewEssay],
     ];
     for (const [name, btn] of views) {
       if (!btn) continue;
@@ -2632,6 +3483,7 @@
     applyFilters();
     // Ao trocar de visão, mantém o foco no painel de resultados
     if (view === "stats") dom.statsView.focus();
+    else if (view === "essay") dom.essayView.focus();
     else if (view === "table") dom.tableWrapper.focus();
     else dom.cardsGrid.focus();
   }
@@ -2772,6 +3624,56 @@
     dom.btnViewCards.addEventListener("click", () => setView("cards"));
     dom.btnViewTable.addEventListener("click", () => setView("table"));
     dom.btnViewStats.addEventListener("click", () => setView("stats"));
+    dom.btnViewEssay.addEventListener("click", () => setView("essay"));
+    /* Modo Redação */
+    dom.essayTheme.addEventListener("input", (e) => {
+      state.essay.tema = e.target.value;
+      renderEssayPanel();
+    });
+    dom.essayEixo.addEventListener("change", (e) => {
+      state.essay.eixo = e.target.value;
+      state.essay.anchorId = "";
+      state.essay.swaps = {};
+      state.essay.routeArg = "";
+      renderEssayPanel();
+    });
+    dom.essayAnchor.addEventListener("change", (e) => {
+      state.essay.anchorId = e.target.value;
+      state.essay.routeArg = "";
+      state.essay.swaps = {};
+      if (e.target.value) {
+        const q = state.allQuotes.find((x) => x.id === e.target.value);
+        if (q && !state.essay.eixo) state.essay.eixo = q.eixo;
+        state.essay.modo = "routes";
+      }
+      renderEssayPanel();
+    });
+    dom.btnEssayModeSlots.addEventListener("click", () => {
+      state.essay.modo = "slots";
+      renderEssayPanel();
+    });
+    dom.btnEssayModeRoutes.addEventListener("click", () => {
+      state.essay.modo = "routes";
+      renderEssayPanel();
+    });
+    dom.essayLines.addEventListener("input", updateEssayLength);
+    dom.btnEssayReset.addEventListener("click", () => {
+      state.essay = { tema: "", eixo: "", anchorId: "", modo: "slots", linhas: "", swaps: {}, routeArg: "" };
+      dom.essayTheme.value = "";
+      dom.essayLines.value = "";
+      updateEssayLength();
+      renderEssayPanel();
+      showToast("Modo Redação recomeçado.");
+    });
+    dom.btnEssayCopy.addEventListener("click", () => {
+      const arch = state.essay._arch || buildEssayaArchForUi();
+      copyToClipboard(formatEssayArchitectureMarkdown(arch), null, "Esqueleto copiado!");
+    });
+    dom.btnEssayDownload.addEventListener("click", () => {
+      const arch = state.essay._arch || buildEssayaArchForUi();
+      downloadFile("esqueleto-de-redacao.md", formatEssayArchitectureMarkdown(arch), "text/markdown;charset=utf-8");
+      showToast("Arquivo esqueleto-de-redacao.md baixado!");
+    });
     dom.btnStatsExport.addEventListener("click", downloadStatsCsv);
     dom.btnExportCsv.addEventListener("click", downloadStatsCsv);
 
@@ -3124,6 +4026,16 @@
       formatEssayQuote,
       formatQuoteForCopy,
       formatMesaMarkdown,
+      buildEssayArchitecture,
+      describeSlot,
+      listEssayRoutes,
+      essaySlotOrder,
+      formatEssayArchitectureMarkdown,
+      checkEssayLength,
+      relationBetweenArgs,
+      pickConectivo,
+      FCC_ESPELLHO,
+      FCC_LIMITES,
       normalizeText,
       formatTagLabel,
       formatSourceFull,
@@ -3135,6 +4047,16 @@
       formatEssayQuote,
       formatQuoteForCopy,
       formatMesaMarkdown,
+      buildEssayArchitecture,
+      describeSlot,
+      listEssayRoutes,
+      essaySlotOrder,
+      formatEssayArchitectureMarkdown,
+      checkEssayLength,
+      relationBetweenArgs,
+      pickConectivo,
+      FCC_ESPELLHO,
+      FCC_LIMITES,
       normalizeText,
       formatTagLabel,
       formatSourceFull,

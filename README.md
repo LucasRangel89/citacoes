@@ -23,6 +23,12 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 - **Treino em Flashcards com Repetição Espaçada (SRS) e Painel de Progresso:**
   - Registra acertos e revisões por carta no `localStorage` com escada de intervalos (`1 → 3 → 7 → 14 → 28…` dias, teto de 60), reiniciando quando você marca "revisar".
   - Permite treinar a **Seleção do painel**, **Pendentes de revisão (SRS)** ou **Ainda não estudadas**, além de acompanhar o domínio por eixo em **Progresso**.
+- **Modo Redação (arquitetura do texto, não redação pronta):** a partir das citações que você escolhe, o painel monta o **esqueleto** da dissertação com as seis casas (Introdução, Tese, Desenvolvimento 1, Desenvolvimento 2, Contraponto, Conclusão), mostrando o **papel de cada parágrafo**, o **argumento que cada citação sustenta** e o **conectivo** que faz a progressão.
+  - **Por papéis:** as citações da Mesa viram parágrafos na função marcada em cada uma (`#uso-*`).
+  - **Por caminhos (citação-primeira):** escolha uma citação de partida e veja os pares de argumentos que ela sustenta, ordenados por quantas casas o par preenche.
+  - **Diversidade de autor:** o algoritmo evita repetir o mesmo nome em todos os parágrafos — repetição é justamente o que a banca lê como "texto feito de citações".
+  - **Consulta ao espelho da FCC:** pesos reais da redação (recorte 2,00 · interpretação 2,00 · progressão 3,00 · vocabulário 0,80 · coesão 1,60 · morfossintaxe 0,60), conferência de extensão (20–30 linhas; até 7 linhas = zero) e alertas de risco. Exporta em `.md`.
+  - **O que ele não faz:** não escreve o texto final. Os editais da FCC dão **nota zero** a redação copiada de modelo pronto e cortam ponto do texto que "se detém predominantemente na citação de autores".
 - **Mesa de Redação e Desafio 5 min:**
   - Fixe citações diretamente nos 4 parágrafos da dissertação (**Introdução**, **Desenvolvimento 1**, **Desenvolvimento 2**, **Conclusão**) e exporte o projeto de texto pronto em Markdown.
   - **Desafio 5m** sorteia temas de redação e inicia um cronômetro regressivo enquanto você monta o projeto na Mesa.
