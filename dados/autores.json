@@ -49,14 +49,14 @@
     "info": "filósofa e ativista antirracista norte-americana",
     "tipo": "pessoa"
   },
-  "Anísio Teixeira": {
-    "artigo": "o",
-    "info": "jurista e educador brasileiro, defensor da escola pública",
-    "tipo": "pessoa"
-  },
   "Antonio Candido": {
     "artigo": "o",
     "info": "sociólogo e crítico literário brasileiro",
+    "tipo": "pessoa"
+  },
+  "Anísio Teixeira": {
+    "artigo": "o",
+    "info": "jurista e educador brasileiro, defensor da escola pública",
     "tipo": "pessoa"
   },
   "Ariano Suassuna": {
@@ -82,11 +82,6 @@
   "Baruch Espinosa": {
     "artigo": "o",
     "info": "filósofo racionalista neerlandês",
-    "tipo": "pessoa"
-  },
-  "bell hooks": {
-    "artigo": "a",
-    "info": "educadora e teórica feminista norte-americana",
     "tipo": "pessoa"
   },
   "Boaventura de Sousa Santos": {
@@ -144,11 +139,6 @@
     "info": "escritora nigeriana",
     "tipo": "pessoa"
   },
-  "Cícero": {
-    "artigo": "o",
-    "info": "filósofo, orador e estadista romano",
-    "tipo": "pessoa"
-  },
   "Clarice Lispector": {
     "artigo": "a",
     "info": "escritora e jornalista brasileira",
@@ -158,11 +148,6 @@
     "artigo": "o",
     "info": "antropólogo norte-americano",
     "tipo": "pessoa"
-  },
-  "Código Penal Brasileiro (Decreto-Lei nº 2.848)": {
-    "artigo": "o",
-    "info": "diploma legal penal brasileiro de 1940",
-    "tipo": "norma"
   },
   "Comissão Mundial sobre Meio Ambiente e Desenvolvimento (ONU)": {
     "artigo": "a",
@@ -174,9 +159,29 @@
     "info": "escritora e pesquisadora brasileira",
     "tipo": "pessoa"
   },
+  "Consolidação das Leis do Trabalho (CLT — Decreto-Lei nº 5.452)": {
+    "artigo": "a",
+    "info": "diploma que consolida o direito do trabalho brasileiro",
+    "tipo": "norma"
+  },
   "Constituição Federal de 1988": {
     "artigo": "a",
     "info": "Lei Maior do ordenamento jurídico brasileiro",
+    "tipo": "norma"
+  },
+  "Convenção de Belém do Pará (OEA)": {
+    "artigo": "a",
+    "info": "tratado interamericano de enfrentamento à violência contra a mulher",
+    "tipo": "norma"
+  },
+  "Cícero": {
+    "artigo": "o",
+    "info": "filósofo, orador e estadista romano",
+    "tipo": "pessoa"
+  },
+  "Código Penal Brasileiro (Decreto-Lei nº 2.848)": {
+    "artigo": "o",
+    "info": "diploma legal penal brasileiro de 1940",
     "tipo": "norma"
   },
   "Darcy Ribeiro": {
@@ -193,6 +198,16 @@
     "artigo": "a",
     "info": "antropóloga e bioeticista brasileira",
     "tipo": "pessoa"
+  },
+  "Decreto 1.171/1994 (Código de Ética do Servidor Federal)": {
+    "artigo": "o",
+    "info": "Código de Ética Profissional do Servidor Público Civil do Poder Executivo Federal",
+    "tipo": "norma"
+  },
+  "Decreto 9.571/2018 (Diretrizes Nacionais sobre Empresas e Direitos Humanos)": {
+    "artigo": "o",
+    "info": "diretrizes nacionais sobre empresas e direitos humanos, revogado em 2023 pelo Decreto nº 11.772",
+    "tipo": "norma"
   },
   "Djamila Ribeiro": {
     "artigo": "a",
@@ -214,10 +229,10 @@
     "info": "psicóloga social e escritora brasileira",
     "tipo": "pessoa"
   },
-  "Émile Durkheim": {
-    "artigo": "o",
-    "info": "sociólogo francês",
-    "tipo": "pessoa"
+  "Emenda Constitucional 103/2019 (Previdência)": {
+    "artigo": "a",
+    "info": "reforma da previdência que alterou o regime próprio e o Regime Geral",
+    "tipo": "norma"
   },
   "Ermínia Maricato": {
     "artigo": "a",
@@ -229,9 +244,19 @@
     "info": "lei federal brasileira de política urbana",
     "tipo": "norma"
   },
+  "Estatuto da Cidade (Lei nº 10.257/2001)": {
+    "artigo": "o",
+    "info": "lei federal que regulamenta a política urbana",
+    "tipo": "norma"
+  },
   "Estatuto da Criança e do Adolescente (ECA — Lei nº 8.069)": {
     "artigo": "o",
     "info": "marco legal brasileiro de proteção infantojuvenil",
+    "tipo": "norma"
+  },
+  "Estatuto da Metrópole (Lei nº 13.089/2015)": {
+    "artigo": "o",
+    "info": "lei federal de governança interfederativa das regiões metropolitanas",
     "tipo": "norma"
   },
   "Estatuto da Pessoa Idosa (Lei nº 10.741)": {
@@ -292,6 +317,11 @@
   "Hans Jonas": {
     "artigo": "o",
     "info": "filósofo alemão",
+    "tipo": "pessoa"
+  },
+  "Heleieth Saffioti": {
+    "artigo": "a",
+    "info": "socióloga brasileira, pioneira nos estudos de gênero e patriarcado",
     "tipo": "pessoa"
   },
   "Helen Keller": {
@@ -359,11 +389,6 @@
     "info": "sociólogo brasileiro",
     "tipo": "pessoa"
   },
-  "João Cabral de Melo Neto": {
-    "artigo": "o",
-    "info": "poeta e diplomata brasileiro",
-    "tipo": "pessoa"
-  },
   "John Dewey": {
     "artigo": "o",
     "info": "filósofo e pedagogo norte-americano",
@@ -384,14 +409,19 @@
     "info": "escritor modernista brasileiro",
     "tipo": "pessoa"
   },
+  "Josué de Castro": {
+    "artigo": "o",
+    "info": "médico, geógrafo e nutrólogo brasileiro",
+    "tipo": "pessoa"
+  },
   "José Murilo de Carvalho": {
     "artigo": "o",
     "info": "historiador e cientista político brasileiro",
     "tipo": "pessoa"
   },
-  "Josué de Castro": {
+  "João Cabral de Melo Neto": {
     "artigo": "o",
-    "info": "médico, geógrafo e nutrólogo brasileiro",
+    "info": "poeta e diplomata brasileiro",
     "tipo": "pessoa"
   },
   "Judith Butler": {
@@ -419,9 +449,59 @@
     "info": "filósofo da ciência austro-britânico",
     "tipo": "pessoa"
   },
+  "Lei 14.133/2021 (Licitações e Contratos)": {
+    "artigo": "a",
+    "info": "nova Lei de Licitações e Contratos Administrativos",
+    "tipo": "norma"
+  },
+  "Lei 14.611/2023 (Igualdade Salarial)": {
+    "artigo": "a",
+    "info": "lei da igualdade salarial e de critérios remuneratórios entre mulheres e homens",
+    "tipo": "norma"
+  },
+  "Lei 6.019/1974 (Trabalho Temporário e Terceirização)": {
+    "artigo": "a",
+    "info": "lei que rege o trabalho temporário e a prestação de serviços a terceiros",
+    "tipo": "norma"
+  },
+  "Lei 8.112/1990 (Regime Jurídico dos Servidores)": {
+    "artigo": "a",
+    "info": "regime jurídico dos servidores públicos civis federais",
+    "tipo": "norma"
+  },
+  "Lei 8.429/1992 (Improbidade Administrativa)": {
+    "artigo": "a",
+    "info": "Lei de Improbidade Administrativa, reformada pela Lei 14.230/2021",
+    "tipo": "norma"
+  },
+  "Lei 9.029/1995 (Discriminação no Trabalho)": {
+    "artigo": "a",
+    "info": "lei que proíbe práticas discriminatórias no acesso e na manutenção do emprego",
+    "tipo": "norma"
+  },
+  "Lei 9.784/1999 (Processo Administrativo Federal)": {
+    "artigo": "a",
+    "info": "lei que regula o processo administrativo no âmbito federal",
+    "tipo": "norma"
+  },
   "Lei Brasileira de Inclusão (LBI — Lei nº 13.146)": {
     "artigo": "a",
     "info": "Estatuto da Pessoa com Deficiência brasileiro",
+    "tipo": "norma"
+  },
+  "Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709)": {
+    "artigo": "a",
+    "info": "legislação brasileira de privacidade e proteção de dados",
+    "tipo": "norma"
+  },
+  "Lei Maria da Penha (Lei nº 11.340)": {
+    "artigo": "a",
+    "info": "lei brasileira de enfrentamento à violência contra a mulher",
+    "tipo": "norma"
+  },
+  "Lei Orgânica da Saúde (Lei nº 8.080)": {
+    "artigo": "a",
+    "info": "lei reguladora do Sistema Único de Saúde (SUS)",
     "tipo": "norma"
   },
   "Lei da Reforma Psiquiátrica (Lei nº 10.216)": {
@@ -444,25 +524,10 @@
     "info": "norma brasileira de finanças públicas",
     "tipo": "norma"
   },
-  "Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709)": {
+  "Lei nº 14.611/2023": {
     "artigo": "a",
-    "info": "legislação brasileira de privacidade e proteção de dados",
+    "info": "lei brasileira de igualdade salarial entre mulheres e homens",
     "tipo": "norma"
-  },
-  "Lei Maria da Penha (Lei nº 11.340)": {
-    "artigo": "a",
-    "info": "lei brasileira de enfrentamento à violência contra a mulher",
-    "tipo": "norma"
-  },
-  "Lei Orgânica da Saúde (Lei nº 8.080)": {
-    "artigo": "a",
-    "info": "lei reguladora do Sistema Único de Saúde (SUS)",
-    "tipo": "norma"
-  },
-  "Lélia Gonzalez": {
-    "artigo": "a",
-    "info": "antropóloga, filósofa e intelectual negra brasileira",
-    "tipo": "pessoa"
   },
   "Leonardo Boff": {
     "artigo": "o",
@@ -479,11 +544,6 @@
     "info": "escritor e jornalista brasileiro pré-modernista",
     "tipo": "pessoa"
   },
-  "Loïc Wacquant": {
-    "artigo": "o",
-    "info": "sociólogo francês",
-    "tipo": "pessoa"
-  },
   "Lord Acton": {
     "artigo": "o",
     "info": "historiador e político britânico",
@@ -494,6 +554,11 @@
     "info": "jurista e juiz da Suprema Corte norte-americana",
     "tipo": "pessoa"
   },
+  "Loïc Wacquant": {
+    "artigo": "o",
+    "info": "sociólogo francês",
+    "tipo": "pessoa"
+  },
   "Luiz Carlos Bresser-Pereira": {
     "artigo": "o",
     "info": "economista, cientista político e ex-ministro brasileiro",
@@ -502,6 +567,11 @@
   "Luiz Eduardo Soares": {
     "artigo": "o",
     "info": "antropólogo e cientista político brasileiro",
+    "tipo": "pessoa"
+  },
+  "Lélia Gonzalez": {
+    "artigo": "a",
+    "info": "antropóloga, filósofa e intelectual negra brasileira",
     "tipo": "pessoa"
   },
   "Machado de Assis": {
@@ -527,6 +597,11 @@
   "Marco Civil da Internet (Lei nº 12.965)": {
     "artigo": "o",
     "info": "lei brasileira de princípios e garantias digitais",
+    "tipo": "norma"
+  },
+  "Marco Civil da Internet (Lei nº 12.965/2014)": {
+    "artigo": "o",
+    "info": "lei federal que rege o uso da internet no Brasil",
     "tipo": "norma"
   },
   "Maria Teresa Eglér Mantoan": {
@@ -564,14 +639,14 @@
     "info": "sociólogo e jurista alemão",
     "tipo": "pessoa"
   },
-  "Michel de Montaigne": {
-    "artigo": "o",
-    "info": "filósofo e ensaísta francês",
-    "tipo": "pessoa"
-  },
   "Michel Foucault": {
     "artigo": "o",
     "info": "filósofo e historiador das ideias francês",
+    "tipo": "pessoa"
+  },
+  "Michel de Montaigne": {
+    "artigo": "o",
+    "info": "filósofo e ensaísta francês",
     "tipo": "pessoa"
   },
   "Milton Santos": {
@@ -604,11 +679,6 @@
     "info": "filósofo político e jurista italiano",
     "tipo": "pessoa"
   },
-  "Organização das Nações Unidas (ONU)": {
-    "artigo": "a",
-    "info": "organismo multilateral de cooperação internacional",
-    "tipo": "instituicao"
-  },
   "Organização Internacional do Trabalho (OIT)": {
     "artigo": "a",
     "info": "agência da ONU dedicada às normas do trabalho",
@@ -617,6 +687,21 @@
   "Organização Mundial da Saúde (OMS)": {
     "artigo": "a",
     "info": "agência especializada da ONU em saúde pública",
+    "tipo": "instituicao"
+  },
+  "Organização das Nações Unidas (ONU)": {
+    "artigo": "a",
+    "info": "organismo multilateral de cooperação internacional",
+    "tipo": "instituicao"
+  },
+  "Organização das Nações Unidas (ONU-Habitat)": {
+    "artigo": "a",
+    "info": "programa das Nações Unidas para assentamentos humanos",
+    "tipo": "instituicao"
+  },
+  "Organização das Nações Unidas para a Educação, a Ciência e a Cultura (UNESCO)": {
+    "artigo": "a",
+    "info": "organismo multilateral de cooperação em educação, ciência e cultura",
     "tipo": "instituicao"
   },
   "Paul Singer": {
@@ -689,26 +774,6 @@
     "info": "médico patologista e sanitarista alemão",
     "tipo": "pessoa"
   },
-  "Sêneca": {
-    "artigo": "o",
-    "info": "filósofo estoico romano",
-    "tipo": "pessoa"
-  },
-  "Sérgio Adorno": {
-    "artigo": "o",
-    "info": "sociólogo brasileiro estudioso da violência",
-    "tipo": "pessoa"
-  },
-  "Sérgio Arouca": {
-    "artigo": "o",
-    "info": "médico sanitarista brasileiro, líder da Reforma Sanitária",
-    "tipo": "pessoa"
-  },
-  "Sérgio Buarque de Holanda": {
-    "artigo": "o",
-    "info": "historiador e sociólogo brasileiro",
-    "tipo": "pessoa"
-  },
   "Shoshana Zuboff": {
     "artigo": "a",
     "info": "professora e teórica norte-americana",
@@ -729,11 +794,6 @@
     "info": "filósofa existencialista e escritora francesa",
     "tipo": "pessoa"
   },
-  "Sócrates (por Platão)": {
-    "artigo": "o",
-    "info": "filósofo grego clássico",
-    "tipo": "pessoa"
-  },
   "Steven Levitsky e Daniel Ziblatt": {
     "artigo": "os",
     "info": "cientistas políticos norte-americanos",
@@ -742,6 +802,36 @@
   "Stuart Hall": {
     "artigo": "o",
     "info": "teórico cultural e sociólogo jamaicano-britânico",
+    "tipo": "pessoa"
+  },
+  "Supremo Tribunal Federal (STF)": {
+    "artigo": "o",
+    "info": "guardião da Constituição e órgão de cúpula do Judiciário",
+    "tipo": "instituicao"
+  },
+  "Sérgio Adorno": {
+    "artigo": "o",
+    "info": "sociólogo brasileiro estudioso da violência",
+    "tipo": "pessoa"
+  },
+  "Sérgio Arouca": {
+    "artigo": "o",
+    "info": "médico sanitarista brasileiro, líder da Reforma Sanitária",
+    "tipo": "pessoa"
+  },
+  "Sérgio Buarque de Holanda": {
+    "artigo": "o",
+    "info": "historiador e sociólogo brasileiro",
+    "tipo": "pessoa"
+  },
+  "Sêneca": {
+    "artigo": "o",
+    "info": "filósofo estoico romano",
+    "tipo": "pessoa"
+  },
+  "Sócrates (por Platão)": {
+    "artigo": "o",
+    "info": "filósofo grego clássico",
     "tipo": "pessoa"
   },
   "T.S. Eliot": {
@@ -769,15 +859,20 @@
     "info": "economista francês",
     "tipo": "pessoa"
   },
-  "Ulysses Guimarães": {
+  "Tribunal Superior do Trabalho (TST)": {
     "artigo": "o",
-    "info": "político brasileiro, presidente da Constituinte de 1988",
-    "tipo": "pessoa"
+    "info": "tribunal de cúpula da Justiça do Trabalho",
+    "tipo": "instituicao"
   },
   "UNESCO": {
     "artigo": "a",
     "info": "agência da ONU para educação, ciência e cultura",
     "tipo": "instituicao"
+  },
+  "Ulysses Guimarães": {
+    "artigo": "o",
+    "info": "político brasileiro, presidente da Constituinte de 1988",
+    "tipo": "pessoa"
   },
   "William Wordsworth": {
     "artigo": "o",
@@ -799,69 +894,14 @@
     "info": "sociólogo e filósofo polonês",
     "tipo": "pessoa"
   },
-  "Consolidação das Leis do Trabalho (CLT — Decreto-Lei nº 5.452)": {
+  "bell hooks": {
     "artigo": "a",
-    "tipo": "norma",
-    "info": "diploma que consolida o direito do trabalho brasileiro"
+    "info": "educadora e teórica feminista norte-americana",
+    "tipo": "pessoa"
   },
-  "Lei 6.019/1974 (Trabalho Temporário e Terceirização)": {
-    "artigo": "a",
-    "tipo": "norma",
-    "info": "lei que rege o trabalho temporário e a prestação de serviços a terceiros"
-  },
-  "Lei 9.029/1995 (Discriminação no Trabalho)": {
-    "artigo": "a",
-    "tipo": "norma",
-    "info": "lei que proíbe práticas discriminatórias no acesso e na manutenção do emprego"
-  },
-  "Lei 14.611/2023 (Igualdade Salarial)": {
-    "artigo": "a",
-    "tipo": "norma",
-    "info": "lei da igualdade salarial e de critérios remuneratórios entre mulheres e homens"
-  },
-  "Emenda Constitucional 103/2019 (Previdência)": {
-    "artigo": "a",
-    "tipo": "norma",
-    "info": "reforma da previdência que alterou o regime próprio e o Regime Geral"
-  },
-  "Lei 8.112/1990 (Regime Jurídico dos Servidores)": {
-    "artigo": "a",
-    "tipo": "norma",
-    "info": "regime jurídico dos servidores públicos civis federais"
-  },
-  "Lei 9.784/1999 (Processo Administrativo Federal)": {
-    "artigo": "a",
-    "tipo": "norma",
-    "info": "lei que regula o processo administrativo no âmbito federal"
-  },
-  "Lei 8.429/1992 (Improbidade Administrativa)": {
-    "artigo": "a",
-    "tipo": "norma",
-    "info": "Lei de Improbidade Administrativa, reformada pela Lei 14.230/2021"
-  },
-  "Lei 14.133/2021 (Licitações e Contratos)": {
-    "artigo": "a",
-    "tipo": "norma",
-    "info": "nova Lei de Licitações e Contratos Administrativos"
-  },
-  "Decreto 1.171/1994 (Código de Ética do Servidor Federal)": {
+  "Émile Durkheim": {
     "artigo": "o",
-    "tipo": "norma",
-    "info": "Código de Ética Profissional do Servidor Público Civil do Poder Executivo Federal"
-  },
-  "Tribunal Superior do Trabalho (TST)": {
-    "artigo": "o",
-    "tipo": "instituicao",
-    "info": "tribunal de cúpula da Justiça do Trabalho"
-  },
-  "Supremo Tribunal Federal (STF)": {
-    "artigo": "o",
-    "tipo": "instituicao",
-    "info": "guardião da Constituição e órgão de cúpula do Judiciário"
-  },
-  "Decreto 9.571/2018 (Diretrizes Nacionais sobre Empresas e Direitos Humanos)": {
-    "artigo": "o",
-    "tipo": "norma",
-    "info": "diretrizes nacionais sobre empresas e direitos humanos, revogado em 2023 pelo Decreto nº 11.772"
+    "info": "sociólogo francês",
+    "tipo": "pessoa"
   }
 }

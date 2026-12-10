@@ -581,3 +581,44 @@ test("Modo Redação renderiza esqueleto, rotas e checklist na interface", async
   assert.equal(document.getElementById("essayView").hidden, true, "o painel deveria sumir ao voltar");
   assert.equal(document.getElementById("cardsGrid").hidden, false, "os cartões deveriam voltar");
 });
+
+test("cada parágrafo traz os movimentos do padrão das redações de nota máxima", () => {
+  const { buildEssayArchitecture, describeSlot, essaySlotOrder } = testableApi();
+  const arch = buildEssayArchitecture({ tema: "Recorte", eixoFiltro: "Urbanismo e Moradia" });
+
+  const esperado = {
+    intro: ["Tópico frasal", "Contextualização", "Apresentação do tema", "Consequência", "Tese"],
+    tese: ["Tese"],
+    d1: ["Tópico frasal", "Repertório", "Análise", "Fechamento"],
+    d2: ["Tópico frasal", "Repertório", "Análise", "Fechamento"],
+    contra: ["Objeção", "Refutação", "Fechamento"],
+    conc: ["Retomada da tese", "Proposta: agente", "Proposta: ação e meio", "Proposta: finalidade", "Detalhamento"],
+  };
+
+  for (const key of essaySlotOrder()) {
+    const d = describeSlot(key, arch, 0);
+    // Comparação por string: os arrays vêm do realm do jsdom, então deepEqual
+    // falharia pelo protótipo, não pelo conteúdo.
+    assert.equal(
+      d.movimentos.map((m) => m.nome).join(">"),
+      esperado[key].join(">"),
+      `movimentos divergentes em ${key}`
+    );
+    for (const mov of d.movimentos) {
+      assert.ok(mov.texto && mov.texto.length > 10, `movimento "${mov.nome}" sem orientação em ${key}`);
+    }
+  }
+  // A conclusão precisa cobrar os cinco elementos da proposta de intervenção.
+  const conclusao = describeSlot("conc", arch, 0).movimentos.map((m) => m.nome).join(" ");
+  assert.match(conclusao, /agente/i);
+  assert.match(conclusao, /Detalhamento/);
+});
+
+test("o acervo dos eixos expandidos passou de 10 para 16 citações", () => {
+  for (const eixo of ["Igualdade de Gênero", "Urbanismo e Moradia", "Comunicação e Ciência"]) {
+    const total = CITACOES.filter((q) => q.eixo === eixo).length;
+    assert.ok(total >= 15, `${eixo} tem apenas ${total} citações`);
+    const autores = new Set(CITACOES.filter((q) => q.eixo === eixo).map((q) => q.autor)).size;
+    assert.ok(autores >= 10, `${eixo} tem apenas ${autores} autores diferentes`);
+  }
+});
