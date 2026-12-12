@@ -23,7 +23,13 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 - **Treino em Flashcards com Repetição Espaçada (SRS) e Painel de Progresso:**
   - Registra acertos e revisões por carta no `localStorage` com escada de intervalos (`1 → 3 → 7 → 14 → 28…` dias, teto de 60), reiniciando quando você marca "revisar".
   - Permite treinar a **Seleção do painel**, **Pendentes de revisão (SRS)** ou **Ainda não estudadas**, além de acompanhar o domínio por eixo em **Progresso**.
-- **Aba Aprender (curso de construção de redação):** seis módulos e nove lições, da estrutura que a FCC pontua até pontuação e conectivos — cada lição declara o critério da banca que treina e termina em verificação. Traz também o **Laboratório de parágrafos**: a base genérica de 14 movimentos (5 da introdução, 4 do desenvolvimento, 5 da conclusão) que você preenche, edita e reescreve, com o tutor conferindo o que é objetivamente verificável: movimentos vazios, conectivos repetidos, crase antes de verbo, vírgula entre sujeito e verbo e extensão do parágrafo. O tutor **não** julga qualidade argumentativa, e diz isso ao usuário.
+- **Aba Aprender (quatro caminhos, do estudo à revisão):**
+  - **Lições** — seis módulos e nove lições, da estrutura que a FCC pontua até pontuação e conectivos. Cada lição declara o critério da banca que treina e termina em verificação.
+  - **Laboratório de parágrafos** — a base genérica de 14 movimentos (5 da introdução, 4 do desenvolvimento, 5 da conclusão) que você preenche, edita e reescreve. O tutor confere movimentos vazios, conectivos repetidos, crase antes de verbo, vírgula entre sujeito e verbo e extensão do parágrafo.
+  - **Temas e recortes** — sete temas com três recortes defensáveis cada, o recorte fácil que tangencia (e por quê), a tese de cada caminho, onde ele escorrega e o repertório do acervo que o sustenta. O botão "Levar esta tese para Escrever" monta a Mesa com esses repertórios e abre a aba de escrita.
+  - **Revisar** — cole a redação já escrita e receba o que é objetivamente verificável: estrutura em 4 parágrafos, extensão de 20 a 30 linhas, conectivos repetidos, repertório por parágrafo de desenvolvimento, crase, vírgula suspeita e equilíbrio entre parágrafos.
+- **Interpretação no cartão do acervo** — 24 citações (uma por eixo, no mínimo) trazem, no próprio cartão e de forma recolhível, o que a citação afirma, que mecanismo ela revela, como amarrá-la ao recorte, duas frases de encaixe com marcador `[tema]` e os recortes em que funcionam.
+- **Limite declarado, sempre** — nenhum desses recursos julga qualidade argumentativa, progressão das ideias, adequação do repertório ao recorte ou originalidade. Isso exige leitor. O app diz isso na tela, em cada um deles.
 - **Aba Escrever (um caminho só, em três passos):** escolher o repertório, montar o esqueleto e conferir os critérios da banca — tudo na mesma tela. O passo 1 permite filtrar por eixo e marcar citações sem sair da aba; o passo 2 reage na hora às escolhas; o passo 3 traz o checklist da FCC.
 - **Modo Redação (arquitetura do texto, não redação pronta):** a partir das citações que você escolhe, o painel monta o **esqueleto** da dissertação com as seis casas (Introdução, Tese, Desenvolvimento 1, Desenvolvimento 2, Contraponto, Conclusão), mostrando o **papel de cada parágrafo**, o **argumento que cada citação sustenta** e o **conectivo** que faz a progressão.
   - **Por papéis:** as citações da Mesa viram parágrafos na função marcada em cada uma (`#uso-*`).
@@ -56,6 +62,10 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 ├── index.html                   # Interface principal do painel
 ├── styles.css                   # Estilos (tema claro/escuro, drawer e responsividade)
 ├── app.js                       # Busca, filtros na URL, SRS, Mesa, Desafio e PWA
+├── licoes.js                    # Curso: módulos, lições, práticas, modelos de parágrafo
+├── repertorios.js               # Ponte citação → argumento: leitura, mecanismo, amarração
+├── temas.js                     # Temas com três recortes defensáveis (treino de recorte)
+├── revisao.js                   # Análise objetiva de redação já escrita
 ├── citacoes.json                # Base estruturada com as 295 citações
 ├── manifest.webmanifest         # Manifesto PWA para instalação e uso offline
 ├── sw.js                        # Service Worker com cache offline
