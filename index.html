@@ -271,6 +271,9 @@
             <button type="button" class="view-btn" id="btnViewEssay" data-view="essay" aria-pressed="false">
               Escrever
             </button>
+            <button type="button" class="view-btn" id="btnViewAprender" data-view="aprender" aria-pressed="false">
+              Aprender
+            </button>
           </div>
         </div>
       </section>
@@ -500,6 +503,79 @@
           <div class="essay-actions">
             <button type="button" class="btn btn-secondary" id="btnEssayDownload">Baixar .md</button>
             <button type="button" class="btn btn-primary" id="btnEssayCopy">Copiar esqueleto</button>
+          </div>
+        </div>
+
+        <!-- Aprender: curso de construção de redação -->
+        <div class="aprender-view" id="aprenderView" hidden>
+          <div class="aprender-header">
+            <div>
+              <h2>Aprender a escrever</h2>
+              <p class="aprender-subtitle">
+                Da introdução à conclusão, com os critérios que a banca pontua de fato.
+                Cada lição termina em uma verificação que o app consegue fazer.
+              </p>
+            </div>
+            <div class="aprender-progress" aria-live="polite">
+              <span class="aprender-progress-num" id="aprenderProgressNum">0/9</span>
+              <span class="aprender-progress-label">lições concluídas</span>
+            </div>
+          </div>
+
+          <nav class="aprender-tabs" role="tablist" aria-label="Seções de aprendizagem">
+            <button type="button" class="aprender-tab active" id="tabLicoes" role="tab" aria-selected="true" aria-controls="aprenderLicoes">
+              Lições
+            </button>
+            <button type="button" class="aprender-tab" id="tabLaboratorio" role="tab" aria-selected="false" aria-controls="aprenderLaboratorio">
+              Laboratório de parágrafos
+            </button>
+          </nav>
+
+          <!-- Seção: lições -->
+          <div class="aprender-licoes" id="aprenderLicoes" role="tabpanel" aria-labelledby="tabLicoes">
+            <aside class="licoes-indice" id="licoesIndice" aria-label="Módulos do curso"></aside>
+            <div class="licao-palco" id="licaoPalco"></div>
+          </div>
+
+          <!-- Seção: laboratório de parágrafos -->
+          <div class="aprender-lab" id="aprenderLaboratorio" role="tabpanel" aria-labelledby="tabLaboratorio" hidden>
+            <div class="lab-controls">
+              <div class="form-group lab-field">
+                <label for="labModelo">Tipo de parágrafo</label>
+                <select id="labModelo">
+                  <option value="introducao">Introdução</option>
+                  <option value="desenvolvimento">Desenvolvimento</option>
+                  <option value="conclusao">Conclusão</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnLabExemplo">Preencher com exemplo</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnLabLimpar">Limpar</button>
+            </div>
+
+            <p class="lab-intro">
+              Monte o parágrafo peça por peça. Cada campo é um movimento — se algum ficar vazio,
+              o parágrafo fica incompleto, e é isso que o tutor aponta.
+            </p>
+
+            <div class="lab-slots" id="labSlots"></div>
+
+            <div class="lab-result" id="labResult">
+              <div class="lab-result-head">
+                <h3>Seu parágrafo</h3>
+                <span class="lab-linhas" id="labLinhas">0 linhas estimadas</span>
+              </div>
+              <p class="lab-texto" id="labTexto"></p>
+              <div class="lab-checks" id="labChecks"></div>
+              <div class="lab-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnLabCopiar">Copiar parágrafo</button>
+              </div>
+            </div>
+
+            <p class="lab-limite">
+              <strong>O que o tutor não faz:</strong> ele confere estrutura, conectivos repetidos, crase e
+              vírgula entre sujeito e verbo. Ele <em>não</em> julga se o seu argumento é bom —
+              isso exige um leitor, e é o que a banca faz.
+            </p>
           </div>
         </div>
 
@@ -907,6 +983,7 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="licoes.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

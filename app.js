@@ -9,6 +9,8 @@
     drafts: "citacoes_rascunhos_v1",
     srs: "citacoes_srs_v1",
     mesa: "citacoes_mesa_v1",
+    aprender: "citacoes_aprender_v1",
+    lab: "citacoes_lab_v1",
   };
 
   const MESA_SLOTS = [
@@ -77,6 +79,8 @@
 
   const state = {
     essay: { tema: "", eixo: "", anchorId: "", modo: "slots", linhas: "", pickEixo: "" },
+    aprender: { secao: "licoes", atual: "estrutura-fcc", feitas: [], conferido: false },
+    lab: { modelo: "introducao", slots: {} },
 
     baseQuotes: [],
     draftQuotes: [],
@@ -199,6 +203,24 @@
       "essayMesaCount",
       "essayMesaSlots",
       "btnEssayClearMesa",
+      "btnViewAprender",
+      "aprenderView",
+      "aprenderProgressNum",
+      "tabLicoes",
+      "tabLaboratorio",
+      "aprenderLicoes",
+      "aprenderLaboratorio",
+      "licoesIndice",
+      "licaoPalco",
+      "labModelo",
+      "labSlots",
+      "labResult",
+      "labTexto",
+      "labLinhas",
+      "labChecks",
+      "btnLabExemplo",
+      "btnLabLimpar",
+      "btnLabCopiar",
       "btnEssayCopy",
       "btnEssayDownload",
       "statsKpis",
@@ -440,8 +462,33 @@
       state.mesa = { theme: "", slots: { intro: null, d1: null, d2: null, conc: null } };
     }
 
+    /* Progresso do curso e rascunho do laboratório. */
+    try {
+      const savedAprender = JSON.parse(localStorage.getItem(STORAGE_KEYS.aprender) || "null");
+      if (savedAprender && typeof savedAprender === "object") {
+        state.aprender = {
+          secao: savedAprender.secao === "laboratorio" ? "laboratorio" : "licoes",
+          atual: String(savedAprender.atual || "estrutura-fcc"),
+          feitas: Array.isArray(savedAprender.feitas) ? savedAprender.feitas.filter((x) => typeof x === "string") : [],
+          conferido: false,
+        };
+      }
+      const savedLab = JSON.parse(localStorage.getItem(STORAGE_KEYS.lab) || "null");
+      if (savedLab && typeof savedLab === "object") {
+        state.lab = {
+          modelo: ["introducao", "desenvolvimento", "conclusao"].includes(savedLab.modelo)
+            ? savedLab.modelo
+            : "introducao",
+          slots: savedLab.slots && typeof savedLab.slots === "object" ? savedLab.slots : {},
+        };
+      }
+    } catch {
+      state.aprender = { secao: "licoes", atual: "estrutura-fcc", feitas: [], conferido: false };
+      state.lab = { modelo: "introducao", slots: {} };
+    }
+
     const savedView = localStorage.getItem(STORAGE_KEYS.view);
-    if (savedView === "cards" || savedView === "table" || savedView === "stats") {
+    if (["cards", "table", "stats", "essay", "aprender"].includes(savedView)) {
       state.view = savedView;
     }
 
@@ -535,6 +582,14 @@
 
   function saveMesa() {
     localStorage.setItem(STORAGE_KEYS.mesa, JSON.stringify(state.mesa));
+  }
+
+  function saveAprender() {
+    localStorage.setItem(STORAGE_KEYS.aprender, JSON.stringify(state.aprender));
+  }
+
+  function saveLab() {
+    localStorage.setItem(STORAGE_KEYS.lab, JSON.stringify(state.lab));
   }
 
   let toastTimer = null;
@@ -1913,6 +1968,440 @@
   }
 
   /* Render Views */
+  /* --------------------------------------------------------------------- */
+  /* Aprender: curso de construção de redação                               */
+  /*                                                                        */
+  /* O conteúdo vive em licoes.js; aqui fica só a interface. O tutor é por  */
+  /* regras: ele faz a pergunta certa e confere o que é verificável — não   */
+  /* julga qualidade argumentativa, que exigiria um modelo de linguagem.    */
+  /* --------------------------------------------------------------------- */
+
+  function licoesTodas() {
+    const L = window.Licoes;
+    if (!L) return [];
+    return L.MODULOS.flatMap((mod) => mod.licoes.map((l) => ({ ...l, modulo: mod.titulo, moduloId: mod.id })));
+  }
+
+  function renderAprenderProgress() {
+    const todas = licoesTodas();
+    const feitas = todas.filter((l) => state.aprender.feitas.includes(l.id)).length;
+    dom.aprenderProgressNum.textContent = `${feitas}/${todas.length}`;
+  }
+
+  function renderLicoesIndice() {
+    const L = window.Licoes;
+    dom.licoesIndice.textContent = "";
+    if (!L) return;
+
+    for (const mod of L.MODULOS) {
+      const bloco = document.createElement("section");
+      bloco.className = "licoes-modulo";
+
+      const titulo = document.createElement("h3");
+      titulo.className = "licoes-modulo-titulo";
+      titulo.textContent = mod.titulo;
+      bloco.appendChild(titulo);
+
+      const resumo = document.createElement("p");
+      resumo.className = "licoes-modulo-resumo";
+      resumo.textContent = mod.resumo;
+      bloco.appendChild(resumo);
+
+      const lista = document.createElement("ul");
+      lista.className = "licoes-lista";
+      for (const licao of mod.licoes) {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `licao-item${state.aprender.atual === licao.id ? " is-active" : ""}${
+          state.aprender.feitas.includes(licao.id) ? " is-done" : ""
+        }`;
+        btn.setAttribute("aria-current", state.aprender.atual === licao.id ? "true" : "false");
+
+        const marca = document.createElement("span");
+        marca.className = "licao-item-marca";
+        marca.setAttribute("aria-hidden", "true");
+        marca.textContent = state.aprender.feitas.includes(licao.id) ? "✓" : "○";
+
+        const nome = document.createElement("span");
+        nome.textContent = licao.titulo;
+
+        btn.appendChild(marca);
+        btn.appendChild(nome);
+        btn.addEventListener("click", () => {
+          state.aprender.atual = licao.id;
+          state.aprender.conferido = false;
+          renderAprenderView();
+          // jsdom não implementa scrollIntoView; o app real implementa.
+          if (dom.licaoPalco && typeof dom.licaoPalco.scrollIntoView === "function") {
+            dom.licaoPalco.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
+        });
+        li.appendChild(btn);
+        lista.appendChild(li);
+      }
+      bloco.appendChild(lista);
+      dom.licoesIndice.appendChild(bloco);
+    }
+  }
+
+  function renderLicaoAtual() {
+    const todas = licoesTodas();
+    const licao = todas.find((l) => l.id === state.aprender.atual) || todas[0];
+    dom.licaoPalco.textContent = "";
+    if (!licao) return;
+
+    const cabecalho = document.createElement("div");
+    cabecalho.className = "licao-head";
+
+    const mod = document.createElement("p");
+    mod.className = "licao-modulo";
+    mod.textContent = licao.modulo;
+    cabecalho.appendChild(mod);
+
+    const titulo = document.createElement("h2");
+    titulo.textContent = licao.titulo;
+    cabecalho.appendChild(titulo);
+
+    if (licao.criterio) {
+      const criterio = document.createElement("p");
+      criterio.className = "licao-criterio";
+      criterio.textContent = `Critério: ${licao.criterio}`;
+      cabecalho.appendChild(criterio);
+    }
+    dom.licaoPalco.appendChild(cabecalho);
+
+    const corpo = document.createElement("div");
+    corpo.className = "licao-corpo";
+    corpo.innerHTML = licao.html || "";
+    dom.licaoPalco.appendChild(corpo);
+
+    /* Prática interativa, quando a lição tiver. */
+    if (licao.pratica) {
+      dom.licaoPalco.appendChild(renderPratica(licao.pratica));
+    }
+
+    /* Rodapé: marcar como concluída + navegação. */
+    const rodape = document.createElement("div");
+    rodape.className = "licao-rodape";
+
+    const indice = todas.findIndex((l) => l.id === licao.id);
+    const anterior = todas[indice - 1];
+    const proxima = todas[indice + 1];
+
+    const nav = document.createElement("div");
+    nav.className = "licao-nav";
+
+    if (anterior) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn-secondary btn-sm";
+      b.textContent = `← ${anterior.titulo}`;
+      b.addEventListener("click", () => {
+        state.aprender.atual = anterior.id;
+        state.aprender.conferido = false;
+        renderAprenderView();
+      });
+      nav.appendChild(b);
+    }
+
+    if (proxima) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn-primary btn-sm";
+      b.textContent = `Próxima: ${proxima.titulo} →`;
+      b.addEventListener("click", () => {
+        state.aprender.atual = proxima.id;
+        state.aprender.conferido = false;
+        renderAprenderView();
+      });
+      nav.appendChild(b);
+    }
+
+    const feito = state.aprender.feitas.includes(licao.id);
+    const marcar = document.createElement("button");
+    marcar.type = "button";
+    marcar.className = `btn btn-sm ${feito ? "btn-ghost" : "btn-secondary"}`;
+    marcar.textContent = feito ? "✓ Concluída — desmarcar" : "Marcar como concluída";
+    marcar.addEventListener("click", () => {
+      if (feito) state.aprender.feitas = state.aprender.feitas.filter((id) => id !== licao.id);
+      else state.aprender.feitas.push(licao.id);
+      saveAprender();
+      renderAprenderView();
+    });
+    nav.appendChild(marcar);
+
+    rodape.appendChild(nav);
+    dom.licaoPalco.appendChild(rodape);
+  }
+
+  /* Práticas: exercícios que o app consegue corrigir de verdade. */
+  function renderPratica(tipo) {
+    const box = document.createElement("div");
+    box.className = "licao-pratica";
+
+    const titulo = document.createElement("h3");
+    titulo.className = "licao-pratica-titulo";
+    titulo.textContent = "Pratique";
+    box.appendChild(titulo);
+
+    if (tipo === "conectivos") {
+      const enunciado = document.createElement("p");
+      enunciado.className = "licao-pratica-enunciado";
+      enunciado.textContent =
+        "Escolha o conectivo que expressa a relação pedida. O app corrige na hora.";
+      box.appendChild(enunciado);
+
+      const EXERCICIOS = [
+        { frase: "A lei existe ___ não é cumprida.", relacao: "contraste", correta: "entretanto", opcoes: ["entretanto", "portanto", "além disso"] },
+        { frase: "O adoecimento cresceu ___ as metas se tornaram inalcançáveis.", relacao: "causa", correta: "porque", opcoes: ["porque", "contudo", "assim"] },
+        { frase: "___ a fiscalização, é necessário punir as empresas reincidentes.", relacao: "adição", correta: "Além disso", opcoes: ["Além disso", "Portanto", "Ou seja"] },
+        { frase: "Perdeu o emprego; ___ , precisou mudar de cidade.", relacao: "conclusão", correta: "por conseguinte", opcoes: ["por conseguinte", "porém", "isto é"] },
+      ];
+
+      const exercicios = EXERCICIOS.map((ex) => {
+        const linha = document.createElement("div");
+        linha.className = "pratica-exercicio";
+
+        const pergunta = document.createElement("p");
+        pergunta.className = "pratica-frase";
+        pergunta.textContent = ex.frase;
+        linha.appendChild(pergunta);
+
+        const rel = document.createElement("p");
+        rel.className = "pratica-relacao";
+        rel.textContent = `Relação pedida: ${ex.relacao}`;
+        linha.appendChild(rel);
+
+        const opcoes = document.createElement("div");
+        opcoes.className = "pratica-opcoes";
+        const resultado = document.createElement("p");
+        resultado.className = "pratica-resultado";
+        resultado.setAttribute("role", "status");
+
+        for (const op of ex.opcoes) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn btn-secondary btn-sm";
+          b.textContent = op;
+          b.addEventListener("click", () => {
+            const acertou = op === ex.correta;
+            resultado.textContent = acertou
+              ? `Correto. "${op}" expressa ${ex.relacao}.`
+              : `Não é "${op}". Para ${ex.relacao}, o conectivo adequado é "${ex.correta}".`;
+            resultado.className = `pratica-resultado ${acertou ? "is-ok" : "is-erro"}`;
+            for (const outro of opcoes.querySelectorAll("button")) {
+              outro.disabled = false;
+              outro.classList.remove("is-ok", "is-erro");
+            }
+            b.classList.add(acertou ? "is-ok" : "is-erro");
+          });
+          opcoes.appendChild(b);
+        }
+        linha.appendChild(opcoes);
+        linha.appendChild(resultado);
+        return linha;
+      });
+
+      for (const e of exercicios) box.appendChild(e);
+      return box;
+    }
+
+    if (tipo === "pontuacao") {
+      const enunciado = document.createElement("p");
+      enunciado.className = "licao-pratica-enunciado";
+      enunciado.textContent = "Corrija a frase como ela deveria ser escrita e confira.";
+      box.appendChild(enunciado);
+
+      const EX = [
+        { errada: "Os trabalhadores, precisam de proteção.", certa: "Os trabalhadores precisam de proteção.", dica: "Não se separa sujeito de verbo por vírgula." },
+        { errada: "A empresa garantiu, o direito ao descanso.", certa: "A empresa garantiu o direito ao descanso.", dica: "Não se separa verbo de complemento." },
+        { errada: "Refiro-me à trabalhar com proteção.", certa: "Refiro-me a trabalhar com proteção.", dica: "Nunca há crase antes de verbo." },
+      ];
+
+      for (const ex of EX) {
+        const bloco = document.createElement("div");
+        bloco.className = "pratica-exercicio";
+
+        const frase = document.createElement("p");
+        frase.className = "pratica-frase";
+        frase.textContent = ex.errada;
+        bloco.appendChild(frase);
+
+        const campo = document.createElement("input");
+        campo.type = "text";
+        campo.className = "pratica-input";
+        campo.placeholder = "Escreva a frase corrigida";
+        bloco.appendChild(campo);
+
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "btn btn-secondary btn-sm";
+        botao.textContent = "Conferir";
+        bloco.appendChild(botao);
+
+        const res = document.createElement("p");
+        res.className = "pratica-resultado";
+        res.setAttribute("role", "status");
+
+        botao.addEventListener("click", () => {
+          const norm = (t) =>
+            String(t || "")
+              .toLowerCase()
+              .replace(/[.,;!?]+/g, "")
+              .replace(/\s+/g, " ")
+              .trim();
+          const acertou = norm(campo.value) === norm(ex.certa);
+          res.textContent = acertou ? `Correto. ${ex.dica}` : `Ainda não. Dica: ${ex.dica}`;
+          res.className = `pratica-resultado ${acertou ? "is-ok" : "is-erro"}`;
+        });
+
+        bloco.appendChild(res);
+        box.appendChild(bloco);
+      }
+      return box;
+    }
+
+    return box;
+  }
+
+  /* Laboratório de parágrafos */
+  function renderLab() {
+    const L = window.Licoes;
+    if (!L) return;
+    const modelo = L.MODELOS[state.lab.modelo] || L.MODELOS.introducao;
+
+    dom.labModelo.value = state.lab.modelo;
+    dom.labSlots.textContent = "";
+
+    for (const slot of modelo.slots) {
+      const campo = document.createElement("div");
+      campo.className = "lab-slot";
+
+      const label = document.createElement("label");
+      label.className = "lab-slot-label";
+      label.setAttribute("for", `lab-${slot.key}`);
+      label.textContent = slot.label;
+      campo.appendChild(label);
+
+      const dica = document.createElement("p");
+      dica.className = "lab-slot-dica";
+      dica.textContent = slot.dica;
+      campo.appendChild(dica);
+
+      const input = document.createElement("textarea");
+      input.id = `lab-${slot.key}`;
+      input.className = "lab-slot-input";
+      input.rows = 2;
+      input.placeholder = "Escreva este movimento com suas palavras...";
+      input.value = state.lab.slots[slot.key] || "";
+      input.addEventListener("input", (e) => {
+        state.lab.slots[slot.key] = e.target.value;
+        saveLab();
+        atualizarLabResultado();
+      });
+      campo.appendChild(input);
+
+      dom.labSlots.appendChild(campo);
+    }
+
+    atualizarLabResultado();
+  }
+
+  function atualizarLabResultado() {
+    const L = window.Licoes;
+    if (!L || !dom.labResult) return;
+    const modelo = L.MODELOS[state.lab.modelo] || L.MODELOS.introducao;
+    const C = L.CHECKS;
+
+    const partes = modelo.slots.map((sl) => (state.lab.slots[sl.key] || "").trim()).filter(Boolean);
+    const texto = partes.join(" ");
+    dom.labTexto.textContent = texto || "Seu parágrafo aparece aqui conforme você preenche os campos.";
+
+    const linhas = C.estimarLinhas(texto);
+    dom.labLinhas.textContent = `${linhas} linha${linhas === 1 ? "" : "s"} estimada${linhas === 1 ? "" : "s"} (~${C.contagemPalavras(texto)} palavras)`;
+
+    dom.labChecks.textContent = "";
+
+    /* 1. Campos vazios: o tutor aponta o movimento que falta. */
+    const faltando = modelo.slots.filter((sl) => !C.preenchido(state.lab.slots[sl.key]));
+    const checkCampos = document.createElement("p");
+    checkCampos.className = `lab-check ${faltando.length ? "is-erro" : "is-ok"}`;
+    checkCampos.textContent = faltando.length
+      ? `Faltam ${faltando.length} movimento(s): ${faltando.map((f) => f.label).join(", ")}.`
+      : "Todos os movimentos do parágrafo estão preenchidos.";
+    dom.labChecks.appendChild(checkCampos);
+
+    /* 2. Conectivos repetidos. */
+    const repetidos = C.conectivosRepetidos(texto);
+    const checkCon = document.createElement("p");
+    if (repetidos.length) {
+      checkCon.className = "lab-check is-aviso";
+      checkCon.textContent = `Conectivo repetido: ${repetidos.map((r) => `"${r.conectivo}" (${r.vezes}×)`).join(", ")}. Em coesão, repetir custa ponto.`;
+    } else {
+      checkCon.className = "lab-check is-ok";
+      checkCon.textContent = "Nenhum conectivo repetido.";
+    }
+    dom.labChecks.appendChild(checkCon);
+
+    /* 3. Crase suspeita. */
+    const crases = C.craseSuspeita(texto);
+    if (crases.length) {
+      const p = document.createElement("p");
+      p.className = "lab-check is-erro";
+      p.textContent = `Crase: ${crases.join("; ")}.`;
+      dom.labChecks.appendChild(p);
+    }
+
+    /* 4. Vírgula suspeita — apresentada como alerta, nunca como erro. */
+    const virgulas = C.virgulaSuspeita(texto);
+    if (virgulas.length) {
+      const p = document.createElement("p");
+      p.className = "lab-check is-aviso";
+      p.textContent = `Possível problema de vírgula: ${virgulas[0]}. Confira se o sujeito está separado do verbo.`;
+      dom.labChecks.appendChild(p);
+    }
+
+    /* 5. Extensão: para desenvolvimento, comparar com a faixa. */
+    const alvo = state.lab.modelo === "desenvolvimento" ? [8, 10] : [5, 7];
+    if (linhas > 0) {
+      const p = document.createElement("p");
+      const dentro = linhas >= alvo[0] && linhas <= alvo[1];
+      p.className = `lab-check ${dentro ? "is-ok" : "is-aviso"}`;
+      p.textContent = dentro
+        ? `Extensão adequada: ${linhas} linhas (faixa do parágrafo: ${alvo[0]} a ${alvo[1]}).`
+        : `Extensão fora da faixa: ${linhas} linha(s), quando o esperado para este parágrafo é ${alvo[0]} a ${alvo[1]}. A estimativa é aproximada.`;
+      dom.labChecks.appendChild(p);
+    }
+
+    /* Limite honesto do tutor. */
+    const limite = document.createElement("p");
+    limite.className = "lab-check is-limite";
+    limite.textContent =
+      "O tutor confere estrutura, repetição e erros objetivos. Ele não julga se o argumento é forte — isso depende de leitura, e é o que a banca avalia.";
+    dom.labChecks.appendChild(limite);
+  }
+
+  function renderAprenderView() {
+    if (!dom.aprenderView) return;
+    renderAprenderProgress();
+
+    const modoLicoes = state.aprender.secao === "licoes";
+    dom.tabLicoes.classList.toggle("active", modoLicoes);
+    dom.tabLicoes.setAttribute("aria-selected", String(modoLicoes));
+    dom.tabLaboratorio.classList.toggle("active", !modoLicoes);
+    dom.tabLaboratorio.setAttribute("aria-selected", String(!modoLicoes));
+    dom.aprenderLicoes.hidden = !modoLicoes;
+    dom.aprenderLaboratorio.hidden = modoLicoes;
+
+    if (modoLicoes) {
+      renderLicoesIndice();
+      renderLicaoAtual();
+    } else {
+      renderLab();
+    }
+  }
+
   /* Modo Redação: renderização */
 
   function essayAnchors() {
@@ -2414,6 +2903,7 @@
       dom.tableWrapper.hidden = true;
       dom.statsView.hidden = true;
       dom.essayView.hidden = true;
+      dom.aprenderView.hidden = true;
       return;
     }
 
@@ -2421,6 +2911,7 @@
       dom.cardsGrid.hidden = true;
       dom.tableWrapper.hidden = true;
       dom.essayView.hidden = true;
+      dom.aprenderView.hidden = true;
       dom.statsView.hidden = false;
       renderStats();
       return;
@@ -2430,13 +2921,25 @@
       dom.cardsGrid.hidden = true;
       dom.tableWrapper.hidden = true;
       dom.statsView.hidden = true;
+      dom.aprenderView.hidden = true;
       dom.essayView.hidden = false;
       renderEssayPanel();
       return;
     }
 
+    if (state.view === "aprender") {
+      dom.cardsGrid.hidden = true;
+      dom.tableWrapper.hidden = true;
+      dom.statsView.hidden = true;
+      dom.essayView.hidden = true;
+      dom.aprenderView.hidden = false;
+      renderAprenderView();
+      return;
+    }
+
     dom.statsView.hidden = true;
     dom.essayView.hidden = true;
+    dom.aprenderView.hidden = true;
 
     if (state.view === "cards") {
       dom.cardsGrid.hidden = false;
@@ -3831,6 +4334,7 @@
       ["table", dom.btnViewTable],
       ["stats", dom.btnViewStats],
       ["essay", dom.btnViewEssay],
+      ["aprender", dom.btnViewAprender],
     ];
     for (const [name, btn] of views) {
       if (!btn) continue;
@@ -3842,6 +4346,7 @@
     // Ao trocar de visão, mantém o foco no painel de resultados
     if (view === "stats") dom.statsView.focus();
     else if (view === "essay") dom.essayView.focus();
+    else if (view === "aprender") dom.aprenderView.focus();
     else if (view === "table") dom.tableWrapper.focus();
     else dom.cardsGrid.focus();
   }
@@ -3983,6 +4488,48 @@
     dom.btnViewTable.addEventListener("click", () => setView("table"));
     dom.btnViewStats.addEventListener("click", () => setView("stats"));
     dom.btnViewEssay.addEventListener("click", () => setView("essay"));
+    /* Aba Aprender */
+    dom.btnViewAprender.addEventListener("click", () => setView("aprender"));
+    dom.tabLicoes.addEventListener("click", () => {
+      state.aprender.secao = "licoes";
+      renderAprenderView();
+    });
+    dom.tabLaboratorio.addEventListener("click", () => {
+      state.aprender.secao = "laboratorio";
+      renderAprenderView();
+    });
+    dom.labModelo.addEventListener("change", (e) => {
+      state.lab.modelo = e.target.value;
+      state.lab.slots = {};
+      saveLab();
+      renderLab();
+    });
+    dom.btnLabExemplo.addEventListener("click", () => {
+      const L = window.Licoes;
+      const modelo = L.MODELOS[state.lab.modelo];
+      state.lab.slots = {};
+      for (const slot of modelo.slots) state.lab.slots[slot.key] = slot.exemplo || "";
+      saveLab();
+      renderLab();
+      showToast("Exemplo preenchido. Agora reescreva com suas palavras.");
+    });
+    dom.btnLabLimpar.addEventListener("click", () => {
+      state.lab.slots = {};
+      saveLab();
+      renderLab();
+      showToast("Laboratório limpo.");
+    });
+    dom.btnLabCopiar.addEventListener("click", () => {
+      const L = window.Licoes;
+      const modelo = L.MODELOS[state.lab.modelo];
+      const texto = modelo.slots.map((sl) => (state.lab.slots[sl.key] || "").trim()).filter(Boolean).join(" ");
+      if (!texto) {
+        showToast("Preencha o parágrafo antes de copiar.");
+        return;
+      }
+      copyToClipboard(texto, null, "Parágrafo copiado!");
+    });
+
     /* Passo 1 da aba Escrever */
     dom.essayPickEixo.addEventListener("change", (e) => {
       state.essay.pickEixo = e.target.value;

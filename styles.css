@@ -2956,3 +2956,469 @@ kbd {
     max-height: 300px;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Aba Aprender: curso de construção de redação                       */
+/* ------------------------------------------------------------------ */
+
+.aprender-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 8px 2px 24px;
+}
+
+.aprender-view:focus { outline: none; }
+
+.aprender-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.aprender-header h2 { margin: 0 0 6px; font-size: 1.35rem; }
+
+.aprender-subtitle {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.aprender-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.aprender-progress-num {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.aprender-progress-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.aprender-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.aprender-tab {
+  padding: 9px 16px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.aprender-tab:hover { color: var(--text); }
+
+.aprender-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.aprender-licoes {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.licoes-indice {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 12px;
+}
+
+.licoes-modulo-titulo {
+  margin: 0 0 2px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.licoes-modulo-resumo {
+  margin: 0 0 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.licoes-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.licao-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  width: 100%;
+  padding: 7px 9px;
+  border: none;
+  border-radius: 7px;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.licao-item:hover { background: var(--bg-subtle); color: var(--text); }
+
+.licao-item.is-active {
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.licao-item.is-done { color: var(--success); }
+
+.licao-item-marca { flex: 0 0 auto; font-size: 0.75rem; }
+
+.licao-palco {
+  padding: 22px 24px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  min-width: 0;
+}
+
+.licao-modulo {
+  margin: 0 0 2px;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.licao-head h2 { margin: 0 0 6px; font-size: 1.2rem; }
+
+.licao-criterio {
+  margin: 0 0 16px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  display: inline-block;
+}
+
+.licao-corpo { font-size: 0.9rem; line-height: 1.65; }
+.licao-corpo p { margin: 0 0 12px; }
+.licao-corpo h4 { margin: 18px 0 8px; font-size: 0.92rem; }
+
+.licao-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 14px;
+  font-size: 0.83rem;
+}
+
+.licao-tabela th,
+.licao-tabela td {
+  border: 1px solid var(--border);
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.licao-tabela th { background: var(--bg-subtle); font-weight: 600; }
+
+.licao-passos {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.licao-passos li::marker { color: var(--accent); font-weight: 700; }
+
+.licao-lista { margin: 0 0 14px; padding-left: 20px; }
+.licao-lista li { margin-bottom: 5px; }
+
+.licao-lista-zero li::marker { content: "✗  "; color: var(--danger); }
+
+.licao-alerta {
+  padding: 10px 14px;
+  border-left: 3px solid var(--warning);
+  background: var(--warning-soft);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.licao-truque {
+  padding: 10px 14px;
+  border-left: 3px solid var(--primary);
+  background: var(--primary-soft);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.licao-comparacao {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.licao-ruim, .licao-bom {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.licao-ruim { background: var(--danger-soft); border-left: 3px solid var(--danger); }
+.licao-bom { background: var(--success-soft); border-left: 3px solid var(--success); }
+
+.licao-ruim h4, .licao-bom h4 { margin: 0 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.licao-ruim p, .licao-bom p { margin: 0 0 6px; }
+
+.licao-porque { font-size: 0.78rem; color: var(--text-muted); font-style: italic; }
+
+.licao-exemplo {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  margin: 0 0 14px;
+}
+
+.licao-exemplo-titulo {
+  margin: 0 0 8px !important;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.licao-marca {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  vertical-align: 1px;
+  margin-right: 2px;
+}
+
+.licao-pratica {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.licao-pratica-titulo { margin: 0 0 4px; font-size: 0.95rem; }
+
+.licao-pratica-enunciado {
+  margin: 0 0 14px !important;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+
+.pratica-exercicio {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  background: var(--bg);
+}
+
+.pratica-frase { margin: 0 0 4px !important; font-weight: 600; font-size: 0.86rem; }
+
+.pratica-relacao {
+  margin: 0 0 8px !important;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pratica-opcoes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+
+.pratica-opcoes .btn.is-ok { border-color: var(--success); background: var(--success-soft); }
+.pratica-opcoes .btn.is-erro { border-color: var(--danger); background: var(--danger-soft); }
+
+.pratica-resultado { margin: 0 !important; font-size: 0.8rem; min-height: 1.2em; }
+.pratica-resultado.is-ok { color: var(--success); font-weight: 600; }
+.pratica-resultado.is-erro { color: var(--danger); }
+
+.pratica-input {
+  width: 100%;
+  max-width: 520px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+
+.licao-rodape {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.licao-nav { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* Laboratório de parágrafos */
+.lab-controls {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.lab-field { margin: 0; }
+.lab-field label { font-size: 0.78rem; }
+
+.lab-intro {
+  margin: 0 0 16px;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  max-width: 74ch;
+}
+
+.lab-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.lab-slot {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+}
+
+.lab-slot-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+
+.lab-slot-dica {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.lab-slot-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.lab-result {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  margin-bottom: 14px;
+}
+
+.lab-result-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.lab-result-head h3 { margin: 0; font-size: 0.95rem; }
+
+.lab-linhas { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+
+.lab-texto {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  background: var(--bg-elevated);
+  border-radius: 9px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  min-height: 2.4em;
+  color: var(--text-muted);
+}
+
+.lab-checks { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+
+.lab-check {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  padding: 6px 10px;
+  border-radius: 7px;
+}
+
+.lab-check.is-ok { background: var(--success-soft); color: var(--success); }
+.lab-check.is-erro { background: var(--danger-soft); color: var(--danger); }
+.lab-check.is-aviso { background: var(--warning-soft); color: var(--warning); }
+.lab-check.is-limite { background: transparent; color: var(--text-muted); font-style: italic; padding-left: 0; }
+
+.lab-actions { display: flex; gap: 10px; }
+
+.lab-limite {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  max-width: 80ch;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+}
+
+@media (max-width: 900px) {
+  .aprender-licoes { grid-template-columns: 1fr; }
+  .licoes-indice { position: static; }
+  .licao-palco { padding: 18px 16px; }
+}

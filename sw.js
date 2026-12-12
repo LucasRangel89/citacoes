@@ -1,8 +1,9 @@
-const CACHE_NAME = "citacoes-cache-v12";
+const CACHE_NAME = "citacoes-cache-v13";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./licoes.js",
   "./app.js",
   "./citacoes.json",
   "./manifest.webmanifest",
