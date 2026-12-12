@@ -172,7 +172,7 @@ function buildAppWindow() {
       text: async () => body,
     };
   };
-  for (const mod of ["licoes.js", "repertorios.js", "temas.js", "revisao.js"]) {
+  for (const mod of ["licoes.js", "repertorios.js", "temas.js", "revisao.js", "proposta.js"]) {
     const modPath = path.join(ROOT, mod);
     if (fs.existsSync(modPath)) window.eval(fs.readFileSync(modPath, "utf8"));
   }
@@ -1043,4 +1043,79 @@ test("a aba Revisar analisa o texto digitado e persiste o rascunho", async () =>
   // O rascunho sobrevive: é o que permite revisar em duas sessões.
   const salvo = JSON.parse(window.localStorage.getItem("citacoes_revisao_v1") || "null");
   assert.ok(salvo && salvo.texto.includes("Refiro-me"), "o texto em revisão não foi persistido");
+});
+
+/* ------------------------------------------------------------------ */
+/* Proposta de intervenção                                            */
+/* ------------------------------------------------------------------ */
+
+test("o verificador de proposta distingue proposta completa de proposta vaga", () => {
+  const { window } = buildAppWindow();
+  const P = window.Proposta;
+  assert.ok(P, "proposta.js não carregou");
+
+  const completa = P.analisar(
+    "Cabe ao Ministério Público do Trabalho fiscalizar as metas abusivas por meio de auditorias semestrais " +
+      "nas empresas com maior rotatividade, a fim de coibir o adoecimento por cobrança excessiva."
+  );
+  assert.equal(completa.encontrados, 5, `esperado 5 elementos, obtidos ${completa.encontrados}`);
+  assert.equal(completa.faltando, 0);
+  assert.equal(completa.vago, false);
+
+  // A proposta vaga precisa ser marcada como vaga E incompleta: é o erro
+  // que o candidato comete sem perceber que está incompleto.
+  const vaga = P.analisar("É preciso conscientizar a população sobre a importância da saúde mental.");
+  assert.ok(vaga.faltando >= 3, `proposta vaga deveria ter elementos faltando, faltando=${vaga.faltando}`);
+  assert.equal(vaga.vago, true, "não marcou a fórmula vazia");
+
+  // Proposta parcial: diz o agente e a ação, mas não o meio nem a finalidade.
+  const parcial = P.analisar("O poder público deve ampliar o acesso ao atendimento psicológico.");
+  assert.ok(parcial.faltando >= 1);
+  const faltando = parcial.elementos.filter((e) => !e.achado).map((e) => e.chave);
+  assert.ok(faltando.includes("meio") || faltando.includes("finalidade"));
+
+  // Vazio não quebra.
+  const vazio = P.analisar("");
+  assert.equal(vazio.vazio, true);
+  assert.equal(vazio.faltando, 5);
+
+  // Todo elemento devolvido tem rótulo e explicação — é o que a tela mostra.
+  for (const el of completa.elementos) {
+    assert.ok(el.label && el.explica, `elemento sem rótulo: ${el.chave}`);
+  }
+});
+
+test("a aba Proposta mostra o placar e aponta o elemento que falta", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+
+  document.getElementById("btnViewAprender").click();
+  await new Promise((r) => setTimeout(r, 100));
+  document.getElementById("tabProposta").click();
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(document.getElementById("aprenderProposta").hidden, false);
+
+  const area = document.getElementById("propostaTexto");
+  area.value = "É preciso conscientizar a população.";
+  area.dispatchEvent(new window.Event("input", { bubbles: true }));
+  document.getElementById("btnVerificarProposta").click();
+  await new Promise((r) => setTimeout(r, 120));
+
+  assert.equal(document.getElementById("propostaResultado").hidden, false);
+  assert.match(document.getElementById("propostaPlacar").textContent, /elementos/);
+  const itens = [...document.querySelectorAll("#propostaElementos .proposta-elemento")];
+  assert.equal(itens.length, 5, `esperado 5 elementos avaliados, obtidos ${itens.length}`);
+  assert.ok(itens.some((i) => i.classList.contains("is-falta")), "nenhum elemento apontado como faltante");
+  assert.equal(document.getElementById("propostaAlerta").hidden, false, "a fórmula vaga precisa ser sinalizada");
+  assert.match(document.getElementById("propostaResultado").textContent, /não avalia se a proposta é viável/);
+
+  // O exemplo preenche os cinco, para o usuário ver um modelo completo.
+  document.getElementById("btnPropostaExemplo").click();
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(document.querySelectorAll("#propostaElementos .proposta-elemento.is-ok").length, 5);
+  assert.match(document.getElementById("propostaPlacar").textContent, /cinco elementos estão presentes/i);
+
+  // O texto da proposta é persistido.
+  const salvo = JSON.parse(window.localStorage.getItem("citacoes_proposta_v1") || "null");
+  assert.ok(salvo && salvo.texto.length > 20, "a proposta não foi persistida");
 });

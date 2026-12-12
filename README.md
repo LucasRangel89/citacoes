@@ -28,6 +28,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
   - **Laboratório de parágrafos** — a base genérica de 14 movimentos (5 da introdução, 4 do desenvolvimento, 5 da conclusão) que você preenche, edita e reescreve. O tutor confere movimentos vazios, conectivos repetidos, crase antes de verbo, vírgula entre sujeito e verbo e extensão do parágrafo.
   - **Temas e recortes** — sete temas com três recortes defensáveis cada, o recorte fácil que tangencia (e por quê), a tese de cada caminho, onde ele escorrega e o repertório do acervo que o sustenta. O botão "Levar esta tese para Escrever" monta a Mesa com esses repertórios e abre a aba de escrita.
   - **Revisar** — cole a redação já escrita e receba o que é objetivamente verificável: estrutura em 4 parágrafos, extensão de 20 a 30 linhas, conectivos repetidos, repertório por parágrafo de desenvolvimento, crase, vírgula suspeita e equilíbrio entre parágrafos.
+  - **Proposta** — cole a conclusão e veja, um por um, quais dos cinco elementos da intervenção estão escritos (agente, ação, meio, finalidade, detalhamento), com o trecho que comprova cada um. Fórmulas vazias como "conscientizar a população" são sinalizadas.
 - **Interpretação no cartão do acervo** — 24 citações (uma por eixo, no mínimo) trazem, no próprio cartão e de forma recolhível, o que a citação afirma, que mecanismo ela revela, como amarrá-la ao recorte, duas frases de encaixe com marcador `[tema]` e os recortes em que funcionam.
 - **Limite declarado, sempre** — nenhum desses recursos julga qualidade argumentativa, progressão das ideias, adequação do repertório ao recorte ou originalidade. Isso exige leitor. O app diz isso na tela, em cada um deles.
 - **Aba Escrever (um caminho só, em três passos):** escolher o repertório, montar o esqueleto e conferir os critérios da banca — tudo na mesma tela. O passo 1 permite filtrar por eixo e marcar citações sem sair da aba; o passo 2 reage na hora às escolhas; o passo 3 traz o checklist da FCC.
@@ -66,6 +67,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 ├── repertorios.js               # Ponte citação → argumento: leitura, mecanismo, amarração
 ├── temas.js                     # Temas com três recortes defensáveis (treino de recorte)
 ├── revisao.js                   # Análise objetiva de redação já escrita
+├── proposta.js                  # Verificador dos cinco elementos da intervenção
 ├── citacoes.json                # Base estruturada com as 295 citações
 ├── manifest.webmanifest         # Manifesto PWA para instalação e uso offline
 ├── sw.js                        # Service Worker com cache offline

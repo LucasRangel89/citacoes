@@ -536,6 +536,9 @@
             <button type="button" class="aprender-tab" id="tabRevisao" role="tab" aria-selected="false" aria-controls="aprenderRevisao">
               Revisar
             </button>
+            <button type="button" class="aprender-tab" id="tabProposta" role="tab" aria-selected="false" aria-controls="aprenderProposta">
+              Proposta
+            </button>
           </nav>
 
           <!-- Seção: lições -->
@@ -629,6 +632,42 @@
               <ul class="revisao-itens" id="revisaoItens"></ul>
             </div>
           </div>
+          <!-- Seção: proposta de intervenção -->
+          <div class="aprender-proposta" id="aprenderProposta" role="tabpanel" aria-labelledby="tabProposta" hidden>
+            <p class="aprender-secao-intro">
+              A proposta de intervenção é o trecho que mais perde ponto por <strong>esquecimento</strong>,
+              não por falta de ideia. A maioria dos candidatos escreve “é preciso conscientizar a população”
+              e para por aí: não diz quem executa, por qual meio, para quê, nem como fazer na prática.
+              Escreva a sua proposta no campo abaixo e o verificador aponta qual dos cinco elementos
+              apareceu e qual ficou de fora.
+            </p>
+
+            <div class="proposta-layout">
+              <div class="proposta-entrada">
+                <label for="propostaTexto" class="revisao-label">Sua proposta (a conclusão inteira)</label>
+                <textarea id="propostaTexto" class="revisao-textarea proposta-textarea" rows="6"
+                  placeholder="Ex.: Cabe ao Ministério Público do Trabalho fiscalizar metas de produtividade abusivas por meio de auditorias semestrais, a fim de coibir o adoecimento por cobrança excessiva."></textarea>
+                <div class="revisao-acoes">
+                  <span class="revisao-contador" id="propostaContador">0 palavras</span>
+                  <button type="button" class="btn btn-primary btn-sm" id="btnVerificarProposta">Verificar proposta</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnPropostaExemplo">Ver um exemplo</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnPropostaLimpar">Limpar</button>
+                </div>
+              </div>
+
+              <div class="proposta-resultado" id="propostaResultado" hidden>
+                <div class="proposta-placar" id="propostaPlacar"></div>
+                <ul class="proposta-elementos" id="propostaElementos"></ul>
+                <p class="proposta-alerta" id="propostaAlerta" hidden></p>
+                <p class="proposta-limite">
+                  <strong>O que o verificador não faz:</strong> ele não avalia se a proposta é viável,
+                  original ou adequada ao problema que você apresentou. Ele só confere se os elementos
+                  estão escritos — porque elemento ausente é ponto perdido em qualquer banca.
+                </p>
+              </div>
+            </div>
+          </div>
+
         <div class="empty-state" id="emptyState" hidden>
           <div class="empty-icon" aria-hidden="true">∅</div>
           <h2>Nenhuma citação encontrada</h2>
@@ -1037,6 +1076,7 @@
   <script src="repertorios.js"></script>
   <script src="temas.js"></script>
   <script src="revisao.js"></script>
+  <script src="proposta.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
