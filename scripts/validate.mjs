@@ -47,7 +47,7 @@ async function validatePedagogico(data, errors) {
     }
   };
 
-  for (const mod of ["licoes.js", "repertorios.js", "temas.js", "revisao.js"]) {
+  for (const mod of ["licoes.js", "repertorios.js", "temas.js", "revisao.js", "proposta.js"]) {
     if (!lerModulo(mod)) return;
   }
 
@@ -132,6 +132,26 @@ async function validatePedagogico(data, errors) {
   if (!rel.itens.some((i) => i.tipo === "limite")) {
     errors.push("revisao.js: o relatório precisa declarar o que não consegue avaliar");
   }
+
+  /* Proposta: a referência de proposta completa precisa marcar 5/5, e a
+     proposta vaga precisa ser reconhecida como vaga. Se qualquer um dos dois
+     falhar, o verificador está enganando o usuário. */
+  if (!win.Proposta) {
+    errors.push("proposta.js não expôs window.Proposta");
+    return;
+  }
+  const completa = win.Proposta.analisar(
+    "Cabe ao Ministério Público do Trabalho fiscalizar as metas abusivas por meio de auditorias semestrais " +
+      "nas empresas com maior rotatividade, a fim de coibir o adoecimento por cobrança excessiva."
+  );
+  if (completa.encontrados !== 5) {
+    errors.push(
+      `proposta.js: a proposta de referência deveria marcar 5/5 elementos, marcou ${completa.encontrados}`
+    );
+  }
+  const vaga = win.Proposta.analisar("É preciso conscientizar a população.");
+  if (!vaga.vago) errors.push("proposta.js: a fórmula \"conscientizar a população\" deveria ser marcada como vaga");
+  if (vaga.faltando < 3) errors.push("proposta.js: a proposta vaga deveria ter ao menos 3 elementos faltando");
 }
 
 async function main() {

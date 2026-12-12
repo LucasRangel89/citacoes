@@ -13,6 +13,7 @@
     lab: "citacoes_lab_v1",
     temas: "citacoes_temas_v1",
     revisao: "citacoes_revisao_v1",
+    proposta: "citacoes_proposta_v1",
   };
 
   const MESA_SLOTS = [
@@ -85,6 +86,7 @@
     lab: { modelo: "introducao", slots: {} },
     temas: { atual: "" },
     revisao: { texto: "" },
+    proposta: { texto: "" },
 
     baseQuotes: [],
     draftQuotes: [],
@@ -238,6 +240,17 @@
       "revisaoResultado",
       "revisaoKpis",
       "revisaoItens",
+      "tabProposta",
+      "aprenderProposta",
+      "propostaTexto",
+      "propostaContador",
+      "btnVerificarProposta",
+      "btnPropostaExemplo",
+      "btnPropostaLimpar",
+      "propostaResultado",
+      "propostaPlacar",
+      "propostaElementos",
+      "propostaAlerta",
       "btnEssayCopy",
       "btnEssayDownload",
       "statsKpis",
@@ -515,9 +528,14 @@
       if (savedRevisao && typeof savedRevisao === "object" && typeof savedRevisao.texto === "string") {
         state.revisao = { texto: savedRevisao.texto };
       }
+      const savedProposta = JSON.parse(localStorage.getItem(STORAGE_KEYS.proposta) || "null");
+      if (savedProposta && typeof savedProposta === "object" && typeof savedProposta.texto === "string") {
+        state.proposta = { texto: savedProposta.texto };
+      }
     } catch {
       state.temas = { atual: "" };
       state.revisao = { texto: "" };
+      state.proposta = { texto: "" };
     }
 
     const savedView = localStorage.getItem(STORAGE_KEYS.view);
@@ -631,6 +649,10 @@
 
   function saveRevisao() {
     localStorage.setItem(STORAGE_KEYS.revisao, JSON.stringify(state.revisao));
+  }
+
+  function saveProposta() {
+    localStorage.setItem(STORAGE_KEYS.proposta, JSON.stringify(state.proposta));
   }
 
   let toastTimer = null;
@@ -2695,11 +2717,107 @@
     }
   }
 
+  /* --------------------------------------------------------------------- */
+  /* Proposta de intervenção: os cinco elementos, um por um                */
+  /* --------------------------------------------------------------------- */
+
+  const EXEMPLO_PROPOSTA =
+    "Cabe ao Ministério Público do Trabalho fiscalizar as metas de produtividade abusivas por meio de " +
+    "auditorias semestrais nas empresas com maior rotatividade, a fim de coibir o adoecimento por cobrança excessiva.";
+
+  function atualizarContadorProposta() {
+    if (!dom.propostaContador) return;
+    const palavras = (String(state.proposta.texto || "").match(/\S+/g) || []).length;
+    dom.propostaContador.textContent = `${palavras} palavra${palavras === 1 ? "" : "s"}`;
+  }
+
+  function renderProposta() {
+    const P = window.Proposta;
+    if (!P || !dom.propostaResultado) return;
+
+    const rel = P.analisar(state.proposta.texto);
+    dom.propostaResultado.hidden = false;
+    dom.propostaPlacar.textContent = "";
+    dom.propostaElementos.textContent = "";
+    dom.propostaAlerta.hidden = true;
+
+    if (rel.vazio) {
+      const vazio = document.createElement("p");
+      vazio.className = "proposta-vazio-texto";
+      vazio.textContent = "Escreva a proposta para ver quais elementos já estão lá.";
+      dom.propostaPlacar.appendChild(vazio);
+      return;
+    }
+
+    const placar = document.createElement("p");
+    placar.className = `proposta-placar-texto${rel.faltando === 0 ? " is-completo" : ""}`;
+    placar.textContent =
+      rel.faltando === 0
+        ? "Os cinco elementos estão presentes."
+        : `${rel.encontrados} de 5 elementos. ${rel.faltando === 1 ? "Falta um." : `Faltam ${rel.faltando}.`}`;
+    dom.propostaPlacar.appendChild(placar);
+
+    for (const el of rel.elementos) {
+      const li = document.createElement("li");
+      li.className = `proposta-elemento ${el.achado ? "is-ok" : "is-falta"}`;
+
+      const marca = document.createElement("span");
+      marca.className = "proposta-marca";
+      marca.setAttribute("aria-hidden", "true");
+      marca.textContent = el.achado ? "✓" : "✗";
+
+      const corpo = document.createElement("div");
+      const titulo = document.createElement("p");
+      titulo.className = "proposta-elemento-titulo";
+      titulo.textContent = `${el.label} — ${el.explica}`;
+      corpo.appendChild(titulo);
+
+      if (el.achado) {
+        const achado = document.createElement("p");
+        achado.className = "proposta-elemento-achado";
+        achado.textContent = `Encontrado: "${el.achado}"`;
+        corpo.appendChild(achado);
+      } else {
+        const dica = document.createElement("p");
+        dica.className = "proposta-elemento-dica";
+        dica.textContent = DICAS_PROPOSTA[el.chave];
+        corpo.appendChild(dica);
+      }
+
+      li.appendChild(marca);
+      li.appendChild(corpo);
+      dom.propostaElementos.appendChild(li);
+    }
+
+    if (rel.vago) {
+      const alerta = document.createElement("p");
+      alerta.className = "proposta-alerta-texto";
+      alerta.textContent =
+        "Sua proposta usa fórmulas como \"conscientizar a população\" ou \"mais investimento\" sem dizer como. " +
+        "A banca costuma considerar proposta vaga insuficiente, mesmo quando o agente e a finalidade estão corretos.";
+      dom.propostaAlerta.textContent = alerta.textContent;
+      dom.propostaAlerta.hidden = false;
+    }
+  }
+
+  const DICAS_PROPOSTA = {
+    agente:
+      "Nomeie quem executa. \"A sociedade\" não executa nada: prefira o órgão, a instituição ou a instância com competência para agir.",
+    acao:
+      "Diga o que será feito com um verbo de intervenção: ampliar, criar, fiscalizar, destinar, regulamentar.",
+    meio:
+      "Explique por qual instrumento: por meio de campanhas, de auditorias, de lei específica, de convênio.",
+    finalidade:
+      "Feche com \"a fim de\" ou \"para que\" ligando a ação ao problema que você argumentou — não a um benefício genérico.",
+    detalhamento:
+      "Acrescente o detalhe que mostra concretude: prazo, periodicidade, critério, público-alvo ou recorte territorial.",
+  };
+
   function renderAprenderView() {
     if (!dom.aprenderView) return;
     renderAprenderProgress();
 
-    const secoes = ["licoes", "laboratorio", "temas", "revisao"];
+    const secoes = ["licoes", "laboratorio", "temas", "revisao", "proposta"];
     const atual = secoes.includes(state.aprender.secao) ? state.aprender.secao : "licoes";
 
     const abas = [
@@ -2707,6 +2825,7 @@
       ["laboratorio", dom.tabLaboratorio, dom.aprenderLaboratorio],
       ["temas", dom.tabTemas, dom.aprenderTemas],
       ["revisao", dom.tabRevisao, dom.aprenderRevisao],
+      ["proposta", dom.tabProposta, dom.aprenderProposta],
     ];
     for (const [nome, botao, painel] of abas) {
       if (!botao || !painel) continue;
@@ -2729,6 +2848,12 @@
       }
       atualizarContadorRevisao();
       if (state.revisao.texto.trim()) renderRevisao();
+    } else if (atual === "proposta") {
+      if (dom.propostaTexto && dom.propostaTexto.value !== state.proposta.texto) {
+        dom.propostaTexto.value = state.proposta.texto;
+      }
+      atualizarContadorProposta();
+      if (state.proposta.texto.trim()) renderProposta();
     }
   }
 
@@ -4917,6 +5042,7 @@
       [dom.tabLaboratorio, "laboratorio"],
       [dom.tabTemas, "temas"],
       [dom.tabRevisao, "revisao"],
+      [dom.tabProposta, "proposta"],
     ]) {
       if (!tab) continue;
       tab.addEventListener("click", () => {
@@ -5002,6 +5128,54 @@
       }
       copyToClipboard(texto, null, "Parágrafo copiado!");
     });
+
+    /* Proposta de intervenção */
+    if (dom.propostaTexto) {
+      dom.propostaTexto.addEventListener("input", (e) => {
+        state.proposta.texto = e.target.value;
+        saveProposta();
+        atualizarContadorProposta();
+      });
+    }
+    if (dom.btnVerificarProposta) {
+      dom.btnVerificarProposta.addEventListener("click", () => {
+        state.proposta.texto = dom.propostaTexto ? dom.propostaTexto.value : state.proposta.texto;
+        saveProposta();
+        atualizarContadorProposta();
+        renderProposta();
+        const P = window.Proposta;
+        const rel = P ? P.analisar(state.proposta.texto) : null;
+        if (!rel || rel.vazio) {
+          showToast("Escreva a proposta para verificar.");
+          return;
+        }
+        showToast(
+          rel.faltando === 0
+            ? "Os cinco elementos estão presentes. Agora confira se a proposta é viável."
+            : `Faltam ${rel.faltando} elemento(s): ${rel.elementos.filter((e) => !e.achado).map((e) => e.label).join(", ")}.`
+        );
+      });
+    }
+    if (dom.btnPropostaExemplo) {
+      dom.btnPropostaExemplo.addEventListener("click", () => {
+        state.proposta.texto = EXEMPLO_PROPOSTA;
+        saveProposta();
+        if (dom.propostaTexto) dom.propostaTexto.value = EXEMPLO_PROPOSTA;
+        atualizarContadorProposta();
+        renderProposta();
+        showToast("Exemplo de proposta completa. Agora adapte ao seu tema — o texto precisa ser seu.");
+      });
+    }
+    if (dom.btnPropostaLimpar) {
+      dom.btnPropostaLimpar.addEventListener("click", () => {
+        state.proposta.texto = "";
+        saveProposta();
+        if (dom.propostaTexto) dom.propostaTexto.value = "";
+        if (dom.propostaResultado) dom.propostaResultado.hidden = true;
+        atualizarContadorProposta();
+        showToast("Proposta limpa.");
+      });
+    }
 
     /* Passo 1 da aba Escrever */
     dom.essayPickEixo.addEventListener("change", (e) => {
@@ -5407,6 +5581,7 @@
     applyUrlParams();
     bindEvents();
     if (dom.revisaoTexto && state.revisao.texto) dom.revisaoTexto.value = state.revisao.texto;
+    if (dom.propostaTexto && state.proposta.texto) dom.propostaTexto.value = state.proposta.texto;
     setView(state.view);
     registerServiceWorker();
 
