@@ -21,7 +21,120 @@ function normalizeForDupCheck(str) {
     .trim();
 }
 
-function main() {
+/**
+ * Valida os bancos pedagógicos (repertorios.js, temas.js, revisao.js), que o
+ * app carrega como scripts comuns. Usa vm para avaliá-los num contexto com
+ * "window" mínimo, sem importar o app.js.
+ */
+async function validatePedagogico(data, errors) {
+  const vm = await import("node:vm");
+  const sandbox = { window: {} };
+  sandbox.window.window = sandbox.window;
+  const context = vm.createContext(sandbox);
+
+  const lerModulo = (arquivo) => {
+    const caminho = path.join(ROOT, arquivo);
+    if (!fs.existsSync(caminho)) {
+      errors.push(`Arquivo pedagógico ausente: ${arquivo}`);
+      return false;
+    }
+    try {
+      vm.runInContext(fs.readFileSync(caminho, "utf8"), context, { filename: arquivo });
+      return true;
+    } catch (err) {
+      errors.push(`Falha ao avaliar ${arquivo}: ${err.message}`);
+      return false;
+    }
+  };
+
+  for (const mod of ["licoes.js", "repertorios.js", "temas.js", "revisao.js"]) {
+    if (!lerModulo(mod)) return;
+  }
+
+  const win = sandbox.window;
+  const ids = new Set(data.map((q) => q.id));
+  const porId = new Map(data.map((q) => [q.id, q]));
+
+  /* Repertórios: apontam para citações existentes e cobrem todos os eixos. */
+  const reps = win.Repertorios ? win.Repertorios.lista() : [];
+  if (reps.length < 18) errors.push(`repertorios.js: esperado ao menos 18 registros, obtidos ${reps.length}`);
+  const eixosCobertos = new Set();
+  for (const r of reps) {
+    if (!ids.has(r.id)) {
+      errors.push(`repertorios.js: ${r.id} não existe em citacoes.json`);
+      continue;
+    }
+    eixosCobertos.add(porId.get(r.id).eixo);
+    for (const campo of ["leitura", "mecanismo", "amarrar", "abertura", "fechamento"]) {
+      if (typeof r[campo] !== "string" || r[campo].trim().length < 60) {
+        errors.push(`repertorios.js [${r.id}]: campo "${campo}" ausente ou curto demais`);
+      }
+    }
+    if (!Array.isArray(r.recortes) || r.recortes.length < 2) {
+      errors.push(`repertorios.js [${r.id}]: ao menos dois recortes por citação`);
+    }
+    if (!/\[tema\]/.test(r.abertura || "")) {
+      errors.push(`repertorios.js [${r.id}]: a abertura deve ter o marcador [tema]`);
+    }
+    /* A interpretação não pode virar redação pronta: nada de parágrafo corrido
+       com mais de três frases nos campos de análise. */
+    for (const campo of ["leitura", "mecanismo", "amarrar"]) {
+      const frases = String(r[campo] || "").split(/[.!?]\s/).filter((f) => f.trim().length > 2);
+      if (frases.length > 4) {
+        errors.push(`repertorios.js [${r.id}]: "${campo}" tem ${frases.length} frases — virou texto pronto?`);
+      }
+    }
+  }
+  const eixosAcervo = new Set(data.map((q) => q.eixo));
+  for (const eixo of eixosAcervo) {
+    if (!eixosCobertos.has(eixo)) errors.push(`repertorios.js: nenhum repertório para o eixo "${eixo}"`);
+  }
+
+  /* Temas: três recortes distintos, com repertório existente. */
+  const temas = win.Temas ? win.Temas.lista() : [];
+  if (temas.length < 6) errors.push(`temas.js: esperado ao menos 6 temas, obtidos ${temas.length}`);
+  for (const t of temas) {
+    if (!t.enunciado || t.enunciado.length < 30) errors.push(`temas.js [${t.id}]: enunciado curto`);
+    if (!t.armadilha || t.armadilha.length < 60) errors.push(`temas.js [${t.id}]: armadilha não explicada`);
+    if (!Array.isArray(t.recortes) || t.recortes.length !== 3) {
+      errors.push(`temas.js [${t.id}]: esperado exatamente 3 recortes`);
+      continue;
+    }
+    const teses = new Set();
+    for (const r of t.recortes) {
+      for (const campo of ["titulo", "tese", "porque", "risco"]) {
+        if (!r[campo] || String(r[campo]).trim().length < 20) {
+          errors.push(`temas.js [${t.id}/${r.chave}]: campo "${campo}" ausente ou curto`);
+        }
+      }
+      if (teses.has(r.tese)) errors.push(`temas.js [${t.id}/${r.chave}]: tese repetida`);
+      teses.add(r.tese);
+      if (!Array.isArray(r.repertorio) || r.repertorio.length < 2) {
+        errors.push(`temas.js [${t.id}/${r.chave}]: repertório insuficiente`);
+        continue;
+      }
+      for (const id of r.repertorio) {
+        if (!ids.has(id)) errors.push(`temas.js [${t.id}/${r.chave}]: citação inexistente ${id}`);
+      }
+    }
+  }
+
+  /* Revisão: precisa funcionar e declarar o próprio limite. */
+  if (!win.Revisao) {
+    errors.push("revisao.js não expôs window.Revisao");
+    return;
+  }
+  const rel = win.Revisao.analisar("Texto curto. Sem estrutura.");
+  if (!rel || !Array.isArray(rel.itens) || rel.itens.length === 0) {
+    errors.push("revisao.js: analisar não devolveu verificações");
+    return;
+  }
+  if (!rel.itens.some((i) => i.tipo === "limite")) {
+    errors.push("revisao.js: o relatório precisa declarar o que não consegue avaliar");
+  }
+}
+
+async function main() {
   const checkSync = process.argv.includes("--check-sync");
 
   if (!fs.existsSync(JSON_PATH)) {
@@ -135,6 +248,8 @@ function main() {
     }
   });
 
+  await validatePedagogico(data, errors);
+
   if (checkSync) {
     try {
       const authorsMeta = loadAuthorsMetadata();
@@ -223,4 +338,4 @@ function main() {
   );
 }
 
-main();
+await main();

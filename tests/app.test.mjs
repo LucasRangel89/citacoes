@@ -172,8 +172,10 @@ function buildAppWindow() {
       text: async () => body,
     };
   };
-  const licoesPath = path.join(ROOT, "licoes.js");
-  if (fs.existsSync(licoesPath)) window.eval(fs.readFileSync(licoesPath, "utf8"));
+  for (const mod of ["licoes.js", "repertorios.js", "temas.js", "revisao.js"]) {
+    const modPath = path.join(ROOT, mod);
+    if (fs.existsSync(modPath)) window.eval(fs.readFileSync(modPath, "utf8"));
+  }
   window.eval(fs.readFileSync(path.join(ROOT, "app.js"), "utf8"));
   return { dom, window, errors };
 }
@@ -838,4 +840,207 @@ test("a aba Aprender renderiza lições, prática e laboratório", async () => {
   const checks = [...document.querySelectorAll("#labChecks .lab-check")].map((c) => c.textContent).join(" ");
   assert.match(checks, /movimentos do parágrafo estão preenchidos/);
   assert.match(checks, /não julga se o argumento é forte/, "o limite do tutor precisa ser declarado");
+});
+
+/* ------------------------------------------------------------------ */
+/* Banco de repertórios: citação → argumento                          */
+/* ------------------------------------------------------------------ */
+
+test("o banco de repertórios cobre todos os eixos e só usa citações existentes", () => {
+  const { window } = buildAppWindow();
+  const R = window.Repertorios;
+  assert.ok(R, "repertorios.js não carregou");
+  const lista = R.lista();
+  assert.ok(lista.length >= 18, `esperado ao menos 18 repertórios, obtidos ${lista.length}`);
+
+  const ids = new Set(CITACOES.map((q) => q.id));
+  for (const r of lista) {
+    assert.ok(ids.has(r.id), `repertório ${r.id} aponta para citação que não existe`);
+  }
+
+  // Um repertório por eixo, no mínimo: nenhum eixo do acervo fica sem ponte.
+  const eixosCitacao = new Set(CITACOES.map((q) => q.eixo));
+  const eixosRep = new Set(lista.map((r) => byId.get(r.id).eixo));
+  for (const eixo of eixosCitacao) {
+    assert.ok(eixosRep.has(eixo), `eixo sem repertório: ${eixo}`);
+  }
+
+  // Cada registro precisa das três peças de argumentação e das frases de encaixe.
+  for (const r of lista) {
+    for (const campo of ["leitura", "mecanismo", "amarrar", "abertura", "fechamento"]) {
+      assert.ok(typeof r[campo] === "string" && r[campo].length > 60, `${r.id}: campo ${campo} curto demais`);
+    }
+    assert.ok(Array.isArray(r.recortes) && r.recortes.length >= 2, `${r.id}: recortes insuficientes`);
+    // Frase de encaixe é molde, não redação pronta: precisa do marcador.
+    assert.match(r.abertura, /\[tema\]/, `${r.id}: a abertura deve ter marcador [tema] para o usuário preencher`);
+  }
+});
+
+test("a interpretação aparece dentro do cartão, sem sair do acervo", async () => {
+  if (!JSDOM) return;
+  const { document } = await appContext();
+  document.getElementById("btnViewCards").click();
+  await new Promise((r) => setTimeout(r, 120));
+
+  const cards = [...document.querySelectorAll("#cardsGrid .quote-card")];
+  const comInterp = cards.filter((c) => c.querySelector(".card-interp"));
+  assert.equal(comInterp.length, 24, `esperado 24 cartões com interpretação, obtidos ${comInterp.length}`);
+
+  const card = comInterp[0];
+  const detalhes = card.querySelector(".card-interp");
+  assert.equal(detalhes.tagName, "DETAILS", "a interpretação deve ser recolhível, não empurrar o cartão");
+  const titulos = [...card.querySelectorAll(".card-interp-secao .card-interp-titulo")].map((t) => t.textContent);
+  assert.equal(titulos.join(">"), "O que ela diz>Que mecanismo ela revela>Como amarrar ao seu recorte");
+  assert.equal(card.querySelectorAll(".card-interp-molde").length, 2, "faltam as frases de encaixe");
+  assert.match(card.querySelector(".card-interp-aviso").textContent, /matéria-prima|não é redação pronta/i);
+});
+
+/* ------------------------------------------------------------------ */
+/* Temas e recortes                                                    */
+/* ------------------------------------------------------------------ */
+
+test("o banco de temas oferece três recortes defensáveis e nomeia a armadilha", () => {
+  const { window } = buildAppWindow();
+  const T = window.Temas;
+  assert.ok(T, "temas.js não carregou");
+  const temas = T.lista();
+  assert.ok(temas.length >= 6, `esperado ao menos 6 temas, obtidos ${temas.length}`);
+
+  const ids = new Set(CITACOES.map((q) => q.id));
+  for (const t of temas) {
+    assert.ok(t.enunciado.length > 30, `${t.id}: enunciado curto`);
+    assert.ok(t.armadilha.length > 60, `${t.id}: a armadilha precisa ser explicada, não só citada`);
+    assert.equal(t.recortes.length, 3, `${t.id}: esperado 3 recortes, obtidos ${t.recortes.length}`);
+
+    const teses = new Set();
+    for (const r of t.recortes) {
+      assert.ok(r.tese.length > 60, `${t.id}/${r.chave}: tese curta demais para servir de recorte`);
+      assert.ok(r.porque.length > 40, `${t.id}/${r.chave}: falta justificar o recorte`);
+      assert.ok(r.risco.length > 30, `${t.id}/${r.chave}: falta dizer onde o recorte escorrega`);
+      assert.ok(r.repertorio.length >= 2, `${t.id}/${r.chave}: repertório insuficiente`);
+      for (const id of r.repertorio) {
+        assert.ok(ids.has(id), `${t.id}/${r.chave}: citação inexistente ${id}`);
+      }
+      teses.add(r.tese);
+    }
+    assert.equal(teses.size, 3, `${t.id}: os três recortes precisam ser diferentes entre si`);
+  }
+});
+
+test("levar a tese para Escrever preenche o tema e a Mesa com o repertório do recorte", async () => {
+  if (!JSDOM) return;
+  const { document } = await appContext();
+
+  document.getElementById("btnViewAprender").click();
+  await new Promise((r) => setTimeout(r, 120));
+  document.getElementById("tabTemas").click();
+  await new Promise((r) => setTimeout(r, 140));
+
+  assert.equal(document.getElementById("aprenderTemas").hidden, false);
+  assert.ok(document.querySelectorAll("#temasIndice .tema-item").length >= 6);
+  assert.equal(document.querySelectorAll("#temaPalco .tema-recorte").length, 3);
+  assert.ok(document.querySelector("#temaPalco .tema-armadilha"), "a armadilha precisa estar visível");
+  assert.ok(document.querySelectorAll("#temaPalco .tema-rep-chip").length >= 6);
+
+  // A tese do primeiro recorte vai para o campo de tema do Escrever.
+  const primeiro = document.querySelectorAll("#temaPalco .tema-recorte")[0];
+  const tese = primeiro.querySelector(".tema-recorte-tese").textContent.replace("Tese possível: ", "");
+  primeiro.querySelector(".tema-recorte-acoes .btn-primary").click();
+  await new Promise((r) => setTimeout(r, 200));
+
+  assert.equal(document.getElementById("essayView").hidden, false, "deveria ter levado para a aba Escrever");
+  assert.equal(document.getElementById("essayTheme").value, tese);
+  // E o repertório do recorte entra na Mesa — a tese não chega sozinha.
+  const mesa = document.getElementById("essayMesaCount").textContent;
+  assert.match(mesa, /^([1-4])\/4$/, `Mesa inesperada: ${mesa}`);
+  assert.notEqual(mesa, "0/4");
+});
+
+/* ------------------------------------------------------------------ */
+/* Revisão de redação escrita                                          */
+/* ------------------------------------------------------------------ */
+
+test("a revisão encontra o que é objetivo — e declara o que não vê", () => {
+  const { window } = buildAppWindow();
+  const R = window.Revisao;
+  assert.ok(R, "revisao.js não carregou");
+
+  const bom = `A saúde mental dos trabalhadores brasileiros tornou-se um dos temas mais urgentes do país. Segundo a Organização Mundial da Saúde, transtornos mentais respondem por parte relevante dos afastamentos, o que evidencia que o problema não é individual.
+
+Além disso, a lógica da sociedade do desempenho descrita por Byung-Chul Han transforma o próprio trabalhador em fiscal de si mesmo, de modo que o adoecimento aparece como fracasso pessoal e não como efeito do modo de produção.
+
+Outrossim, a legislação reconhece a redução dos riscos inerentes ao trabalho como direito, mas a fiscalização é insuficiente nas empresas terceirizadas, onde as metas substituem as pausas.
+
+Portanto, enfrentar o problema exige política pública articulada entre empresas, Ministério Público do Trabalho e SUS, a fim de garantir que o cuidado chegue antes do afastamento.`;
+  const rel = R.analisar(bom);
+  assert.equal(rel.paragrafos.length, 4);
+  assert.equal(rel.vazio, false);
+  const porTitulo = (re) => rel.itens.find((i) => re.test(i.titulo));
+  assert.ok(porTitulo(/Estrutura em 4/), "não reconheceu a estrutura de 4 parágrafos");
+  assert.ok(porTitulo(/Repertório identificado/), "não reconheceu o repertório");
+  assert.ok(porTitulo(/Nenhum conectivo repetido/));
+
+  // O limite precisa estar no relatório, sempre.
+  const limite = rel.itens[rel.itens.length - 1];
+  assert.equal(limite.tipo, "limite");
+  assert.match(limite.detalhe, /não avalia qualidade argumentativa/i);
+
+  // Erros objetivos são detectados.
+  const ruim = `Os trabalhadores, precisam de proteção.
+Além disso, além disso, a lei não é cumprida. Refiro-me à trabalhar sem proteção.`;
+  const relRuim = R.analisar(ruim);
+  assert.ok(relRuim.itens.some((i) => /Crase antes de verbo/.test(i.titulo)), "não pegou a crase");
+  assert.ok(relRuim.itens.some((i) => /Conectivo repetido/.test(i.titulo)), "não pegou o conectivo repetido");
+  assert.ok(relRuim.itens.some((i) => /vírgula entre sujeito e verbo/.test(i.titulo)), "não pegou a vírgula");
+
+  // Texto curto é erro (a FCC zera até 7 linhas).
+  const curto = R.analisar("Uma redação muito curta. Só isto.");
+  assert.ok(curto.itens.some((i) => i.tipo === "erro" && /curto/i.test(i.titulo)));
+
+  // Vazio não quebra: devolve orientação.
+  const vazio = R.analisar("");
+  assert.equal(vazio.vazio, true);
+  assert.match(vazio.itens[0].detalhe, /Cole ou digite/i);
+
+  // Aceita redação escrita uma linha por parágrafo (celular/notas).
+  const porLinha = R.dividirParagrafos(
+    "Introdução com contexto e tese sobre o tema proposto para a prova de hoje.\nDesenvolvimento um com repertório de Paulo Freire e a análise devida do mecanismo.\nDesenvolvimento dois com a Lei 8.080 e os determinantes sociais da saúde no país.\nConclusão retomando a tese e propondo a política que resolve o problema."
+  );
+  assert.equal(porLinha.length, 4, "não reconheceu parágrafos separados por linha");
+});
+
+test("a aba Revisar analisa o texto digitado e persiste o rascunho", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+
+  document.getElementById("btnViewAprender").click();
+  await new Promise((r) => setTimeout(r, 100));
+  document.getElementById("tabRevisao").click();
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(document.getElementById("aprenderRevisao").hidden, false);
+
+  const area = document.getElementById("revisaoTexto");
+  area.value =
+    "Os trabalhadores, precisam de proteção.\n\nAlém disso, além disso, a lei não é cumprida.\n\nRefiro-me à trabalhar sem proteção.\n\nPortanto, é preciso fiscalizar.";
+  area.dispatchEvent(new window.Event("input", { bubbles: true }));
+  assert.match(document.getElementById("revisaoContador").textContent, /\d+ palavras/);
+
+  document.getElementById("btnRevisar").click();
+  await new Promise((r) => setTimeout(r, 120));
+
+  assert.equal(document.getElementById("revisaoResultado").hidden, false);
+  const kpis = [...document.querySelectorAll("#revisaoKpis .revisao-kpi")].map((k) => k.textContent);
+  assert.equal(kpis.length, 3, `esperado 3 indicadores, obtidos ${kpis.length}`);
+  assert.match(kpis.join(" "), /Parágrafos/);
+
+  const itens = [...document.querySelectorAll("#revisaoItens .revisao-item")];
+  assert.ok(itens.length >= 6, `poucas verificações exibidas: ${itens.length}`);
+  const textoItens = itens.map((i) => i.textContent).join(" ");
+  assert.match(textoItens, /Crase antes de verbo/i);
+  assert.match(textoItens, /Conectivo repetido/i);
+  assert.match(textoItens, /não avalia qualidade argumentativa|não vê/i);
+
+  // O rascunho sobrevive: é o que permite revisar em duas sessões.
+  const salvo = JSON.parse(window.localStorage.getItem("citacoes_revisao_v1") || "null");
+  assert.ok(salvo && salvo.texto.includes("Refiro-me"), "o texto em revisão não foi persistido");
 });

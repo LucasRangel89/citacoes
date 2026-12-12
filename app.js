@@ -11,6 +11,8 @@
     mesa: "citacoes_mesa_v1",
     aprender: "citacoes_aprender_v1",
     lab: "citacoes_lab_v1",
+    temas: "citacoes_temas_v1",
+    revisao: "citacoes_revisao_v1",
   };
 
   const MESA_SLOTS = [
@@ -81,6 +83,8 @@
     essay: { tema: "", eixo: "", anchorId: "", modo: "slots", linhas: "", pickEixo: "" },
     aprender: { secao: "licoes", atual: "estrutura-fcc", feitas: [], conferido: false },
     lab: { modelo: "introducao", slots: {} },
+    temas: { atual: "" },
+    revisao: { texto: "" },
 
     baseQuotes: [],
     draftQuotes: [],
@@ -208,6 +212,8 @@
       "aprenderProgressNum",
       "tabLicoes",
       "tabLaboratorio",
+      "tabTemas",
+      "tabRevisao",
       "aprenderLicoes",
       "aprenderLaboratorio",
       "licoesIndice",
@@ -221,6 +227,17 @@
       "btnLabExemplo",
       "btnLabLimpar",
       "btnLabCopiar",
+      "aprenderTemas",
+      "temasIndice",
+      "temaPalco",
+      "aprenderRevisao",
+      "revisaoTexto",
+      "revisaoContador",
+      "btnRevisar",
+      "btnRevisaoLimpar",
+      "revisaoResultado",
+      "revisaoKpis",
+      "revisaoItens",
       "btnEssayCopy",
       "btnEssayDownload",
       "statsKpis",
@@ -466,8 +483,9 @@
     try {
       const savedAprender = JSON.parse(localStorage.getItem(STORAGE_KEYS.aprender) || "null");
       if (savedAprender && typeof savedAprender === "object") {
+        const SECOES = ["licoes", "laboratorio", "temas", "revisao"];
         state.aprender = {
-          secao: savedAprender.secao === "laboratorio" ? "laboratorio" : "licoes",
+          secao: SECOES.includes(savedAprender.secao) ? savedAprender.secao : "licoes",
           atual: String(savedAprender.atual || "estrutura-fcc"),
           feitas: Array.isArray(savedAprender.feitas) ? savedAprender.feitas.filter((x) => typeof x === "string") : [],
           conferido: false,
@@ -485,6 +503,21 @@
     } catch {
       state.aprender = { secao: "licoes", atual: "estrutura-fcc", feitas: [], conferido: false };
       state.lab = { modelo: "introducao", slots: {} };
+    }
+
+    /* Tema escolhido no treino de recorte e texto em revisão. */
+    try {
+      const savedTema = JSON.parse(localStorage.getItem(STORAGE_KEYS.temas) || "null");
+      if (savedTema && typeof savedTema === "object" && typeof savedTema.atual === "string") {
+        state.temas = { atual: savedTema.atual };
+      }
+      const savedRevisao = JSON.parse(localStorage.getItem(STORAGE_KEYS.revisao) || "null");
+      if (savedRevisao && typeof savedRevisao === "object" && typeof savedRevisao.texto === "string") {
+        state.revisao = { texto: savedRevisao.texto };
+      }
+    } catch {
+      state.temas = { atual: "" };
+      state.revisao = { texto: "" };
     }
 
     const savedView = localStorage.getItem(STORAGE_KEYS.view);
@@ -590,6 +623,14 @@
 
   function saveLab() {
     localStorage.setItem(STORAGE_KEYS.lab, JSON.stringify(state.lab));
+  }
+
+  function saveTemas() {
+    localStorage.setItem(STORAGE_KEYS.temas, JSON.stringify(state.temas));
+  }
+
+  function saveRevisao() {
+    localStorage.setItem(STORAGE_KEYS.revisao, JSON.stringify(state.revisao));
   }
 
   let toastTimer = null;
@@ -2382,23 +2423,312 @@
     dom.labChecks.appendChild(limite);
   }
 
+  /* --------------------------------------------------------------------- */
+  /* Temas e recortes: treinar a decisão que vem antes da redação           */
+  /* --------------------------------------------------------------------- */
+
+  function temaAtual() {
+    const T = window.Temas;
+    if (!T) return null;
+    return T.de(state.temas.atual) || T.lista()[0] || null;
+  }
+
+  function renderTemasIndice() {
+    const T = window.Temas;
+    if (!T || !dom.temasIndice) return;
+    dom.temasIndice.textContent = "";
+
+    const atual = temaAtual();
+    const titulo = document.createElement("p");
+    titulo.className = "temas-indice-titulo";
+    titulo.textContent = "Temas";
+    dom.temasIndice.appendChild(titulo);
+
+    for (const tema of T.lista()) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `tema-item${atual && tema.id === atual.id ? " is-active" : ""}`;
+      btn.setAttribute("aria-current", atual && tema.id === atual.id ? "true" : "false");
+
+      const eixo = document.createElement("span");
+      eixo.className = "tema-item-eixo";
+      eixo.textContent = tema.eixo;
+
+      const nome = document.createElement("span");
+      nome.className = "tema-item-nome";
+      nome.textContent = tema.enunciado;
+
+      btn.appendChild(eixo);
+      btn.appendChild(nome);
+      btn.addEventListener("click", () => {
+        state.temas.atual = tema.id;
+        saveTemas();
+        renderTemasView();
+        if (dom.temaPalco && typeof dom.temaPalco.scrollIntoView === "function") {
+          dom.temaPalco.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      });
+      dom.temasIndice.appendChild(btn);
+    }
+  }
+
+  function renderTemaPalco() {
+    if (!dom.temaPalco) return;
+    const tema = temaAtual();
+    dom.temaPalco.textContent = "";
+    if (!tema) return;
+
+    const head = document.createElement("div");
+    head.className = "tema-head";
+    const eixo = document.createElement("p");
+    eixo.className = "tema-eixo";
+    eixo.textContent = tema.eixo;
+    const h = document.createElement("h2");
+    h.textContent = tema.enunciado;
+    head.appendChild(eixo);
+    head.appendChild(h);
+    dom.temaPalco.appendChild(head);
+
+    /* A armadilha: o recorte preguiçoso. Apresentada antes dos bons, porque
+       reconhecer o desvio é metade do trabalho de recortar. */
+    const armadilha = document.createElement("div");
+    armadilha.className = "tema-armadilha";
+    const tituloArm = document.createElement("h3");
+    tituloArm.textContent = "O recorte fácil — e por que ele não serve";
+    const textoArm = document.createElement("p");
+    textoArm.textContent = tema.armadilha;
+    armadilha.appendChild(tituloArm);
+    armadilha.appendChild(textoArm);
+    dom.temaPalco.appendChild(armadilha);
+
+    const intro = document.createElement("p");
+    intro.className = "tema-intro";
+    intro.textContent =
+      "Três recortes defensáveis. Escolha um e leve a tese para a aba Escrever — o esqueleto de lá já monta os parágrafos a partir do seu recorte.";
+    dom.temaPalco.appendChild(intro);
+
+    const contagemRepertorio = (() => {
+      const mapa = new Map();
+      for (const q of state.allQuotes) mapa.set(q.id, q);
+      return mapa;
+    })();
+
+    for (const recorte of tema.recortes) {
+      const card = document.createElement("section");
+      card.className = "tema-recorte";
+
+      const titulo = document.createElement("h3");
+      titulo.className = "tema-recorte-titulo";
+      titulo.textContent = recorte.titulo;
+      card.appendChild(titulo);
+
+      const tese = document.createElement("p");
+      tese.className = "tema-recorte-tese";
+      tese.textContent = `Tese possível: ${recorte.tese}`;
+      card.appendChild(tese);
+
+      const porque = document.createElement("p");
+      porque.className = "tema-recorte-porque";
+      porque.innerHTML = `<strong>Por que sustenta a nota:</strong> ${recorte.porque}`;
+      card.appendChild(porque);
+
+      const risco = document.createElement("p");
+      risco.className = "tema-recorte-risco";
+      risco.innerHTML = `<strong>Onde escorrega:</strong> ${recorte.risco}`;
+      card.appendChild(risco);
+
+      const repTitulo = document.createElement("p");
+      repTitulo.className = "tema-recorte-repTitulo";
+      repTitulo.textContent = "Repertório do acervo para este recorte";
+      card.appendChild(repTitulo);
+
+      const lista = document.createElement("div");
+      lista.className = "tema-recorte-rep";
+      for (const id of recorte.repertorio) {
+        const q = contagemRepertorio.get(id);
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "tema-rep-chip";
+        chip.title = q ? `Abrir ${id} no acervo` : id;
+        chip.textContent = q ? `${id} · ${q.autor}` : id;
+        chip.addEventListener("click", () => {
+          state.search = id;
+          dom.searchInput.value = id;
+          dom.btnClearSearch.hidden = false;
+          setView("cards");
+          showToast(`Mostrando ${id} no acervo.`);
+        });
+        lista.appendChild(chip);
+      }
+      card.appendChild(lista);
+
+      const acoes = document.createElement("div");
+      acoes.className = "tema-recorte-acoes";
+
+      const usar = document.createElement("button");
+      usar.type = "button";
+      usar.className = "btn btn-primary btn-sm";
+      usar.textContent = "Levar esta tese para Escrever";
+      usar.addEventListener("click", () => {
+        state.essay.tema = recorte.tese;
+        state.essay.eixo = tema.eixo;
+        state.essay.modo = "slots";
+        state.essay.swaps = {};
+        state.essay.routeArg = "";
+        // Coloca os repertórios do recorte na Mesa, respeitando os slots.
+        for (const slot of MESA_SLOTS) state.mesa.slots[slot.key] = null;
+        const ids = recorte.repertorio
+          .map((id) => state.allQuotes.find((q) => q.id === id))
+          .filter(Boolean);
+        const ordem = ["intro", "d1", "d2", "conc"];
+        ids.slice(0, 4).forEach((q, i) => {
+          state.mesa.slots[ordem[i]] = q.id;
+        });
+        saveMesa();
+        updateMesaBadge();
+        setView("essay");
+        if (dom.essayTheme) dom.essayTheme.value = state.essay.tema;
+        renderEssayPanel();
+        showToast("Recorte levado para a aba Escrever, com os repertórios na Mesa.");
+      });
+
+      const copiar = document.createElement("button");
+      copiar.type = "button";
+      copiar.className = "btn btn-secondary btn-sm";
+      copiar.textContent = "Copiar tese";
+      copiar.addEventListener("click", () => {
+        copyToClipboard(recorte.tese, copiar, "Tese copiada.");
+      });
+
+      acoes.appendChild(usar);
+      acoes.appendChild(copiar);
+      card.appendChild(acoes);
+
+      dom.temaPalco.appendChild(card);
+    }
+  }
+
+  function renderTemasView() {
+    renderTemasIndice();
+    renderTemaPalco();
+  }
+
+  /* --------------------------------------------------------------------- */
+  /* Revisão: o que dá para conferir em um texto já escrito                 */
+  /* --------------------------------------------------------------------- */
+
+  function atualizarContadorRevisao() {
+    if (!dom.revisaoContador) return;
+    const R = window.Revisao;
+    const t = state.revisao.texto || "";
+    const palavras = R ? (t.match(/\S+/g) || []).length : 0;
+    dom.revisaoContador.textContent = `${palavras} palavra${palavras === 1 ? "" : "s"}`;
+  }
+
+  function renderRevisao(textoForcado) {
+    const R = window.Revisao;
+    if (!R || !dom.revisaoResultado) return;
+
+    if (typeof textoForcado === "string") state.revisao.texto = textoForcado;
+    const rel = R.analisar(state.revisao.texto);
+
+    dom.revisaoResultado.hidden = false;
+    dom.revisaoKpis.textContent = "";
+    dom.revisaoItens.textContent = "";
+
+    if (rel.vazio) {
+      const vazio = document.createElement("p");
+      vazio.className = "revisao-vazio";
+      vazio.textContent = rel.itens[0].detalhe;
+      dom.revisaoKpis.appendChild(vazio);
+      return;
+    }
+
+    const kpis = [
+      { rotulo: "Palavras", valor: String(rel.palavras) },
+      { rotulo: "Linhas estimadas", valor: String(rel.linhas), nota: "20–30 na FCC" },
+      { rotulo: "Parágrafos", valor: String(rel.paragrafos.length), nota: "4 é o padrão" },
+    ];
+    for (const k of kpis) {
+      const box = document.createElement("div");
+      box.className = "revisao-kpi";
+      const valor = document.createElement("span");
+      valor.className = "revisao-kpi-valor";
+      valor.textContent = k.valor;
+      const rotulo = document.createElement("span");
+      rotulo.className = "revisao-kpi-rotulo";
+      rotulo.textContent = k.rotulo;
+      box.appendChild(valor);
+      box.appendChild(rotulo);
+      if (k.nota) {
+        const nota = document.createElement("span");
+        nota.className = "revisao-kpi-nota";
+        nota.textContent = k.nota;
+        box.appendChild(nota);
+      }
+      dom.revisaoKpis.appendChild(box);
+    }
+
+    for (const item of rel.itens) {
+      const li = document.createElement("li");
+      li.className = `revisao-item is-${item.tipo}`;
+
+      const marca = document.createElement("span");
+      marca.className = "revisao-marca";
+      marca.setAttribute("aria-hidden", "true");
+      marca.textContent =
+        item.tipo === "ok" ? "✓" : item.tipo === "erro" ? "✗" : item.tipo === "aviso" ? "!" : "i";
+
+      const corpo = document.createElement("div");
+      const titulo = document.createElement("p");
+      titulo.className = "revisao-item-titulo";
+      titulo.textContent = item.titulo;
+      const detalhe = document.createElement("p");
+      detalhe.className = "revisao-item-detalhe";
+      detalhe.textContent = item.detalhe;
+
+      corpo.appendChild(titulo);
+      corpo.appendChild(detalhe);
+      li.appendChild(marca);
+      li.appendChild(corpo);
+      dom.revisaoItens.appendChild(li);
+    }
+  }
+
   function renderAprenderView() {
     if (!dom.aprenderView) return;
     renderAprenderProgress();
 
-    const modoLicoes = state.aprender.secao === "licoes";
-    dom.tabLicoes.classList.toggle("active", modoLicoes);
-    dom.tabLicoes.setAttribute("aria-selected", String(modoLicoes));
-    dom.tabLaboratorio.classList.toggle("active", !modoLicoes);
-    dom.tabLaboratorio.setAttribute("aria-selected", String(!modoLicoes));
-    dom.aprenderLicoes.hidden = !modoLicoes;
-    dom.aprenderLaboratorio.hidden = modoLicoes;
+    const secoes = ["licoes", "laboratorio", "temas", "revisao"];
+    const atual = secoes.includes(state.aprender.secao) ? state.aprender.secao : "licoes";
 
-    if (modoLicoes) {
+    const abas = [
+      ["licoes", dom.tabLicoes, dom.aprenderLicoes],
+      ["laboratorio", dom.tabLaboratorio, dom.aprenderLaboratorio],
+      ["temas", dom.tabTemas, dom.aprenderTemas],
+      ["revisao", dom.tabRevisao, dom.aprenderRevisao],
+    ];
+    for (const [nome, botao, painel] of abas) {
+      if (!botao || !painel) continue;
+      const ativo = nome === atual;
+      botao.classList.toggle("active", ativo);
+      botao.setAttribute("aria-selected", String(ativo));
+      painel.hidden = !ativo;
+    }
+
+    if (atual === "licoes") {
       renderLicoesIndice();
       renderLicaoAtual();
-    } else {
+    } else if (atual === "laboratorio") {
       renderLab();
+    } else if (atual === "temas") {
+      renderTemasView();
+    } else if (atual === "revisao") {
+      if (dom.revisaoTexto && dom.revisaoTexto.value !== state.revisao.texto) {
+        dom.revisaoTexto.value = state.revisao.texto;
+      }
+      atualizarContadorRevisao();
+      if (state.revisao.texto.trim()) renderRevisao();
     }
   }
 
@@ -2952,6 +3282,91 @@
     }
   }
 
+  /**
+   * Bloco "Interpretação" do cartão: leitura, mecanismo, amarração e frases
+   * de encaixe. Colapsado por padrão — quem quer só a citação não é obrigado
+   * a ler; quem quer argumentar abre ali mesmo, sem sair do acervo.
+   */
+  function createInterpretacao(rep, q) {
+    const box = document.createElement("details");
+    box.className = "card-interp";
+
+    const resumo = document.createElement("summary");
+    resumo.className = "card-interp-summary";
+    resumo.textContent = "Interpretação — como transformar em argumento";
+    box.appendChild(resumo);
+
+    const corpo = document.createElement("div");
+    corpo.className = "card-interp-body";
+
+    const secao = (titulo, texto) => {
+      const bloco = document.createElement("div");
+      bloco.className = "card-interp-secao";
+      const h = document.createElement("p");
+      h.className = "card-interp-titulo";
+      h.textContent = titulo;
+      const p = document.createElement("p");
+      p.className = "card-interp-texto";
+      p.textContent = texto;
+      bloco.appendChild(h);
+      bloco.appendChild(p);
+      corpo.appendChild(bloco);
+    };
+
+    secao("O que ela diz", rep.leitura);
+    secao("Que mecanismo ela revela", rep.mecanismo);
+    secao("Como amarrar ao seu recorte", rep.amarrar);
+
+    const encaixeTitulo = document.createElement("p");
+    encaixeTitulo.className = "card-interp-titulo";
+    encaixeTitulo.textContent = "Frases de encaixe (moldes com [tema])";
+    corpo.appendChild(encaixeTitulo);
+
+    for (const [rotulo, texto] of [
+      ["Abertura de parágrafo", rep.abertura],
+      ["Fechamento de parágrafo", rep.fechamento],
+    ]) {
+      const linha = document.createElement("div");
+      linha.className = "card-interp-molde";
+      const p = document.createElement("p");
+      p.className = "card-interp-molde-texto";
+      p.textContent = texto;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-secondary btn-sm";
+      btn.textContent = `Copiar ${rotulo.toLowerCase()}`;
+      btn.addEventListener("click", () => copyToClipboard(texto, btn, `${rotulo} copiada.`));
+      linha.appendChild(p);
+      linha.appendChild(btn);
+      corpo.appendChild(linha);
+    }
+
+    if (Array.isArray(rep.recortes) && rep.recortes.length) {
+      const rt = document.createElement("p");
+      rt.className = "card-interp-titulo";
+      rt.textContent = "Funciona bem com estes recortes";
+      corpo.appendChild(rt);
+      const ul = document.createElement("ul");
+      ul.className = "card-interp-recortes";
+      for (const r of rep.recortes) {
+        const li = document.createElement("li");
+        li.textContent = r;
+        ul.appendChild(li);
+      }
+      corpo.appendChild(ul);
+    }
+
+    const aviso = document.createElement("p");
+    aviso.className = "card-interp-aviso";
+    aviso.textContent =
+      "Isto é matéria-prima de argumentação, não redação pronta: escreva com suas palavras. A banca zera texto copiado de modelo e desconta quem apenas acumula citações.";
+    corpo.appendChild(aviso);
+
+    box.appendChild(corpo);
+    box.dataset.quoteId = q.id;
+    return box;
+  }
+
   function renderCards(list) {
     dom.cardsGrid.textContent = "";
     const frag = document.createDocumentFragment();
@@ -3144,6 +3559,13 @@
         usageBox.appendChild(usageHeader);
         usageBox.appendChild(descP);
         card.appendChild(usageBox);
+
+        /* Interpretação: o que a citação afirma, que mecanismo revela e como
+           amarrá-la ao recorte. Só aparece nas citações que têm o banco em
+           repertorios.js — e o próprio bloco diz que é matéria-prima, não
+           redação pronta. */
+        const rep = window.Repertorios ? window.Repertorios.de(q.id) : null;
+        if (rep) card.appendChild(createInterpretacao(rep, q));
       }
 
       card.appendChild(createTagsElement(q.tags, true, hiddenBySimulado));
@@ -4490,14 +4912,65 @@
     dom.btnViewEssay.addEventListener("click", () => setView("essay"));
     /* Aba Aprender */
     dom.btnViewAprender.addEventListener("click", () => setView("aprender"));
-    dom.tabLicoes.addEventListener("click", () => {
-      state.aprender.secao = "licoes";
-      renderAprenderView();
-    });
-    dom.tabLaboratorio.addEventListener("click", () => {
-      state.aprender.secao = "laboratorio";
-      renderAprenderView();
-    });
+    for (const [tab, secao] of [
+      [dom.tabLicoes, "licoes"],
+      [dom.tabLaboratorio, "laboratorio"],
+      [dom.tabTemas, "temas"],
+      [dom.tabRevisao, "revisao"],
+    ]) {
+      if (!tab) continue;
+      tab.addEventListener("click", () => {
+        state.aprender.secao = secao;
+        saveAprender();
+        renderAprenderView();
+      });
+    }
+
+    /* Revisão da redação escrita */
+    if (dom.revisaoTexto) {
+      dom.revisaoTexto.addEventListener("input", (e) => {
+        state.revisao.texto = e.target.value;
+        saveRevisao();
+        atualizarContadorRevisao();
+      });
+    }
+    if (dom.btnRevisar) {
+      dom.btnRevisar.addEventListener("click", () => {
+        state.revisao.texto = dom.revisaoTexto ? dom.revisaoTexto.value : state.revisao.texto;
+        saveRevisao();
+        atualizarContadorRevisao();
+        renderRevisao();
+        if (!state.revisao.texto.trim()) {
+          showToast("Cole a redação para revisar.");
+          return;
+        }
+        const R = window.Revisao;
+        const rel = R ? R.analisar(state.revisao.texto) : null;
+        const problemas = rel ? rel.itens.filter((i) => i.tipo === "erro" || i.tipo === "aviso").length : 0;
+        showToast(
+          problemas
+            ? `Revisão pronta: ${problemas} ponto(s) para conferir.`
+            : "Revisão pronta: nenhum problema objetivo encontrado."
+        );
+        if (dom.revisaoResultado && typeof dom.revisaoResultado.scrollIntoView === "function") {
+          dom.revisaoResultado.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      });
+    }
+    if (dom.btnRevisaoLimpar) {
+      dom.btnRevisaoLimpar.addEventListener("click", () => {
+        state.revisao.texto = "";
+        saveRevisao();
+        if (dom.revisaoTexto) dom.revisaoTexto.value = "";
+        if (dom.revisaoResultado) {
+          dom.revisaoResultado.hidden = true;
+          dom.revisaoItens.textContent = "";
+          dom.revisaoKpis.textContent = "";
+        }
+        atualizarContadorRevisao();
+        showToast("Revisão limpa.");
+      });
+    }
     dom.labModelo.addEventListener("change", (e) => {
       state.lab.modelo = e.target.value;
       state.lab.slots = {};
@@ -4933,6 +5406,7 @@
     loadPreferences();
     applyUrlParams();
     bindEvents();
+    if (dom.revisaoTexto && state.revisao.texto) dom.revisaoTexto.value = state.revisao.texto;
     setView(state.view);
     registerServiceWorker();
 
@@ -4975,6 +5449,10 @@
       normalizeText,
       formatTagLabel,
       formatSourceFull,
+      dividirParagrafos: (t) => window.Revisao.dividirParagrafos(t),
+      analisarRedacao: (t) => window.Revisao.analisar(t),
+      temaAtual,
+      renderTemaPalco,
     };
   }
   if (typeof window !== "undefined") {
@@ -4998,6 +5476,10 @@
       normalizeText,
       formatTagLabel,
       formatSourceFull,
+      dividirParagrafos: (t) => window.Revisao.dividirParagrafos(t),
+      analisarRedacao: (t) => window.Revisao.analisar(t),
+      temaAtual,
+      renderTemaPalco,
     };
   }
 })();

@@ -366,16 +366,51 @@
       return achados;
     },
 
-    /* Vírgula entre sujeito e verbo: padrão simples, com muitos falsos
-       positivos possíveis, por isso é apresentado como alerta e não erro. */
+    /* Vírgula entre sujeito e verbo.
+       Heurística: procura "sujeito, verbo" dentro da mesma oração. Como toda
+       regra de superfície, erra — por isso o app a apresenta como ALERTA, nunca
+       como erro, e diz que pode falhar em orações intercaladas.
+       A versão anterior só pegava sujeito com inicial maiúscula, o que deixava
+       passar o caso mais comum ("os trabalhadores, precisam"). */
     virgulaSuspeita(texto) {
       const t = String(texto || "");
       const achados = [];
-      const re = /\b([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+),\s+([a-záéíóúâêôãõç]+(?:am|em|a|e|ou))\b/g;
-      let m;
-      while ((m = re.exec(t))) {
-        if (/^(porém|contudo|entretanto|todavia|mas|porque|pois|assim|logo|portanto)$/i.test(m[2])) continue;
-        achados.push(`"${m[0]}" — possível vírgula entre sujeito e verbo`);
+
+      /* Palavras que, antes da vírgula, sinalizam adjunto ou conectivo —
+         não sujeito. */
+      const ANTES_OK =
+        /^(além|disso|outrossim|ademais|porém|contudo|entretanto|todavia|portanto|logo|assim|síntese|suma|fim|primeiro|primeira|segundo|segunda|lugar|sentido|forma|modo|ótica|contrapartida|geral|exemplo|caso|entanto|fato|verdade|seguida|vezes|momento|época|país|brasil|mundo|sociedade|estado|governo|hoje|ontem|amanhã|nunca|sempre)$/i;
+
+      /* Palavras que, depois da vírgula, indicam que não vem verbo. */
+      const DEPOIS_STOP = new Set([
+        "a","o","as","os","um","uma","e","é","em","no","na","nos","nas","para","por","de","do",
+        "da","dos","das","com","sem","que","se","não","mais","também","assim","como","entre",
+        "sobre","até","já","ainda","muito","pouco","sempre","nunca","todo","toda","todos",
+        "todas","este","esta","esse","essa","isso","aquilo","ele","ela","eles","elas","ao",
+        "aos","à","às","pelo","pela","num","numa","porém","contudo","entretanto","todavia",
+        "embora","quando","onde","porque","pois",
+      ]);
+
+      const segmentos = t.split(/[.!?;:\n]+/);
+      for (const seg of segmentos) {
+        /* Um segmento pode ter mais de uma vírgula ("Dessa forma, os jovens,
+           precisam de apoio"): testa cada par consecutivo, não só o primeiro. */
+        const partes = seg.split(",");
+        for (let i = 0; i < partes.length - 1; i++) {
+          const fim = (partes[i].trim().match(/([A-Za-zÁ-ÿ]+)$/) || [])[1];
+          const inicio = (partes[i + 1].trim().match(/^([A-Za-zÁ-ÿ]+)/) || [])[1];
+          if (!fim || !inicio) continue;
+          const antes = fim;
+          const depois = inicio;
+        if (ANTES_OK.test(antes)) continue;
+        if (DEPOIS_STOP.has(depois.toLowerCase())) continue;
+        if (depois.length < 4) continue;
+        /* Desinências que sugerem verbo (e não substantivo ou adjetivo). */
+        if (!/(am|em|ou|ar|er|ir|ou|aram|eram|iram|ava|iam|eu|iu)$/i.test(depois)) continue;
+        /* Particípio e advérbio não são verbo finito: "os dados, coletados". */
+        if (/(ado|ada|idos|idas|mente)$/i.test(depois)) continue;
+        achados.push(`"${antes}, ${depois}" — possível vírgula entre sujeito e verbo`);
+        }
       }
       return achados;
     },

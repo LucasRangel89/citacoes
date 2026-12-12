@@ -513,7 +513,8 @@
               <h2>Aprender a escrever</h2>
               <p class="aprender-subtitle">
                 Da introdução à conclusão, com os critérios que a banca pontua de fato.
-                Cada lição termina em uma verificação que o app consegue fazer.
+                Quatro caminhos: as lições que ensinam a construir, o laboratório que treina o parágrafo,
+                os temas que treinam o recorte e a revisão do texto que você já escreveu.
               </p>
             </div>
             <div class="aprender-progress" aria-live="polite">
@@ -528,6 +529,12 @@
             </button>
             <button type="button" class="aprender-tab" id="tabLaboratorio" role="tab" aria-selected="false" aria-controls="aprenderLaboratorio">
               Laboratório de parágrafos
+            </button>
+            <button type="button" class="aprender-tab" id="tabTemas" role="tab" aria-selected="false" aria-controls="aprenderTemas">
+              Temas e recortes
+            </button>
+            <button type="button" class="aprender-tab" id="tabRevisao" role="tab" aria-selected="false" aria-controls="aprenderRevisao">
+              Revisar
             </button>
           </nav>
 
@@ -579,6 +586,49 @@
           </div>
         </div>
 
+
+          <!-- Seção: temas e recortes -->
+          <div class="aprender-temas" id="aprenderTemas" role="tabpanel" aria-labelledby="tabTemas" hidden>
+            <p class="aprender-secao-intro">
+              A banca zera a redação que foge do tema e desconta quando o texto apenas <em>tangencia</em> o
+              enunciado. Na prática, o que decide a nota é uma escolha feita <strong>antes</strong> de
+              escrever: qual recorte do tema eu vou defender. Escolha um tema e veja três recortes possíveis
+              — cada um com a tese que ele sustenta, o motivo de ele ser defensável, onde ele escorrega e
+              as citações do acervo que o sustentam.
+            </p>
+
+            <div class="temas-layout">
+              <aside class="temas-indice" id="temasIndice" aria-label="Temas para treinar o recorte"></aside>
+
+              <div class="tema-palco" id="temaPalco"></div>
+            </div>
+          </div>
+
+          <!-- Seção: revisão de redação escrita -->
+          <div class="aprender-revisao" id="aprenderRevisao" role="tabpanel" aria-labelledby="tabRevisao" hidden>
+            <p class="aprender-secao-intro">
+              A maior parte do estudo acontece depois de escrever. Cole a redação que você já escreveu
+              e receba as verificações que o app consegue fazer de verdade: estrutura, extensão,
+              conectivos repetidos, repertório por parágrafo, crase e vírgula.
+              <strong>O julgamento do argumento continua sendo seu</strong> — e é isso que a banca faz.
+            </p>
+
+            <div class="revisao-entrada">
+              <label for="revisaoTexto" class="revisao-label">Sua redação</label>
+              <textarea id="revisaoTexto" class="revisao-textarea" rows="10"
+                placeholder="Cole aqui a redação inteira, com um parágrafo por linha ou separado por linha em branco."></textarea>
+              <div class="revisao-acoes">
+                <span class="revisao-contador" id="revisaoContador">0 palavras</span>
+                <button type="button" class="btn btn-primary btn-sm" id="btnRevisar">Revisar redação</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnRevisaoLimpar">Limpar</button>
+              </div>
+            </div>
+
+            <div class="revisao-resultado" id="revisaoResultado" hidden>
+              <div class="revisao-kpis" id="revisaoKpis"></div>
+              <ul class="revisao-itens" id="revisaoItens"></ul>
+            </div>
+          </div>
         <div class="empty-state" id="emptyState" hidden>
           <div class="empty-icon" aria-hidden="true">∅</div>
           <h2>Nenhuma citação encontrada</h2>
@@ -984,6 +1034,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="licoes.js"></script>
+  <script src="repertorios.js"></script>
+  <script src="temas.js"></script>
+  <script src="revisao.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
