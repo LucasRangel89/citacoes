@@ -172,6 +172,8 @@ function buildAppWindow() {
       text: async () => body,
     };
   };
+  const licoesPath = path.join(ROOT, "licoes.js");
+  if (fs.existsSync(licoesPath)) window.eval(fs.readFileSync(licoesPath, "utf8"));
   window.eval(fs.readFileSync(path.join(ROOT, "app.js"), "utf8"));
   return { dom, window, errors };
 }
@@ -719,4 +721,121 @@ test("a aba Escrever reúne os três passos na mesma tela", async () => {
     c.querySelector(".essay-slot-frase")
   );
   assert.ok(preenchidas.length >= 5, `esqueleto não reagiu: ${preenchidas.length}/6 casas`);
+});
+
+/* ------------------------------------------------------------------ */
+/* Aba Aprender: curso de construção de redação                        */
+/* ------------------------------------------------------------------ */
+
+test("o curso cobre do início ao fim com critério declarado", () => {
+  const { window } = buildAppWindow();
+  const L = window.Licoes;
+  assert.ok(L, "licoes.js não carregou");
+  assert.ok(L.MODULOS.length >= 5, `esperado ao menos 5 módulos, obtidos ${L.MODULOS.length}`);
+
+  const todas = L.MODULOS.flatMap((m) => m.licoes);
+  assert.ok(todas.length >= 8, `esperado ao menos 8 lições, obtidas ${todas.length}`);
+
+  // O curso precisa cobrir o caminho inteiro: estrutura, introdução,
+  // desenvolvimento, conclusão e linguagem.
+  const ids = L.MODULOS.map((m) => m.id);
+  for (const esperado of ["fundamentos", "introducao", "desenvolvimento", "conclusao", "linguagem"]) {
+    assert.ok(ids.includes(esperado), `módulo ausente: ${esperado}`);
+  }
+
+  // Toda lição declara o critério da banca que ela treina.
+  for (const l of todas) {
+    assert.ok(l.titulo && l.titulo.length > 5, `lição sem título: ${l.id}`);
+    assert.ok(l.html && l.html.length > 100, `lição sem conteúdo: ${l.id}`);
+    assert.ok(l.criterio && l.criterio.length > 3, `lição sem critério declarado: ${l.id}`);
+  }
+});
+
+test("os modelos de parágrafo somam 14 movimentos", () => {
+  const { window } = buildAppWindow();
+  const L = window.Licoes;
+  assert.ok(L.MODELOS, "modelos de parágrafo ausentes");
+  assert.equal(Object.keys(L.MODELOS).length, 3);
+  assert.equal(L.MODELOS.introducao.slots.length, 5);
+  assert.equal(L.MODELOS.desenvolvimento.slots.length, 4);
+  assert.equal(L.MODELOS.conclusao.slots.length, 5);
+  const total = Object.values(L.MODELOS).reduce((n, m) => n + m.slots.length, 0);
+  assert.equal(total, 14, `esperado 14 movimentos, obtidos ${total}`);
+  // Cada movimento precisa de dica e exemplo: é o que o tutor mostra.
+  for (const [tipo, modelo] of Object.entries(L.MODELOS)) {
+    for (const sl of modelo.slots) {
+      assert.ok(sl.label && sl.dica && sl.exemplo, `movimento incompleto em ${tipo}: ${sl.key}`);
+    }
+  }
+});
+
+test("o tutor confere o que é verificável e não promete o que não alcança", () => {
+  const { window } = buildAppWindow();
+  const C = window.Licoes.CHECKS;
+
+  // Contagem e estimativa de linhas.
+  assert.equal(C.contagemPalavras(""), 0);
+  assert.equal(C.contagemPalavras("uma duas três"), 3);
+  assert.ok(C.estimarLinhas("palavra ".repeat(20)) >= 2);
+
+  // Conectivos repetidos: erro objetivo de coesão.
+  const rep = C.conectivosRepetidos("Além disso, X. Além disso, Y.");
+  assert.equal(rep.length, 1);
+  assert.equal(rep[0].vezes, 2);
+
+  // Crase antes de verbo.
+  const crase = C.craseSuspeita("Refiro-me à trabalhar.");
+  assert.equal(crase.length, 1);
+  assert.match(crase[0], /verbo/);
+
+  // Nenhum dos checks pode alegar julgar qualidade argumentativa.
+  const fonte = fs.readFileSync(path.join(ROOT, "licoes.js"), "utf8");
+  assert.match(fonte, /não julga|nao julga|não alcança|sem IA/i);
+});
+
+test("a aba Aprender renderiza lições, prática e laboratório", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+
+  const aba = document.getElementById("btnViewAprender");
+  assert.equal(aba.textContent.trim(), "Aprender");
+  aba.click();
+  await new Promise((r) => setTimeout(r, 140));
+  assert.equal(document.getElementById("aprenderView").hidden, false);
+
+  // Índice com módulos e lições.
+  assert.ok(document.querySelectorAll("#licoesIndice .licoes-modulo").length >= 5);
+  assert.ok(document.querySelectorAll("#licoesIndice .licao-item").length >= 8);
+  assert.ok(document.querySelector("#licaoPalco h2").textContent.length > 5);
+  assert.match(document.getElementById("aprenderProgressNum").textContent, /^\d+\/\d+$/);
+
+  // Prática de conectivos: acerto e erro são avaliados de verdade.
+  const item = [...document.querySelectorAll("#licoesIndice .licao-item")].find((b) => /Conectivos/.test(b.textContent));
+  item.click();
+  await new Promise((r) => setTimeout(r, 100));
+  const exs = document.querySelectorAll(".pratica-exercicio");
+  assert.ok(exs.length >= 3, `poucos exercícios: ${exs.length}`);
+
+  const acerto = [...exs[0].querySelectorAll(".pratica-opcoes button")].find((b) => b.textContent === "entretanto");
+  acerto.click();
+  assert.match(exs[0].querySelector(".pratica-resultado").textContent, /Correto/);
+  assert.ok(exs[0].querySelector(".pratica-resultado").classList.contains("is-ok"));
+
+  exs[1].querySelectorAll(".pratica-opcoes button")[1].click();
+  assert.ok(exs[1].querySelector(".pratica-resultado").classList.contains("is-erro"));
+
+  // Laboratório: preencher exemplo resulta em parágrafo com checks.
+  document.getElementById("tabLaboratorio").click();
+  await new Promise((r) => setTimeout(r, 100));
+  assert.equal(document.getElementById("aprenderLaboratorio").hidden, false);
+  assert.equal(document.querySelectorAll("#labSlots .lab-slot").length, 5);
+
+  document.getElementById("btnLabExemplo").click();
+  await new Promise((r) => setTimeout(r, 100));
+  assert.ok(document.getElementById("labTexto").textContent.length > 60, "o parágrafo não foi montado");
+  assert.match(document.getElementById("labLinhas").textContent, /linha/);
+
+  const checks = [...document.querySelectorAll("#labChecks .lab-check")].map((c) => c.textContent).join(" ");
+  assert.match(checks, /movimentos do parágrafo estão preenchidos/);
+  assert.match(checks, /não julga se o argumento é forte/, "o limite do tutor precisa ser declarado");
 });
