@@ -991,6 +991,70 @@ a:focus-visible,
   gap: 16px;
 }
 
+/* Agrupado por eixo: cada eixo é uma seção que contém seus cartões.
+   O cabeçalho do eixo gruda abaixo do cabeçalho do app enquanto o eixo
+   dura, então ao rolar você sempre sabe em que capítulo está. */
+.cards-grid.is-agrupado {
+  display: block;
+}
+
+/* A seção é o contêiner de grade: o cabeçalho ocupa a linha inteira
+   (grid-column: 1 / -1) e os cartões se distribuem nas colunas abaixo.
+   Sem larguras calculadas à mão: quem decide o número de colunas é a largura. */
+.eixo-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 34px;
+}
+
+.eixo-section:last-child {
+  margin-bottom: 0;
+}
+
+.eixo-section-head {
+  grid-column: 1 / -1;
+  position: sticky;
+  top: var(--header-h, 110px);
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 -4px 14px;
+  padding: 8px 4px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.eixo-section-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.eixo-section-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+}
+
+.eixo-section-isolar {
+  margin-left: auto;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 760px) {
+  .eixo-section {
+    grid-template-columns: 1fr;
+  }
+}
+
 .cards-grid[hidden] {
   display: none;
 }
@@ -1447,6 +1511,57 @@ mark {
 .empty-state p {
   margin: 0 0 18px;
   color: var(--text-muted);
+}
+
+.empty-suggestions {
+  max-width: 620px;
+  margin: 0 auto 20px;
+  padding: 14px 16px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-callout);
+}
+
+.empty-suggestions[hidden] {
+  display: none;
+}
+
+.empty-suggestions-title {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.empty-suggestions-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.empty-suggestion-chip {
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 11px;
+  min-height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.empty-suggestion-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.empty-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 /* Footer */
@@ -2547,8 +2662,24 @@ kbd {
     border: 1px solid #999999;
   }
 
-  .cards-grid {
-    grid-template-columns: 1fr;
+  /* No papel, uma coluna e sem cabeçalho grudado. O agrupamento por eixo
+     continua: é ele que dá o índice do material impresso. */
+  .cards-grid,
+  .cards-grid.is-agrupado,
+  .eixo-section {
+    display: block;
+  }
+
+  .eixo-section-head {
+    position: static;
+    break-after: avoid;
+    break-inside: avoid;
+    background: transparent;
+    margin-bottom: 10px;
+  }
+
+  .eixo-section-isolar {
+    display: none;
   }
 }
 

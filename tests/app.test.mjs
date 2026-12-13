@@ -1496,3 +1496,131 @@ test("as abas usam o padrão de tablist: uma selecionada e só ela no tabulador"
     assert.equal(outra.tabIndex, -1, `${outra.id} deveria sair do fluxo de tabulação`);
   }
 });
+
+test("a lista se divide em capítulos por eixo, só quando a ordem é por eixo", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+
+  // Garante o estado padrão (outros testes mexeram em ordem e filtros).
+  document.getElementById("btnClearAllFilters").click();
+  const ordem = document.getElementById("sortOrder");
+  ordem.value = "default";
+  ordem.dispatchEvent(new window.Event("change", { bubbles: true }));
+  document.getElementById("btnViewCards").click();
+  await new Promise((r) => setTimeout(r, 160));
+
+  const grid = document.getElementById("cardsGrid");
+  const secoes = [...grid.querySelectorAll(".eixo-section")];
+  assert.equal(secoes.length, 18, `esperados 18 capítulos, encontrados ${secoes.length}`);
+  assert.ok(grid.classList.contains("is-agrupado"), "o contêiner deveria assumir o modo agrupado");
+
+  // Todo cartão está dentro de um capítulo, e nenhum se perdeu no caminho.
+  const total = grid.querySelectorAll(".quote-card").length;
+  const dentro = grid.querySelectorAll(".eixo-section .quote-card").length;
+  assert.equal(dentro, total, "há cartões fora dos capítulos");
+  assert.equal(total, CITACOES.length);
+
+  // O título do capítulo é o eixo dos cartões que ele contém.
+  for (const secao of secoes) {
+    const titulo = secao.querySelector(".eixo-section-title").textContent;
+    const cartoes = [...secao.querySelectorAll(".quote-card")];
+    assert.ok(cartoes.length > 0, `capítulo ${titulo} vazio`);
+    const eixos = new Set(cartoes.map((c) => c.querySelector(".axis-pill").textContent));
+    assert.deepEqual([...eixos], [titulo], `capítulo ${titulo} contém outro eixo`);
+  }
+
+  // A contagem anunciada bate com o número de cartões.
+  for (const secao of secoes) {
+    const anunciado = parseInt(secao.querySelector(".eixo-section-count").textContent, 10);
+    assert.equal(anunciado, secao.querySelectorAll(".quote-card").length);
+  }
+
+  // Fora da ordem por eixo, agrupar seria mentir sobre a ordem: não agrupa.
+  ordem.value = "author";
+  ordem.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(grid.querySelectorAll(".eixo-section").length, 0, "agrupou em ordem alfabética");
+  assert.equal(grid.classList.contains("is-agrupado"), false);
+  assert.equal(grid.querySelectorAll(".quote-card").length, CITACOES.length);
+
+  // Volta ao padrão para os testes seguintes.
+  ordem.value = "default";
+  ordem.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(grid.querySelectorAll(".eixo-section").length, 18);
+});
+
+test("o capítulo isola o eixo sem perder a busca nem exigir rolagem", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+  const grid = document.getElementById("cardsGrid");
+
+  const secao = [...grid.querySelectorAll(".eixo-section")].find((s) =>
+    /Trabalho/.test(s.querySelector(".eixo-section-title").textContent)
+  );
+  assert.ok(secao, "capítulo Trabalho não encontrado");
+  const isolar = secao.querySelector(".eixo-section-isolar");
+  assert.ok(isolar, "falta o atalho para ver só o eixo");
+
+  isolar.click();
+  await new Promise((r) => setTimeout(r, 200));
+
+  assert.equal(document.querySelectorAll(".eixo-section").length, 1, "deveria restar um capítulo");
+  assert.match(document.getElementById("resultsCounter").textContent, /Exibindo 26 de 295/);
+  assert.match(window.location.search, /eixo=Trabalho/);
+  // Com um eixo só, o atalho não teria efeito — não deve aparecer.
+  assert.equal(grid.querySelector(".eixo-section-isolar"), null);
+
+  document.getElementById("btnClearAllFilters").click();
+  await new Promise((r) => setTimeout(r, 160));
+});
+
+test("quando a busca não acha nada, o app mostra onde o termo existe", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+  const busca = document.getElementById("searchInput");
+  const vazio = document.getElementById("emptyState");
+
+  // 1. Termo inexistente: mensagem honesta, sem prometer pistas.
+  busca.value = "xyzabc";
+  busca.dispatchEvent(new window.Event("input", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 160));
+  assert.equal(vazio.hidden, false, "o estado vazio deveria aparecer");
+  assert.match(document.getElementById("emptyStateMsg").textContent, /xyzabc/);
+  assert.equal(document.getElementById("emptySuggestions").hidden, true);
+  assert.equal(document.getElementById("btnEmptySearchAll").hidden, true);
+
+  // 2. Termo que existe, mas está fora do filtro ativo: dizer onde ele está.
+  busca.value = "";
+  busca.dispatchEvent(new window.Event("input", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 120));
+  const saude = [...document.querySelectorAll("#axesStrip button")].find((b) => /^Saúde/.test(b.textContent));
+  saude.click();
+  await new Promise((r) => setTimeout(r, 140));
+  busca.value = "kant";
+  busca.dispatchEvent(new window.Event("input", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 180));
+
+  assert.equal(vazio.hidden, false);
+  assert.match(document.getElementById("emptyStateMsg").textContent, /filtros ativos/);
+  assert.equal(document.getElementById("emptySuggestions").hidden, false, "faltam as pistas");
+  const chips = [...document.querySelectorAll(".empty-suggestion-chip")];
+  assert.ok(chips.length > 0, "nenhum eixo sugerido");
+  assert.ok(
+    chips.some((c) => /Educação/.test(c.textContent)),
+    `os eixos com "kant" deveriam incluir Educação: ${chips.map((c) => c.textContent).join(", ")}`
+  );
+
+  // 3. Escolher uma pista mantém o termo buscado.
+  chips.find((c) => /Educação/.test(c.textContent)).click();
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(busca.value, "kant", "a pista apagou o termo digitado");
+  assert.match(document.getElementById("resultsCounter").textContent, /Exibindo 2 de 295/);
+  assert.match(window.location.search, /q=kant/);
+  assert.match(window.location.search, /eixo=Educa/);
+
+  document.getElementById("btnClearAllFilters").click();
+  busca.value = "";
+  busca.dispatchEvent(new window.Event("input", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 160));
+});
