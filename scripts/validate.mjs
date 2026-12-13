@@ -47,7 +47,7 @@ async function validatePedagogico(data, errors) {
     }
   };
 
-  for (const mod of ["licoes.js", "repertorios.js", "temas.js", "revisao.js", "proposta.js"]) {
+  for (const mod of ["licoes.js", "repertorios.js", "temas.js", "revisao.js", "proposta.js", "decisao.js"]) {
     if (!lerModulo(mod)) return;
   }
 
@@ -152,6 +152,61 @@ async function validatePedagogico(data, errors) {
   const vaga = win.Proposta.analisar("É preciso conscientizar a população.");
   if (!vaga.vago) errors.push("proposta.js: a fórmula \"conscientizar a população\" deveria ser marcada como vaga");
   if (vaga.faltando < 3) errors.push("proposta.js: a proposta vaga deveria ter ao menos 3 elementos faltando");
+
+  /* Roteiro de decisão: o esqueleto de tese precisa passar nas verificações
+     do próprio app, e dois mecanismos da mesma natureza precisam ser
+     recusados. Sem isso, o roteiro ensinaria errado. */
+  if (!win.Decisao) {
+    errors.push("decisao.js não expôs window.Decisao");
+    return;
+  }
+  const prompts = win.Decisao.PROMPTS;
+  if (prompts.length < 6) errors.push(`decisao.js: esperado ao menos 6 comandos, obtidos ${prompts.length}`);
+  const formatos = new Set(prompts.map((p) => p.formato));
+  for (const f of ["explicito", "implicito-longo", "implicito-curto"]) {
+    if (!formatos.has(f)) errors.push(`decisao.js: formato "${f}" ausente`);
+  }
+  for (const p of prompts) {
+    if (p.formato === "explicito" && !p.temaExplicito) {
+      errors.push(`decisao.js [${p.id}]: formato explícito sem tema declarado`);
+    }
+    if (p.formato !== "explicito" && p.temaExplicito) {
+      errors.push(`decisao.js [${p.id}]: formato implícito não pode entregar o tema`);
+    }
+    if (!p.candidatos.some((c) => c.correta)) errors.push(`decisao.js [${p.id}]: nenhuma alternativa correta`);
+    if (!p.candidatos.some((c) => !c.correta)) errors.push(`decisao.js [${p.id}]: nenhuma armadilha`);
+    if (p.mecanismos.length !== 4) errors.push(`decisao.js [${p.id}]: esperado 4 mecanismos`);
+    const naturezas = new Set(p.mecanismos.map((m) => m.natureza));
+    if (naturezas.size < 3) errors.push(`decisao.js [${p.id}]: naturezas insuficientes`);
+    for (const m of p.mecanismos) {
+      if (!win.Decisao.NATUREZAS[m.natureza]) {
+        errors.push(`decisao.js [${p.id}/${m.id}]: natureza desconhecida ${m.natureza}`);
+      }
+      const rep = p.repertorio[m.id];
+      if (!Array.isArray(rep) || rep.length === 0) {
+        errors.push(`decisao.js [${p.id}/${m.id}]: mecanismo sem repertório`);
+        continue;
+      }
+      for (const id of rep) {
+        if (!ids.has(id)) errors.push(`decisao.js [${p.id}/${m.id}]: citação inexistente ${id}`);
+      }
+    }
+  }
+
+  const ref = prompts[0];
+  const mec = [ref.mecanismos[0], ref.mecanismos[1]];
+  const esqueleto = win.Decisao.montarTese(ref, mec[0], mec[1]);
+  const aval = win.Decisao.avaliarTese(ref, esqueleto, mec);
+  const reprovadas = aval.checagens.filter((c) => !c.ok);
+  if (reprovadas.length) {
+    errors.push(
+      `decisao.js: o esqueleto de tese não passou nas próprias verificações (${reprovadas
+        .map((c) => c.chave)
+        .join(", ")})`
+    );
+  }
+  const mesmo = win.Decisao.conferirEixos(ref.mecanismos[0], ref.mecanismos[0]);
+  if (mesmo.bom) errors.push("decisao.js: conferirEixos aceitou o mesmo mecanismo duas vezes");
 }
 
 async function main() {
