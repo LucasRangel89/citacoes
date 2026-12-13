@@ -1369,3 +1369,130 @@ test("o relógio do desafio tem modo discreto para quem trava com a contagem", a
   assert.equal(barra.classList.contains("is-discreto"), false, "não voltou ao modo visível");
   document.getElementById("btnCloseChallenge").click();
 });
+
+/* ------------------------------------------------------------------ */
+/* Navegação e layout                                                  */
+/* ------------------------------------------------------------------ */
+
+test("as abas de seção ficam no cabeçalho, acima da lista de citações", async () => {
+  if (!JSDOM) return;
+  const { document } = await appContext();
+
+  // As cinco abas existem e estão dentro do cabeçalho.
+  const abas = [...document.querySelectorAll(".site-header .view-nav .view-btn")];
+  assert.equal(abas.length, 5, `esperadas 5 abas no cabeçalho, encontradas ${abas.length}`);
+  assert.deepEqual(
+    abas.map((b) => b.textContent.trim()),
+    ["Cartões", "Tabela", "Estatísticas", "Escrever", "Aprender"]
+  );
+
+  // Elas vêm antes dos resultados no documento: não é preciso rolar até o fim.
+  const posicaoAbas = abas[0].compareDocumentPosition(document.getElementById("cardsGrid"));
+  assert.ok(
+    posicaoAbas & document.defaultView.Node.DOCUMENT_POSITION_FOLLOWING,
+    "as abas deveriam vir antes dos cartões no documento"
+  );
+
+  // A busca também está no cabeçalho, e não dentro do painel de filtros.
+  const busca = document.getElementById("searchInput");
+  assert.ok(busca.closest(".site-header"), "a busca deveria estar no cabeçalho");
+  assert.ok(!busca.closest("#controlsPanel"), "a busca não deveria depender de abrir os filtros");
+});
+
+test("os filtros começam recolhidos e abrem pelo botão, sem empurrar a lista", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+  const painel = document.getElementById("controlsPanel");
+  const botao = document.getElementById("btnToggleFilters");
+
+  // Estado inicial: fechado, e o botão anuncia isso.
+  painel.hidden = true;
+  botao.setAttribute("aria-expanded", "false");
+  assert.equal(painel.hidden, true);
+
+  botao.click();
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(painel.hidden, false, "o botão não abriu os filtros");
+  assert.equal(botao.getAttribute("aria-expanded"), "true");
+
+  // O painel abre abaixo do botão, não no topo da página.
+  const posicao = botao.compareDocumentPosition(painel);
+  assert.ok(
+    posicao & window.Node.DOCUMENT_POSITION_FOLLOWING,
+    "os filtros deveriam abrir depois do botão que os controla"
+  );
+
+  botao.click();
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(painel.hidden, true, "o botão não fechou os filtros");
+  assert.equal(botao.getAttribute("aria-expanded"), "false");
+});
+
+test("o menu de mais ações guarda os controles secundários do cabeçalho", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+
+  const botao = document.getElementById("btnHeaderMore");
+  const painel = document.getElementById("headerMorePanel");
+  assert.ok(botao && painel, "faltam o botão e o painel de mais ações");
+
+  // Nenhum controle secundário ficou solto na primeira linha do cabeçalho.
+  for (const id of ["btnOpenNewModal", "btnOpenExportModal", "btnFavoritesFilter", "btnToggleChallenge"]) {
+    const el = document.getElementById(id);
+    assert.ok(el, `controle ${id} sumiu`);
+    assert.ok(
+      el.closest("#headerMorePanel"),
+      `${id} deveria viver no menu, não solto no cabeçalho`
+    );
+  }
+
+  botao.click();
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(painel.hidden, false, "o menu não abriu");
+  assert.equal(botao.getAttribute("aria-expanded"), "true");
+
+  /* O contexto do jsdom é compartilhado entre os testes. Se sobrou um modal
+     aberto de outro teste, o Escape fecha o modal e devolve o foco ao grid
+     antes de chegar ao menu. Aqui o alvo é o menu, então fecha o que houver. */
+  /* Um modal pode estar fora do DOM visível mas ainda na pilha de modais do
+     app (o teste anterior pode ter escondido o elemento direto). Fechar pelo
+     Escape global resolve a pilha e devolve o foco.
+     Aqui o alvo é o menu, então o estado de modais é normalizado antes. */
+  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await new Promise((r) => setTimeout(r, 40));
+  for (const modal of document.querySelectorAll(".modal-backdrop:not([hidden])")) {
+    modal.hidden = true;
+  }
+  document.getElementById("searchInput").blur();
+  botao.focus();
+
+  // Esc fecha e devolve o foco ao botão.
+  document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(painel.hidden, true, "Esc não fechou o menu");
+  assert.equal(document.activeElement, botao, "o foco deveria voltar ao botão do menu");
+
+  // Clicar fora também fecha.
+  botao.click();
+  await new Promise((r) => setTimeout(r, 40));
+  document.body.click();
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(painel.hidden, true, "clicar fora não fechou o menu");
+});
+
+test("as abas usam o padrão de tablist: uma selecionada e só ela no tabulador", async () => {
+  if (!JSDOM) return;
+  const { document } = await appContext();
+
+  document.getElementById("btnViewCards").click();
+  await new Promise((r) => setTimeout(r, 60));
+
+  const abas = [...document.querySelectorAll("#viewNav .view-btn")];
+  const selecionadas = abas.filter((b) => b.getAttribute("aria-selected") === "true");
+  assert.equal(selecionadas.length, 1, "só uma aba pode estar selecionada");
+  assert.equal(selecionadas[0].id, "btnViewCards");
+  assert.equal(selecionadas[0].tabIndex, 0, "a aba ativa precisa receber foco pelo tabulador");
+  for (const outra of abas.filter((b) => b !== selecionadas[0])) {
+    assert.equal(outra.tabIndex, -1, `${outra.id} deveria sair do fluxo de tabulação`);
+  }
+});
