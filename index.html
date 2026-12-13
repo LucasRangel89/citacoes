@@ -115,6 +115,9 @@
           <button type="button" class="btn btn-sm btn-secondary" id="btnTimerAddMin" title="Adicionar 1 minuto">+1m</button>
           <button type="button" class="btn btn-sm btn-secondary" id="btnTimerReset">Reiniciar</button>
           <button type="button" class="btn btn-sm btn-accent" id="btnFinishChallenge">Ver Projeto na Mesa</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnToggleClock" aria-pressed="false"
+            title="Modo discreto: esconde a contagem, que segue correndo. O relógio apita no fim."
+            aria-label="Alternar modo discreto do relógio">◌</button>
           <button type="button" class="btn btn-sm btn-ghost" id="btnCloseChallenge" aria-label="Fechar desafio">×</button>
         </div>
       </div>
@@ -539,6 +542,9 @@
             <button type="button" class="aprender-tab" id="tabProposta" role="tab" aria-selected="false" aria-controls="aprenderProposta">
               Proposta
             </button>
+            <button type="button" class="aprender-tab" id="tabDecisao" role="tab" aria-selected="false" aria-controls="aprenderDecisao">
+              Antes de escrever
+            </button>
           </nav>
 
           <!-- Seção: lições -->
@@ -666,6 +672,31 @@
                 </p>
               </div>
             </div>
+          </div>
+
+          <!-- Seção: antes de escrever (roteiro de decisão, 5 minutos sem cronômetro) -->
+          <div class="aprender-decisao" id="aprenderDecisao" role="tabpanel" aria-labelledby="tabDecisao" hidden>
+            <p class="aprender-secao-intro">
+              O branco antes da redação quase nunca é falta de ideia: é falta de <strong>decisão</strong>.
+              Este roteiro troca o brainstorm livre por seis escolhas em sequência — cada uma com uma
+              pergunta só, exemplos e a explicação do porquê. São cinco minutos. Não há cronômetro:
+              o objetivo aqui é aprender o procedimento, e o relógio atrapalharia quem ainda está
+              formando o hábito.
+            </p>
+
+            <div class="decisao-topo">
+              <div class="form-group decisao-campo">
+                <label for="decisaoPrompt">Escolha um comando para treinar</label>
+                <select id="decisaoPrompt"></select>
+              </div>
+              <p class="decisao-formato" id="decisaoFormato"></p>
+            </div>
+
+            <div class="decisao-progresso" id="decisaoProgresso" aria-live="polite"></div>
+
+            <div class="decisao-palco" id="decisaoPalco"></div>
+
+            <div class="decisao-rodape" id="decisaoRodape"></div>
           </div>
 
         <div class="empty-state" id="emptyState" hidden>
@@ -1077,6 +1108,7 @@
   <script src="temas.js"></script>
   <script src="revisao.js"></script>
   <script src="proposta.js"></script>
+  <script src="decisao.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

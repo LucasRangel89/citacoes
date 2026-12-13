@@ -1,4 +1,4 @@
-const CACHE_NAME = "citacoes-cache-v15";
+const CACHE_NAME = "citacoes-cache-v16";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const SHELL_ASSETS = [
   "./temas.js",
   "./revisao.js",
   "./proposta.js",
+  "./decisao.js",
   "./app.js",
   "./citacoes.json",
   "./manifest.webmanifest",

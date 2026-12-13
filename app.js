@@ -14,6 +14,7 @@
     temas: "citacoes_temas_v1",
     revisao: "citacoes_revisao_v1",
     proposta: "citacoes_proposta_v1",
+    decisao: "citacoes_decisao_v1",
   };
 
   const MESA_SLOTS = [
@@ -87,6 +88,7 @@
     temas: { atual: "" },
     revisao: { texto: "" },
     proposta: { texto: "" },
+    decisao: { promptId: "", passo: 1, escolhas: {}, tema: "", mecanismos: [], tese: "" },
 
     baseQuotes: [],
     draftQuotes: [],
@@ -127,6 +129,7 @@
       secondsLeft: 300,
       intervalId: null,
       prompt: "",
+      discreto: false,
     },
 
     flashcards: {
@@ -165,6 +168,7 @@
       "btnTimerAddMin",
       "btnTimerReset",
       "btnFinishChallenge",
+      "btnToggleClock",
       "btnCloseChallenge",
       "searchInput",
       "btnClearSearch",
@@ -251,6 +255,13 @@
       "propostaPlacar",
       "propostaElementos",
       "propostaAlerta",
+      "tabDecisao",
+      "aprenderDecisao",
+      "decisaoPrompt",
+      "decisaoFormato",
+      "decisaoProgresso",
+      "decisaoPalco",
+      "decisaoRodape",
       "btnEssayCopy",
       "btnEssayDownload",
       "statsKpis",
@@ -532,10 +543,22 @@
       if (savedProposta && typeof savedProposta === "object" && typeof savedProposta.texto === "string") {
         state.proposta = { texto: savedProposta.texto };
       }
+      const savedDecisao = JSON.parse(localStorage.getItem(STORAGE_KEYS.decisao) || "null");
+      if (savedDecisao && typeof savedDecisao === "object") {
+        state.decisao = {
+          promptId: String(savedDecisao.promptId || ""),
+          passo: [1, 2, 3, 4, 5, 6].includes(savedDecisao.passo) ? savedDecisao.passo : 1,
+          escolhas: savedDecisao.escolhas && typeof savedDecisao.escolhas === "object" ? savedDecisao.escolhas : {},
+          tema: String(savedDecisao.tema || ""),
+          mecanismos: Array.isArray(savedDecisao.mecanismos) ? savedDecisao.mecanismos.filter((x) => typeof x === "string") : [],
+          tese: String(savedDecisao.tese || ""),
+        };
+      }
     } catch {
       state.temas = { atual: "" };
       state.revisao = { texto: "" };
       state.proposta = { texto: "" };
+      state.decisao = { promptId: "", passo: 1, escolhas: {}, tema: "", mecanismos: [], tese: "" };
     }
 
     const savedView = localStorage.getItem(STORAGE_KEYS.view);
@@ -653,6 +676,10 @@
 
   function saveProposta() {
     localStorage.setItem(STORAGE_KEYS.proposta, JSON.stringify(state.proposta));
+  }
+
+  function saveDecisao() {
+    localStorage.setItem(STORAGE_KEYS.decisao, JSON.stringify(state.decisao));
   }
 
   let toastTimer = null;
@@ -2813,11 +2840,586 @@
       "Acrescente o detalhe que mostra concretude: prazo, periodicidade, critério, público-alvo ou recorte territorial.",
   };
 
+
+  /* --------------------------------------------------------------------- */
+  /* Antes de escrever: roteiro de decisão em seis passos                   */
+  /*                                                                        */
+  /* Sem cronômetro, de propósito. O usuário disse que o relógio trava:     */
+  /* aqui o objetivo é formar o hábito do procedimento, e a pressão de      */
+  /* tempo entra depois, quando ele já souber o que fazer.                  */
+  /* --------------------------------------------------------------------- */
+
+  function decisaoPromptAtual() {
+    const D = window.Decisao;
+    if (!D) return null;
+    const id = state.decisao.promptId || (D.PROMPTS[0] && D.PROMPTS[0].id);
+    return D.de(id) || D.PROMPTS[0] || null;
+  }
+
+  function decisaoMecanismosEscolhidos(prompt) {
+    if (!prompt) return [];
+    return state.decisao.mecanismos
+      .map((id) => prompt.mecanismos.find((m) => m.id === id))
+      .filter(Boolean);
+  }
+
+  function renderDecisaoProgresso() {
+    if (!dom.decisaoProgresso) return;
+    const passos = ["Tema", "Mecanismo", "Tese", "2º eixo", "Tese final", "Repertório"];
+    dom.decisaoProgresso.textContent = "";
+    const lista = document.createElement("ol");
+    lista.className = "decisao-passos";
+    passos.forEach((nome, i) => {
+      const li = document.createElement("li");
+      const num = i + 1;
+      li.className = `decisao-passo${num === state.decisao.passo ? " is-atual" : ""}${
+        num < state.decisao.passo ? " is-feito" : ""
+      }`;
+      const marca = document.createElement("span");
+      marca.className = "decisao-passo-num";
+      marca.textContent = num < state.decisao.passo ? "✓" : String(num);
+      const rotulo = document.createElement("span");
+      rotulo.textContent = nome;
+      li.appendChild(marca);
+      li.appendChild(rotulo);
+      li.addEventListener("click", () => {
+        // Só permite voltar a um passo já alcançado.
+        if (num <= state.decisao.passo) {
+          state.decisao.passo = num;
+          renderDecisaoView();
+        }
+      });
+      lista.appendChild(li);
+    });
+    dom.decisaoProgresso.appendChild(lista);
+  }
+
+  /** Atualiza só o rodapé: re-renderizar o palco a cada tecla tiraria o foco
+      do campo em que a pessoa está escrevendo. */
+  function atualizarRodapeDecisao() {
+    const prompt = decisaoPromptAtual();
+    if (!prompt) return;
+    decisaoRodape(decisaoPassos(prompt));
+  }
+
+  function decisaoRodape(passos) {
+    if (!dom.decisaoRodape) return;
+    dom.decisaoRodape.textContent = "";
+    const atual = state.decisao.passo;
+
+    /* O botão de voltar só existe a partir do passo 2; o de avançar, sempre.
+       (A versão anterior saía da função no passo 1 e deixava o usuário sem
+       saída — o primeiro passo ficava travado.) */
+    if (atual > 1) {
+      const voltar = document.createElement("button");
+      voltar.type = "button";
+      voltar.className = "btn btn-secondary btn-sm";
+      voltar.textContent = "← Voltar";
+      voltar.addEventListener("click", () => {
+        state.decisao.passo = atual - 1;
+        saveDecisao();
+        renderDecisaoView();
+      });
+      dom.decisaoRodape.appendChild(voltar);
+    }
+
+    const avancar = document.createElement("button");
+    avancar.type = "button";
+    avancar.className = "btn btn-primary btn-sm";
+    const proximo = passos[atual - 1];
+    const pronto = proximo ? proximo.pronto() : true;
+    if (atual >= passos.length) {
+      avancar.textContent = "Roteiro concluído ✓";
+      avancar.disabled = true;
+      avancar.classList.remove("btn-primary");
+      avancar.classList.add("btn-ghost");
+    } else {
+      avancar.disabled = !pronto;
+      avancar.textContent = proximo ? proximo.rotulo : "Avançar →";
+    }
+    avancar.addEventListener("click", () => {
+      if (!pronto) {
+        showToast(proximo ? proximo.aviso : "Complete o passo antes de seguir.");
+        return;
+      }
+      state.decisao.passo = atual + 1;
+      saveDecisao();
+      renderDecisaoView();
+    });
+
+    const refazer = document.createElement("button");
+    refazer.type = "button";
+    refazer.className = "btn btn-ghost btn-sm";
+    refazer.textContent = "Recomeçar este comando";
+    refazer.addEventListener("click", () => {
+      state.decisao = { ...state.decisao, passo: 1, escolhas: {}, tema: "", mecanismos: [], tese: "" };
+      saveDecisao();
+      renderDecisaoView();
+      showToast("Recomeçado. O comando continua o mesmo.");
+    });
+
+    dom.decisaoRodape.appendChild(avancar);
+    dom.decisaoRodape.appendChild(refazer);
+  }
+
+  function renderDecisaoView() {
+    if (!dom.aprenderDecisao || !dom.decisaoPalco) return;
+    const D = window.Decisao;
+    if (!D) return;
+    const prompt = decisaoPromptAtual();
+    if (!prompt) return;
+    if (!state.decisao.promptId) {
+      state.decisao.promptId = prompt.id;
+      saveDecisao();
+    }
+
+    /* Seletor de comando */
+    if (dom.decisaoPrompt && dom.decisaoPrompt.options.length !== D.PROMPTS.length) {
+      dom.decisaoPrompt.textContent = "";
+      for (const p of D.PROMPTS) {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.rotulo;
+        dom.decisaoPrompt.appendChild(opt);
+      }
+    }
+    if (dom.decisaoPrompt) dom.decisaoPrompt.value = prompt.id;
+    if (dom.decisaoFormato) dom.decisaoFormato.textContent = prompt.rotulo;
+
+    renderDecisaoProgresso();
+
+    dom.decisaoPalco.textContent = "";
+    const passos = decisaoPassos(prompt);
+    const atual = passos[state.decisao.passo - 1];
+    if (atual) {
+      const cartao = document.createElement("section");
+      cartao.className = "decisao-cartao";
+      const titulo = document.createElement("h3");
+      titulo.className = "decisao-titulo";
+      titulo.textContent = `${state.decisao.passo}. ${atual.titulo}`;
+      const porque = document.createElement("p");
+      porque.className = "decisao-porque";
+      porque.textContent = atual.porque;
+      cartao.appendChild(titulo);
+      cartao.appendChild(porque);
+      const corpo = document.createElement("div");
+      corpo.className = "decisao-corpo";
+      cartao.appendChild(corpo);
+      dom.decisaoPalco.appendChild(cartao);
+      atual.render(corpo, prompt);
+    }
+
+    decisaoRodape(passos);
+  }
+
+  /** Os seis passos: título, porquê, como renderizar e quando está pronto. */
+  function decisaoPassos(prompt) {
+    const D = window.Decisao;
+    const escolhas = state.decisao.escolhas;
+
+    return [
+      {
+        titulo: "Qual é o tema?",
+        porque:
+          "A FCC nem sempre entrega o tema pronto. Quando entrega, repeti-lo é o recorte mínimo; quando não, você precisa deduzi-lo do texto motivador. Escolher errado aqui contamina tudo o que vem depois — é o zero por fuga ao tema.",
+        rotulo: "Confirmar tema →",
+        pronto: () => Boolean(escolhas.tema && escolhas.tema !== "ruim"),
+        aviso: "Escolha o tema do comando antes de seguir.",
+        render(corpo, p) {
+          const motivador = document.createElement("blockquote");
+          motivador.className = "decisao-motivador";
+          motivador.textContent = p.motivador;
+          corpo.appendChild(motivador);
+
+          if (p.temaExplicito) {
+            const tema = document.createElement("p");
+            tema.className = "decisao-tema-explicito";
+            tema.innerHTML = `<strong>Tema dado pela banca:</strong> ${p.temaExplicito}`;
+            corpo.appendChild(tema);
+          }
+
+          const instrucao = document.createElement("p");
+          instrucao.className = "decisao-instrucao";
+          instrucao.textContent = p.temaExplicito
+            ? "Qual destas frases serve como tema para este comando?"
+            : "A banca não nomeou o tema. Qual destas frases o traduz?";
+          corpo.appendChild(instrucao);
+
+          for (const c of p.candidatos) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "decisao-opcao";
+            if (escolhas.tema === c.texto) b.classList.add(c.correta ? "is-certo" : "is-errado");
+            const rotulo = document.createElement("span");
+            rotulo.className = "decisao-opcao-texto";
+            rotulo.textContent = c.texto;
+            b.appendChild(rotulo);
+            b.addEventListener("click", () => {
+              state.decisao.escolhas = { ...state.decisao.escolhas, tema: c.texto, temaStatus: c.correta ? "bom" : "ruim" };
+              if (c.correta) state.decisao.tema = c.texto;
+              saveDecisao();
+              renderDecisaoView();
+            });
+            corpo.appendChild(b);
+            if (escolhas.tema === c.texto) {
+              const fb = document.createElement("p");
+              fb.className = `decisao-feedback ${c.correta ? "is-ok" : "is-erro"}`;
+              fb.textContent = c.porque;
+              corpo.appendChild(fb);
+            }
+          }
+        },
+      },
+      {
+        titulo: "Que mecanismo explica o problema?",
+        porque:
+          "Tese não é opinião solta: é a afirmação de um mecanismo. “A privacidade é violada” descreve; “a privacidade é violada porque o modelo de negócio da extração de dados transforma experiência em produto” explica. Marque dois mecanismos de naturezas diferentes — são os dois argumentos do seu texto.",
+        rotulo: "Montar a tese →",
+        pronto: () => state.decisao.mecanismos.length === 2,
+        aviso: "Marque exatamente dois mecanismos.",
+        render(corpo, p) {
+          const instrucao = document.createElement("p");
+          instrucao.className = "decisao-instrucao";
+          instrucao.textContent = "Marque dois. O app avisa se os dois forem do mesmo tipo.";
+          corpo.appendChild(instrucao);
+
+          for (const m of p.mecanismos) {
+            const marcado = state.decisao.mecanismos.includes(m.id);
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = `decisao-mec${marcado ? " is-marcado" : ""}`;
+            b.setAttribute("aria-pressed", String(marcado));
+
+            const topo = document.createElement("span");
+            topo.className = "decisao-mec-topo";
+            const nome = document.createElement("span");
+            nome.className = "decisao-mec-nome";
+            nome.textContent = m.label;
+            const nat = document.createElement("span");
+            nat.className = `decisao-natureza is-${m.natureza}`;
+            nat.textContent = m.natureza;
+            topo.appendChild(nome);
+            topo.appendChild(nat);
+
+            const expl = document.createElement("span");
+            expl.className = "decisao-mec-porque";
+            expl.textContent = m.porque;
+
+            b.appendChild(topo);
+            b.appendChild(expl);
+            b.addEventListener("click", () => {
+              const lista = state.decisao.mecanismos.slice();
+              const i = lista.indexOf(m.id);
+              if (i >= 0) lista.splice(i, 1);
+              else if (lista.length < 2) lista.push(m.id);
+              else lista[1] = m.id; // substitui o segundo, mantendo o primeiro
+              state.decisao.mecanismos = lista;
+              saveDecisao();
+              renderDecisaoView();
+            });
+            corpo.appendChild(b);
+          }
+
+          const escolhidos = decisaoMecanismosEscolhidos(p);
+          if (escolhidos.length === 2) {
+            const conf = D.conferirEixos(escolhidos[0], escolhidos[1]);
+            const fb = document.createElement("p");
+            fb.className = `decisao-feedback ${conf.bom ? "is-ok" : "is-erro"}`;
+            fb.textContent = conf.mensagem;
+            corpo.appendChild(fb);
+          }
+        },
+      },
+      {
+        titulo: "Monte a tese",
+        porque:
+          "Tese vaga é a que funciona em qualquer tema (“é importante”, “é um problema”). Uma tese de verdade responde ao recorte, nomeia o mecanismo e anuncia os dois argumentos que vêm depois. Comece do esqueleto e reescreva com suas palavras — o texto final precisa ser seu.",
+        rotulo: "Ver os eixos →",
+        pronto: () => Boolean(state.decisao.tese && state.decisao.tese.trim().length > 20),
+        aviso: "Escreva a tese antes de seguir.",
+        render(corpo, p) {
+          const mecs = decisaoMecanismosEscolhidos(p);
+          const sugestao = D.montarTese(p, mecs[0], mecs[1]);
+
+          const modelo = document.createElement("div");
+          modelo.className = "decisao-modelo";
+          const rotuloModelo = document.createElement("p");
+          rotuloModelo.className = "decisao-modelo-rotulo";
+          rotuloModelo.textContent = "Esqueleto de tese (adapte com suas palavras)";
+          const textoModelo = document.createElement("p");
+          textoModelo.className = "decisao-modelo-texto";
+          textoModelo.textContent = sugestao;
+          const usar = document.createElement("button");
+          usar.type = "button";
+          usar.className = "btn btn-secondary btn-sm";
+          usar.textContent = "Usar como ponto de partida";
+          usar.addEventListener("click", () => {
+            const campo = dom.decisaoPalco.querySelector(".decisao-textarea");
+            if (campo) {
+              campo.value = sugestao;
+              campo.focus();
+            }
+          });
+          modelo.appendChild(rotuloModelo);
+          modelo.appendChild(textoModelo);
+          modelo.appendChild(usar);
+          corpo.appendChild(modelo);
+
+          const label = document.createElement("label");
+          label.className = "revisao-label";
+          label.setAttribute("for", "decisaoTese");
+          label.textContent = "Sua tese";
+          corpo.appendChild(label);
+
+          const campo = document.createElement("textarea");
+          campo.id = "decisaoTese";
+          campo.className = "revisao-textarea decisao-textarea";
+          campo.rows = 3;
+          campo.value = state.decisao.tese;
+          campo.placeholder = "Escreva a tese que você defenderia...";
+          campo.addEventListener("input", () => {
+            state.decisao.tese = campo.value;
+            saveDecisao();
+            atualizarRodapeDecisao();
+          });
+          corpo.appendChild(campo);
+
+          const avaliar = document.createElement("button");
+          avaliar.type = "button";
+          avaliar.className = "btn btn-primary btn-sm";
+          avaliar.textContent = "Conferir a tese";
+          corpo.appendChild(avaliar);
+
+          const resultado = document.createElement("div");
+          resultado.className = "decisao-avaliacao";
+          corpo.appendChild(resultado);
+
+          const rodar = () => {
+            state.decisao.tese = campo.value;
+            saveDecisao();
+            const rel = D.avaliarTese(p, campo.value, mecs);
+            resultado.textContent = "";
+            if (rel.vazia) return;
+            for (const c of rel.checagens) {
+              const linha = document.createElement("p");
+              linha.className = `decisao-checagem ${c.ok ? "is-ok" : "is-erro"}`;
+              linha.textContent = `${c.ok ? "✓" : "✗"} ${c.titulo} — ${c.detalhe}`;
+              resultado.appendChild(linha);
+            }
+          };
+          avaliar.addEventListener("click", () => {
+            rodar();
+            atualizarRodapeDecisao();
+          });
+          if (state.decisao.tese.trim()) rodar();
+        },
+      },
+      {
+        titulo: "O segundo argumento é outro argumento?",
+        porque:
+          "Este é o passo em que quase todos travam — e o erro não é não ter ideia, é repetir a primeira com sinônimos. O teste é simples: se trocar o argumento 2 pelo 1 o texto continuar igual, você escreveu o mesmo parágrafo duas vezes.",
+        rotulo: "Escrever a tese final →",
+        pronto: () => Boolean(escolhas.segundoEixo),
+        aviso: "Confirme o segundo argumento antes de seguir.",
+        render(corpo, p) {
+          const mecs = decisaoMecanismosEscolhidos(p);
+          if (mecs.length < 2) {
+            const aviso = document.createElement("p");
+            aviso.className = "decisao-instrucao";
+            aviso.textContent = "Volte ao passo 2 e escolha os dois mecanismos.";
+            corpo.appendChild(aviso);
+            return;
+          }
+          const conf = D.conferirEixos(mecs[0], mecs[1]);
+          const resumo = document.createElement("div");
+          resumo.className = "decisao-eixos";
+          const par = document.createElement("p");
+          par.className = `decisao-feedback ${conf.bom ? "is-ok" : "is-erro"}`;
+          par.textContent = conf.mensagem;
+          resumo.appendChild(par);
+
+          const teste = document.createElement("div");
+          teste.className = "decisao-teste";
+          const rotulo = document.createElement("p");
+          rotulo.className = "decisao-teste-rotulo";
+          rotulo.textContent = "Teste da troca";
+          const descricao = document.createElement("p");
+          descricao.className = "decisao-teste-texto";
+          descricao.textContent = `Leia em sequência só as aberturas dos dois desenvolvimentos: “${mecs[0].label}” e “${mecs[1].label}”. Se a segunda frase parecer a continuação da primeira, e não outro assunto, troque o segundo mecanismo por um de natureza diferente.`;
+          teste.appendChild(rotulo);
+          teste.appendChild(descricao);
+          resumo.appendChild(teste);
+
+          const confirmar = document.createElement("div");
+          confirmar.className = "decisao-acoes";
+          const sim = document.createElement("button");
+          sim.type = "button";
+          sim.className = "btn btn-secondary btn-sm";
+          sim.textContent = "Os dois se sustentam sozinhos";
+          sim.addEventListener("click", () => {
+            state.decisao.escolhas = { ...state.decisao.escolhas, segundoEixo: true };
+            saveDecisao();
+            renderDecisaoView();
+          });
+          const nao = document.createElement("button");
+          nao.type = "button";
+          nao.className = "btn btn-ghost btn-sm";
+          nao.textContent = "Quero trocar o segundo";
+          nao.addEventListener("click", () => {
+            state.decisao.passo = 2;
+            state.decisao.escolhas = { ...state.decisao.escolhas, segundoEixo: false };
+            saveDecisao();
+            renderDecisaoView();
+          });
+          confirmar.appendChild(sim);
+          confirmar.appendChild(nao);
+          resumo.appendChild(confirmar);
+          corpo.appendChild(resumo);
+
+          if (state.decisao.escolhas.segundoEixo) {
+            const ok = document.createElement("p");
+            ok.className = "decisao-feedback is-ok";
+            ok.textContent = "Segundo argumento confirmado. Agora a tese final precisa anunciar os dois.";
+            corpo.appendChild(ok);
+          }
+        },
+      },
+      {
+        titulo: "Tese final com os dois argumentos",
+        porque:
+          "A tese que a introdução vai fechar precisa anunciar os dois argumentos — é isso que faz o corretor enxergar unidade entre introdução e desenvolvimento. Se um deles não aparece aqui, o parágrafo correspondente vai parecer desconectado.",
+        rotulo: "Escolher repertório →",
+        pronto: () => Boolean(state.decisao.teseFinal && state.decisao.teseFinal.trim().length > 20),
+        aviso: "Escreva a tese final.",
+        render(corpo, p) {
+          const mecs = decisaoMecanismosEscolhidos(p);
+          const label = document.createElement("label");
+          label.className = "revisao-label";
+          label.setAttribute("for", "decisaoTeseFinal");
+          label.textContent = "Tese final";
+          corpo.appendChild(label);
+
+          const campo = document.createElement("textarea");
+          campo.id = "decisaoTeseFinal";
+          campo.className = "revisao-textarea decisao-textarea";
+          campo.rows = 3;
+          campo.value = state.decisao.teseFinal || state.decisao.tese;
+          campo.addEventListener("input", () => {
+            state.decisao.teseFinal = campo.value;
+            saveDecisao();
+            atualizarRodapeDecisao();
+          });
+          corpo.appendChild(campo);
+
+          const acoes = document.createElement("div");
+          acoes.className = "decisao-acoes";
+          const conferir = document.createElement("button");
+          conferir.type = "button";
+          conferir.className = "btn btn-primary btn-sm";
+          conferir.textContent = "Conferir a tese final";
+          acoes.appendChild(conferir);
+          const irEscrever = document.createElement("button");
+          irEscrever.type = "button";
+          irEscrever.className = "btn btn-secondary btn-sm";
+          irEscrever.textContent = "Levar tese para Escrever";
+          irEscrever.addEventListener("click", () => {
+            state.decisao.teseFinal = campo.value;
+            saveDecisao();
+            state.essay.tema = campo.value;
+            state.essay.eixo = "";
+            state.essay.modo = "slots";
+            for (const slot of MESA_SLOTS) state.mesa.slots[slot.key] = null;
+            const ids = state.decisao.mecanismos
+              .flatMap((id) => (p.repertorio[id] || []))
+              .filter((id, i, arr) => arr.indexOf(id) === i)
+              .slice(0, 4);
+            const ordem = ["intro", "d1", "d2", "conc"];
+            const cit = ids.map((id) => state.allQuotes.find((q) => q.id === id)).filter(Boolean);
+            cit.forEach((q, i) => { state.mesa.slots[ordem[i]] = q.id; });
+            saveMesa();
+            updateMesaBadge();
+            setView("essay");
+            if (dom.essayTheme) dom.essayTheme.value = state.essay.tema;
+            renderEssayPanel();
+            showToast("Tese levada para Escrever, com o repertório do seu roteiro na Mesa.");
+          });
+          acoes.appendChild(irEscrever);
+          corpo.appendChild(acoes);
+
+          const resultado = document.createElement("div");
+          resultado.className = "decisao-avaliacao";
+          corpo.appendChild(resultado);
+
+          conferir.addEventListener("click", () => {
+            state.decisao.teseFinal = campo.value;
+            saveDecisao();
+            atualizarRodapeDecisao();
+            const rel = D.avaliarTese(p, campo.value, mecs);
+            resultado.textContent = "";
+            if (rel.vazia) return;
+            for (const c of rel.checagens) {
+              const linha = document.createElement("p");
+              linha.className = `decisao-checagem ${c.ok ? "is-ok" : "is-erro"}`;
+              linha.textContent = `${c.ok ? "✓" : "✗"} ${c.titulo} — ${c.detalhe}`;
+              resultado.appendChild(linha);
+            }
+          });
+        },
+      },
+      {
+        titulo: "Que repertório sustenta cada argumento?",
+        porque:
+          "Repertório não é enfeite: cada citação precisa sustentar um dos argumentos. Aqui estão as que o acervo oferece para os mecanismos que você escolheu — uma por argumento basta, desde que você a interprete no parágrafo.",
+        rotulo: "Concluir roteiro",
+        pronto: () => true,
+        render(corpo, p) {
+          const mecs = decisaoMecanismosEscolhidos(p);
+          if (!mecs.length) {
+            const aviso = document.createElement("p");
+            aviso.className = "decisao-instrucao";
+            aviso.textContent = "Escolha os mecanismos no passo 2 para ver o repertório.";
+            corpo.appendChild(aviso);
+            return;
+          }
+          for (const m of mecs) {
+            const bloco = document.createElement("div");
+            bloco.className = "decisao-rep-bloco";
+            const h = document.createElement("p");
+            h.className = "decisao-rep-titulo";
+            h.textContent = m.label;
+            bloco.appendChild(h);
+            for (const id of p.repertorio[m.id] || []) {
+              const q = state.allQuotes.find((x) => x.id === id);
+              const chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = "tema-rep-chip";
+              chip.textContent = q ? `${id} · ${q.autor}` : id;
+              chip.addEventListener("click", () => {
+                state.search = id;
+                dom.searchInput.value = id;
+                dom.btnClearSearch.hidden = false;
+                setView("cards");
+              });
+              bloco.appendChild(chip);
+            }
+            corpo.appendChild(bloco);
+          }
+
+          const fecho = document.createElement("p");
+          fecho.className = "decisao-instrucao";
+          fecho.textContent =
+            "Com a tese final e o repertório escolhido, você já sabe o que vai escrever em cada parágrafo. O texto é seu: o app não monta a redação.";
+          corpo.appendChild(fecho);
+        },
+      },
+    ];
+  }
+
   function renderAprenderView() {
     if (!dom.aprenderView) return;
     renderAprenderProgress();
 
-    const secoes = ["licoes", "laboratorio", "temas", "revisao", "proposta"];
+    const secoes = ["licoes", "laboratorio", "temas", "revisao", "proposta", "decisao"];
     const atual = secoes.includes(state.aprender.secao) ? state.aprender.secao : "licoes";
 
     const abas = [
@@ -2826,6 +3428,7 @@
       ["temas", dom.tabTemas, dom.aprenderTemas],
       ["revisao", dom.tabRevisao, dom.aprenderRevisao],
       ["proposta", dom.tabProposta, dom.aprenderProposta],
+      ["decisao", dom.tabDecisao, dom.aprenderDecisao],
     ];
     for (const [nome, botao, painel] of abas) {
       if (!botao || !painel) continue;
@@ -2854,6 +3457,8 @@
       }
       atualizarContadorProposta();
       if (state.proposta.texto.trim()) renderProposta();
+    } else if (atual === "decisao") {
+      renderDecisaoView();
     }
   }
 
@@ -4344,6 +4949,14 @@
   function updateChallengeClockUi() {
     const s = state.challenge.secondsLeft;
     dom.challengeClock.textContent = formatClock(s);
+    if (dom.challengeBar) dom.challengeBar.classList.toggle("is-discreto", Boolean(state.challenge.discreto));
+    if (dom.btnToggleClock) {
+      dom.btnToggleClock.setAttribute("aria-pressed", String(Boolean(state.challenge.discreto)));
+      dom.btnToggleClock.textContent = state.challenge.discreto ? "◉" : "◌";
+      dom.btnToggleClock.title = state.challenge.discreto
+        ? "Modo discreto ativo: o relógio segue correndo e avisa no fim."
+        : "Modo discreto: esconde a contagem, que segue correndo. O relógio apita no fim.";
+    }
     dom.challengeClock.classList.toggle("is-urgent", s > 0 && s <= 60);
     dom.challengeClock.classList.toggle("is-done", s === 0);
     dom.btnTimerToggle.textContent = state.challenge.running ? "Pausar" : s < 300 && s > 0 ? "Retomar" : "Iniciar";
@@ -5043,6 +5656,7 @@
       [dom.tabTemas, "temas"],
       [dom.tabRevisao, "revisao"],
       [dom.tabProposta, "proposta"],
+      [dom.tabDecisao, "decisao"],
     ]) {
       if (!tab) continue;
       tab.addEventListener("click", () => {
@@ -5128,6 +5742,24 @@
       }
       copyToClipboard(texto, null, "Parágrafo copiado!");
     });
+
+    /* Roteiro "Antes de escrever" */
+    if (dom.decisaoPrompt) {
+      dom.decisaoPrompt.addEventListener("change", (e) => {
+        state.decisao = {
+          ...state.decisao,
+          promptId: e.target.value,
+          passo: 1,
+          escolhas: {},
+          tema: "",
+          mecanismos: [],
+          tese: "",
+          teseFinal: "",
+        };
+        saveDecisao();
+        renderDecisaoView();
+      });
+    }
 
     /* Proposta de intervenção */
     if (dom.propostaTexto) {
@@ -5325,6 +5957,15 @@
       stopChallengeTimer();
       state.challenge.secondsLeft = 300;
       updateChallengeClockUi();
+    });
+    dom.btnToggleClock.addEventListener("click", () => {
+      state.challenge.discreto = !state.challenge.discreto;
+      updateChallengeClockUi();
+      showToast(
+        state.challenge.discreto
+          ? "Relógio em modo discreto: a contagem segue correndo e avisa no fim."
+          : "Relógio visível novamente."
+      );
     });
     dom.btnFinishChallenge.addEventListener("click", () => {
       stopChallengeTimer();
@@ -5575,7 +6216,16 @@
     }
   }
 
+  /* O init precisa ser idempotente: no navegador o evento dispara uma vez,
+     mas em qualquer contexto em que o documento seja reavaliado (testes com
+     jsdom, scripts reinjetados) ele pode disparar duas vezes — e aí cada
+     listener é registrado em dobro, fazendo toggles ligarem e desligarem no
+     mesmo clique. */
+  let iniciado = false;
+
   async function init() {
+    if (iniciado) return;
+    iniciado = true;
     cacheDom();
     loadPreferences();
     applyUrlParams();

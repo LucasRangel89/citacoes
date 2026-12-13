@@ -29,6 +29,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
   - **Temas e recortes** — sete temas com três recortes defensáveis cada, o recorte fácil que tangencia (e por quê), a tese de cada caminho, onde ele escorrega e o repertório do acervo que o sustenta. O botão "Levar esta tese para Escrever" monta a Mesa com esses repertórios e abre a aba de escrita.
   - **Revisar** — cole a redação já escrita e receba o que é objetivamente verificável: estrutura em 4 parágrafos, extensão de 20 a 30 linhas, conectivos repetidos, repertório por parágrafo de desenvolvimento, crase, vírgula suspeita e equilíbrio entre parágrafos.
   - **Proposta** — cole a conclusão e veja, um por um, quais dos cinco elementos da intervenção estão escritos (agente, ação, meio, finalidade, detalhamento), com o trecho que comprova cada um. Fórmulas vazias como "conscientizar a população" são sinalizadas.
+  - **Antes de escrever** — seis comandos no formato da FCC (tema explícito, implícito com texto longo, implícito com texto curto) e um roteiro de seis passos para sair do branco: identificar o tema, escolher o mecanismo, montar a tese a partir de um esqueleto, conferir se o segundo argumento é de natureza diferente do primeiro, fechar a tese e escolher o repertório. Sem cronômetro, de propósito.
 - **Interpretação no cartão do acervo** — 24 citações (uma por eixo, no mínimo) trazem, no próprio cartão e de forma recolhível, o que a citação afirma, que mecanismo ela revela, como amarrá-la ao recorte, duas frases de encaixe com marcador `[tema]` e os recortes em que funcionam.
 - **Limite declarado, sempre** — nenhum desses recursos julga qualidade argumentativa, progressão das ideias, adequação do repertório ao recorte ou originalidade. Isso exige leitor. O app diz isso na tela, em cada um deles.
 - **Aba Escrever (um caminho só, em três passos):** escolher o repertório, montar o esqueleto e conferir os critérios da banca — tudo na mesma tela. O passo 1 permite filtrar por eixo e marcar citações sem sair da aba; o passo 2 reage na hora às escolhas; o passo 3 traz o checklist da FCC.
@@ -51,6 +52,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 - **Natureza e nível de confiança em três estados:** selo `Literal`, `Paráfrase` ou `Alusão` em cada cartão, combinado com `#fonte-confirmada` (trecho conferido), `#fonte-conferida` (conceito conferido na obra) ou `#verificar-fonte`. **Todos os 18 eixos estão 100% conferidos** — as 84 paráfrases foram cotejadas com as obras e marcadas como *conceito conferido*, sem nenhuma pendência aberta.
 - **Estatísticas do Acervo (aba Estatísticas):** KPIs e gráficos de distribuição por eixo, uso na redação, tipo de repertório, confiabilidade da fonte, autores mais frequentes e andamento do seu SRS — sempre refletindo filtros e busca ativos. Botão **Baixar CSV** exporta o recorte (com status de favorito e de revisão) para abrir no Excel/Sheets.
 - **Referências ABNT:** a Mesa de Redação mostra a referência de cada citação no padrão NBR 6023 (normas e instituições já normalizadas como `BRASIL. …`) e permite copiá-la com um clique.
+- **Relógio discreto:** no Desafio de 5 minutos, a contagem pode ser ocultada (o relógio segue correndo e avisa no fim) — para quem trava ao ver o tempo passando.
 - **Impressão:** folha de consulta limpa via `Ctrl+P` (sem menus, com cartões sem quebra de página).
 - **Acessibilidade:** link "Pular para o conteúdo", foco preso dentro dos modais, `Esc` fecha o diálogo e o foco volta ao botão de origem, alvos com `:focus-visible`, animações respeitando `prefers-reduced-motion` e contraste AA no tema claro e escuro.
 
@@ -68,6 +70,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 ├── temas.js                     # Temas com três recortes defensáveis (treino de recorte)
 ├── revisao.js                   # Análise objetiva de redação já escrita
 ├── proposta.js                  # Verificador dos cinco elementos da intervenção
+├── decisao.js                   # Comandos FCC + roteiro de decisão antes de escrever
 ├── citacoes.json                # Base estruturada com as 295 citações
 ├── manifest.webmanifest         # Manifesto PWA para instalação e uso offline
 ├── sw.js                        # Service Worker com cache offline

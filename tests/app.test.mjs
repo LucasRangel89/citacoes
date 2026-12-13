@@ -172,7 +172,7 @@ function buildAppWindow() {
       text: async () => body,
     };
   };
-  for (const mod of ["licoes.js", "repertorios.js", "temas.js", "revisao.js", "proposta.js"]) {
+  for (const mod of ["licoes.js", "repertorios.js", "temas.js", "revisao.js", "proposta.js", "decisao.js"]) {
     const modPath = path.join(ROOT, mod);
     if (fs.existsSync(modPath)) window.eval(fs.readFileSync(modPath, "utf8"));
   }
@@ -1118,4 +1118,219 @@ test("a aba Proposta mostra o placar e aponta o elemento que falta", async () =>
   // O texto da proposta é persistido.
   const salvo = JSON.parse(window.localStorage.getItem("citacoes_proposta_v1") || "null");
   assert.ok(salvo && salvo.texto.length > 20, "a proposta não foi persistida");
+});
+
+/* ------------------------------------------------------------------ */
+/* Antes de escrever: roteiro de decisão                              */
+/* ------------------------------------------------------------------ */
+
+test("o banco de comandos cobre os formatos da FCC e é internamente coerente", () => {
+  const { window } = buildAppWindow();
+  const D = window.Decisao;
+  assert.ok(D, "decisao.js não carregou");
+  const prompts = D.PROMPTS;
+  assert.ok(prompts.length >= 6, `esperado ao menos 6 comandos, obtidos ${prompts.length}`);
+
+  const formatos = new Set(prompts.map((p) => p.formato));
+  for (const f of ["explicito", "implicito-longo", "implicito-curto"]) {
+    assert.ok(formatos.has(f), `formato ausente: ${f} — a FCC alterna os três`);
+  }
+
+  const ids = new Set(CITACOES.map((q) => q.id));
+  for (const p of prompts) {
+    assert.ok(p.motivador.length > 80, `${p.id}: motivador curto demais para treinar leitura`);
+    assert.ok(p.comando.length > 20, `${p.id}: falta o comando`);
+    assert.ok(p.problemaFrase.length > 20, `${p.id}: falta a frase-problema usada no esqueleto de tese`);
+    assert.ok(p.temaChaves.length >= 3, `${p.id}: chaves de tema insuficientes`);
+
+    // Um comando de tema explícito precisa dizer o tema; um implícito, não.
+    if (p.formato === "explicito") {
+      assert.ok(p.temaExplicito, `${p.id}: formato explícito sem tema declarado`);
+    } else {
+      assert.equal(p.temaExplicito, "", `${p.id}: formato implícito não pode entregar o tema`);
+    }
+
+    // As alternativas precisam ter pelo menos uma correta e uma armadilha.
+    const corretas = p.candidatos.filter((c) => c.correta);
+    const erradas = p.candidatos.filter((c) => !c.correta);
+    assert.ok(corretas.length >= 1, `${p.id}: nenhuma alternativa correta`);
+    assert.ok(erradas.length >= 1, `${p.id}: nenhuma armadilha — sem distrator o exercício não ensina`);
+    for (const c of p.candidatos) {
+      assert.ok(c.porque && c.porque.length > 40, `${p.id}: alternativa sem justificativa`);
+    }
+
+    // Quatro mecanismos, de naturezas distintas, todos com repertório válido.
+    assert.equal(p.mecanismos.length, 4, `${p.id}: esperado 4 mecanismos`);
+    const naturezas = new Set(p.mecanismos.map((m) => m.natureza));
+    assert.ok(naturezas.size >= 3, `${p.id}: poucas naturezas de argumento (${[...naturezas].join(", ")})`);
+    for (const m of p.mecanismos) {
+      assert.ok(D.NATUREZAS[m.natureza], `${p.id}/${m.id}: natureza desconhecida ${m.natureza}`);
+      const rep = p.repertorio[m.id];
+      assert.ok(Array.isArray(rep) && rep.length >= 1, `${p.id}/${m.id}: mecanismo sem repertório`);
+      for (const id of rep) assert.ok(ids.has(id), `${p.id}/${m.id}: citação inexistente ${id}`);
+    }
+  }
+});
+
+test("o roteiro ensina a escolher tema, tese e segundo argumento — e corrige", () => {
+  const { window } = buildAppWindow();
+  const D = window.Decisao;
+  const p = D.de("privacidade");
+
+  // Tema: o app reconhece o tema certo e recusa o assunto genérico.
+  const bom = D.conferirTema(p, "O uso comercial dos dados pessoais");
+  assert.ok(bom.minimo, "não reconheceu um recorte correto");
+  const ruim = D.conferirTema(p, "A internet no Brasil");
+  assert.equal(ruim.minimo, false, "aceitou um assunto genérico como tema");
+
+  // Tese: o esqueleto gerado passa nas próprias verificações.
+  const mecanismos = [p.mecanismos[0], p.mecanismos[1]];
+  const tese = D.montarTese(p, mecanismos[0], mecanismos[1]);
+  assert.match(tese, /em razão/);
+  const av = D.avaliarTese(p, tese, mecanismos);
+  assert.ok(av.checagens.every((c) => c.ok), `o esqueleto não passou: ${JSON.stringify(av.checagens.filter((c) => !c.ok))}`);
+
+  // Tese vaga é reprovada em mais de uma checagem.
+  const vaga = D.avaliarTese(p, "A privacidade é muito importante para a sociedade.", mecanismos);
+  assert.ok(vaga.checagens.some((c) => !c.ok), "aprovou tese vaga");
+  assert.ok(vaga.checagens.find((c) => c.chave === "vaga" && !c.ok), "não marcou a fórmula vaga");
+
+  // Segundo argumento: naturezas iguais são recusadas — é o erro que o
+  // usuário disse que trava: não achar um segundo argumento DIFERENTE.
+  const mesmoTipo = D.conferirEixos(p.mecanismos[0], p.mecanismos[0]);
+  assert.equal(mesmoTipo.bom, false, "aceitou o mesmo mecanismo duas vezes");
+  assert.match(mesmoTipo.mensagem, /mesmo mecanismo/i);
+  const tiposDiferentes = D.conferirEixos(mecanismos[0], mecanismos[1]);
+  assert.equal(tiposDiferentes.bom, true);
+
+  // Dois da mesma natureza também são recusados.
+  const institucional1 = p.mecanismos.find((m) => m.natureza === "institucional");
+  const institucional2 = p.mecanismos.find((m) => m.natureza === "institucional" && m.id !== institucional1.id);
+  if (institucional2) {
+    const conf = D.conferirEixos(institucional1, institucional2);
+    assert.equal(conf.bom, false, "aceitou dois argumentos institucionais");
+    assert.match(conf.mensagem, /natureza|mesmo argumento/i);
+  }
+});
+
+test("o roteiro Antes de escrever percorre os seis passos e entrega a tese ao Escrever", async () => {
+  if (!JSDOM) return;
+  const { document } = await appContext();
+
+  document.getElementById("btnViewAprender").click();
+  await new Promise((r) => setTimeout(r, 100));
+  document.getElementById("tabDecisao").click();
+  await new Promise((r) => setTimeout(r, 140));
+  assert.equal(document.getElementById("aprenderDecisao").hidden, false);
+
+  const rodape = () => [...document.querySelectorAll(".decisao-rodape .btn")];
+  const avancar = () => rodape().find((b) => b.classList.contains("btn-primary"));
+  const titulo = () => document.querySelector(".decisao-titulo").textContent;
+
+  // Passo 1 — sem cronômetro, por decisão de projeto.
+  assert.match(document.getElementById("aprenderDecisao").textContent, /Não há cronômetro/);
+  assert.equal(document.querySelectorAll(".decisao-passo").length, 6);
+  assert.match(titulo(), /Qual é o tema/);
+  assert.equal(avancar().disabled, true, "o avançar deveria começar desabilitado");
+
+  document.querySelectorAll(".decisao-opcao")[0].click();
+  await new Promise((r) => setTimeout(r, 100));
+  assert.ok(document.querySelector(".decisao-feedback"), "não deu feedback do tema escolhido");
+  assert.equal(avancar().disabled, false);
+  avancar().click();
+  await new Promise((r) => setTimeout(r, 140));
+
+  // Passo 2 — dois mecanismos; marcar o terceiro substitui o segundo.
+  assert.match(titulo(), /mecanismo/i);
+  const mecs = [...document.querySelectorAll(".decisao-mec")];
+  assert.ok(mecs.length >= 4);
+  mecs[0].click();
+  await new Promise((r) => setTimeout(r, 70));
+  mecs[1].click();
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(document.querySelectorAll(".decisao-mec.is-marcado").length, 2);
+  assert.ok(document.querySelector(".decisao-feedback.is-ok"), "dois mecanismos de naturezas diferentes deveriam ser aprovados");
+  avancar().click();
+  await new Promise((r) => setTimeout(r, 140));
+
+  // Passo 3 — esqueleto de tese e verificação.
+  assert.match(titulo(), /Monte a tese/);
+  document.querySelector(".decisao-modelo .btn").click();
+  await new Promise((r) => setTimeout(r, 80));
+  const campo = document.querySelector(".decisao-textarea");
+  assert.ok(campo.value.length > 40, "o esqueleto não preencheu o campo");
+  campo.dispatchEvent(new (document.defaultView.Event)("input", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(avancar().disabled, false, "digitar a tese deveria liberar o avançar");
+  document.querySelector(".decisao-corpo > .btn-primary").click();
+  await new Promise((r) => setTimeout(r, 100));
+  const checagens = [...document.querySelectorAll(".decisao-checagem")];
+  assert.ok(checagens.length >= 3, `poucas verificações: ${checagens.length}`);
+  assert.ok(checagens.every((c) => c.classList.contains("is-ok")), "o esqueleto deveria passar em todas");
+  avancar().click();
+  await new Promise((r) => setTimeout(r, 140));
+
+  // Passo 4 — o teste da troca e a confirmação do segundo argumento.
+  assert.match(titulo(), /segundo argumento/i);
+  assert.match(document.querySelector(".decisao-teste-texto").textContent, /aberturas/);
+  document.querySelector(".decisao-acoes .btn-secondary").click();
+  await new Promise((r) => setTimeout(r, 110));
+  avancar().click();
+  await new Promise((r) => setTimeout(r, 140));
+
+  // Passo 5 — tese final e ponte para a aba Escrever.
+  assert.match(titulo(), /Tese final/);
+  const final = document.getElementById("decisaoTeseFinal");
+  const tese = "No Brasil, a privacidade se converteu em mercadoria em razão da extração de dados como modelo de negócio e da fiscalização insuficiente sobre o uso de dados pelas plataformas.";
+  final.value = tese;
+  final.dispatchEvent(new (document.defaultView.Event)("input", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 90));
+  avancar().click();
+  await new Promise((r) => setTimeout(r, 140));
+
+  // Passo 6 — repertório por argumento, e o roteiro se encerra.
+  assert.match(titulo(), /repert/i);
+  assert.equal(document.querySelectorAll(".decisao-rep-bloco").length, 2, "esperado um bloco de repertório por argumento");
+  assert.ok(document.querySelectorAll(".decisao-rep-bloco .tema-rep-chip").length >= 2);
+
+  // A tese final chega à aba Escrever com a Mesa montada.
+  document.querySelectorAll(".decisao-passos .decisao-passo")[4].click();
+  await new Promise((r) => setTimeout(r, 140));
+  const levar = [...document.querySelectorAll(".decisao-acoes .btn")].find((b) => /Levar tese/.test(b.textContent));
+  levar.click();
+  await new Promise((r) => setTimeout(r, 260));
+  assert.equal(document.getElementById("essayView").hidden, false);
+  assert.equal(document.getElementById("essayTheme").value, tese);
+  assert.notEqual(document.getElementById("essayMesaCount").textContent, "0/4");
+});
+
+test("o relógio do desafio tem modo discreto para quem trava com a contagem", async () => {
+  if (!JSDOM) return;
+  const { document } = await appContext();
+
+  /* O contexto do jsdom é compartilhado entre os testes: o desafio pode ter
+     ficado aberto de um teste anterior. Abre (ou fecha) até estar visível. */
+  const barra = document.getElementById("challengeBar");
+  const alternar = document.getElementById("btnToggleChallenge");
+  if (barra.hidden) alternar.click();
+  await new Promise((r) => setTimeout(r, 120));
+  assert.equal(barra.hidden, false);
+
+  const botao = document.getElementById("btnToggleClock");
+  assert.ok(botao, "falta o controle de modo discreto");
+  assert.equal(botao.getAttribute("aria-pressed"), "false");
+
+  botao.click();
+  await new Promise((r) => setTimeout(r, 80));
+  assert.ok(barra.classList.contains("is-discreto"), "não escondeu o relógio");
+  assert.equal(botao.getAttribute("aria-pressed"), "true");
+
+  // Esconder a contagem não impede de ver o tema nem de finalizar.
+  assert.equal(document.getElementById("challengePromptInput").disabled, false);
+  assert.equal(document.getElementById("btnFinishChallenge").disabled, false);
+
+  botao.click();
+  await new Promise((r) => setTimeout(r, 80));
+  assert.equal(barra.classList.contains("is-discreto"), false, "não voltou ao modo visível");
+  document.getElementById("btnCloseChallenge").click();
 });
