@@ -1304,6 +1304,41 @@ test("o roteiro Antes de escrever percorre os seis passos e entrega a tese ao Es
   assert.notEqual(document.getElementById("essayMesaCount").textContent, "0/4");
 });
 
+test("a tese final do roteiro sobrevive ao recarregar a página", async () => {
+  if (!JSDOM) return;
+  /* Monta um segundo documento com o mesmo localStorage do primeiro: é o que
+     acontece quando a pessoa fecha e reabre o app no meio do roteiro. */
+  const { window } = buildAppWindow();
+  window.localStorage.setItem(
+    "citacoes_decisao_v1",
+    JSON.stringify({
+      promptId: "",
+      passo: 5,
+      escolhas: {},
+      tema: "tema salvo",
+      mecanismos: ["mec-institucional", "mec-cultural"],
+      tese: "tese do passo 3",
+      teseFinal: "No Brasil, o problema persiste em razão de duas causas distintas.",
+    })
+  );
+  window.document.dispatchEvent(new window.Event("DOMContentLoaded"));
+  await new Promise((r) => setTimeout(r, 400));
+
+  const { document } = window;
+  document.getElementById("btnViewAprender").click();
+  await new Promise((r) => setTimeout(r, 100));
+  document.getElementById("tabDecisao").click();
+  await new Promise((r) => setTimeout(r, 160));
+
+  assert.equal(document.querySelector(".decisao-passo.is-atual .decisao-passo-num").textContent, "5");
+  const campo = document.getElementById("decisaoTeseFinal");
+  assert.equal(
+    campo.value,
+    "No Brasil, o problema persiste em razão de duas causas distintas.",
+    "a tese final sumiu ao recarregar"
+  );
+});
+
 test("o relógio do desafio tem modo discreto para quem trava com a contagem", async () => {
   if (!JSDOM) return;
   const { document } = await appContext();
