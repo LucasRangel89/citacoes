@@ -88,7 +88,7 @@
     temas: { atual: "" },
     revisao: { texto: "" },
     proposta: { texto: "" },
-    decisao: { promptId: "", passo: 1, escolhas: {}, tema: "", mecanismos: [], tese: "" },
+    decisao: { promptId: "", passo: 1, escolhas: {}, tema: "", mecanismos: [], tese: "", teseFinal: "" },
 
     baseQuotes: [],
     draftQuotes: [],
@@ -552,13 +552,16 @@
           tema: String(savedDecisao.tema || ""),
           mecanismos: Array.isArray(savedDecisao.mecanismos) ? savedDecisao.mecanismos.filter((x) => typeof x === "string") : [],
           tese: String(savedDecisao.tese || ""),
+          /* a tese do passo 5 é o que a pessoa levou para o Escrever:
+             recarregar a página não pode apagar isso */
+          teseFinal: String(savedDecisao.teseFinal || ""),
         };
       }
     } catch {
       state.temas = { atual: "" };
       state.revisao = { texto: "" };
       state.proposta = { texto: "" };
-      state.decisao = { promptId: "", passo: 1, escolhas: {}, tema: "", mecanismos: [], tese: "" };
+      state.decisao = { promptId: "", passo: 1, escolhas: {}, tema: "", mecanismos: [], tese: "", teseFinal: "" };
     }
 
     const savedView = localStorage.getItem(STORAGE_KEYS.view);
