@@ -20,6 +20,8 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
   - **Argumento-chave**, **Tom**, **Autor**, **Verificação**, **Natureza do texto** (literal / paráfrase / alusão) e **Favoritos**
   - **Concurso TRT/FCC**: botão de destaque na barra de eixos aplica o recorte curado para a prova discursiva (`?tag=%23concurso-trt-fcc`)
   - Os filtros são sincronizados automaticamente com a querystring da URL (`?eixo=...&uso=...`) com botão **Copiar link**.
+- **Lista em capítulos por eixo:** na ordem padrão, as citações se dividem em 18 capítulos com título, contagem e o atalho **Ver só este eixo**. O cabeçalho do capítulo gruda abaixo do cabeçalho do app enquanto o eixo dura, então você sempre sabe onde está. Em ordem alfabética, por ano, por favoritos ou por pendência de revisão o agrupamento **não** acontece — a lista respeita a ordem pedida.
+- **Busca sem beco sem saída:** quando nada é encontrado, o app mostra **onde o termo existe**, listando os eixos em que ele aparece mesmo fora dos filtros ativos, com o botão **Buscar no acervo inteiro**.
 - **Cartões e Tabela Dinâmica:** alternância entre cartões editoriais e tabela ordenável por coluna (`ID`, `Eixo`, `Autor`, `Fonte / Ano`).
 - **Modo Simulado (Ocultar respostas):** oculta autor, fonte/ano, `conceito_chave`, tags `#autor-*` e o bloco "como usar", mantendo apenas a citação e as pistas argumentativas para treino ativo.
 - **Treino em Flashcards com Repetição Espaçada (SRS) e Painel de Progresso:**

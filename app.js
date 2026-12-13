@@ -287,6 +287,10 @@
       "quotesTable",
       "tableBody",
       "emptyState",
+      "emptyStateMsg",
+      "emptySuggestions",
+      "emptySuggestionsList",
+      "btnEmptySearchAll",
       "btnResetFromEmpty",
       "toast",
       "mesaDrawer",
@@ -3959,12 +3963,76 @@
     state.essay._arch = arch;
   }
 
+  /**
+   * Quando a busca não devolve nada, a pergunta real da pessoa é "esse termo
+   * existe no acervo?". O app responde com os eixos em que ele aparece e um
+   * botão que refaz a busca sem os filtros — em vez de só dizer "nada".
+   */
+  function renderEmptyState() {
+    const queryNorm = normalizeText(state.search.trim());
+    const temBusca = queryNorm.length > 0;
+    const temFiltro = Boolean(
+      state.eixo || state.uso || state.tipo || state.arg || state.tom || state.autor ||
+      state.verificacao || state.tipoCitacao || state.extraTag || state.onlyFavorites
+    );
+
+    dom.emptySuggestions.hidden = true;
+    dom.emptySuggestionsList.textContent = "";
+    dom.btnEmptySearchAll.hidden = true;
+
+    if (temBusca) {
+      dom.emptyStateMsg.textContent = `Nenhuma citação combina com “${state.search.trim()}”${
+        temFiltro ? " dentro dos filtros ativos." : "."
+      }`;
+    } else {
+      dom.emptyStateMsg.textContent = "Nenhuma citação corresponde aos filtros atuais.";
+    }
+
+    if (!temBusca) return;
+
+    /* Onde o termo existe, ignorando filtros: é a informação que falta. */
+    const termos = queryNorm.split(/\s+/).filter(Boolean);
+    const porEixo = new Map();
+    for (const q of state.allQuotes) {
+      if (!termos.every((t) => q._searchBlob.includes(t))) continue;
+      porEixo.set(q.eixo, (porEixo.get(q.eixo) || 0) + 1);
+    }
+    if (porEixo.size === 0) return;
+
+    /* Sem filtros, o botão de limpar já resolve: as pistas seriam repetidas. */
+    if (temFiltro) {
+      dom.btnEmptySearchAll.hidden = false;
+      dom.emptySuggestions.hidden = false;
+      const eixos = [...porEixo.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+      for (const [eixo, total] of eixos) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "empty-suggestion-chip";
+        chip.textContent = `${eixo} (${total})`;
+        chip.title = `Remover os filtros e buscar em ${eixo}`;
+        const termo = dom.searchInput.value.trim();
+        chip.addEventListener("click", () => {
+          /* clearAllFilters zera a busca; devolvemos o termo depois, senão o
+             chip levaria a um eixo sem o termo que a pessoa digitou. */
+          clearAllFilters();
+          state.search = termo;
+          dom.searchInput.value = termo;
+          dom.btnClearSearch.hidden = !termo;
+          state.eixo = eixo;
+          applyFilters();
+        });
+        dom.emptySuggestionsList.appendChild(chip);
+      }
+    }
+  }
+
   function renderResults() {
     const list = state.filteredQuotes;
     const isEmpty = list.length === 0 && state.allQuotes.length > 0;
     dom.emptyState.hidden = !isEmpty;
 
     if (isEmpty) {
+      renderEmptyState();
       dom.cardsGrid.hidden = true;
       dom.tableWrapper.hidden = true;
       dom.statsView.hidden = true;
@@ -4103,11 +4171,89 @@
     return box;
   }
 
+  /**
+   * A lista mostra os eixos como capítulos quando — e somente quando — a
+   * ordem escolhida é a de eixo. Agrupar em ordem alfabética de autor ou por
+   * pendência de revisão seria rótulo mentindo sobre a ordem: a pessoa pediu
+   * uma sequência e receberia outra, fatiada.
+   */
+  function cardsAgrupadosPorEixo() {
+    if (state.view !== "cards") return false;
+    if (state.tableSort.col) return false;
+    return state.sortOrder === "default";
+  }
+
   function renderCards(list) {
     dom.cardsGrid.textContent = "";
     const frag = document.createDocumentFragment();
 
+    const agrupar = cardsAgrupadosPorEixo();
+    dom.cardsGrid.classList.toggle("is-agrupado", agrupar);
+
+    let secaoAtual = null;
+    let eixoAtual = "";
+
     for (const q of list) {
+      if (agrupar && q.eixo !== eixoAtual) {
+        eixoAtual = q.eixo;
+        secaoAtual = createEixoSection(eixoAtual, list);
+        frag.appendChild(secaoAtual);
+      }
+
+      const card = createQuoteCard(q);
+      /* Dentro da seção, o cabeçalho fica preso só enquanto o eixo dura. */
+      (secaoAtual || frag).appendChild(card);
+    }
+
+    dom.cardsGrid.appendChild(frag);
+  }
+
+  /**
+   * Cabeçalho de capítulo do eixo: nome, quantas citações existem e o atalho
+   * para isolar o eixo. É sticky, então enquanto se rola, o eixo em que se
+   * está continua à vista — sem precisar voltar ao topo para se orientar.
+   */
+  function createEixoSection(eixo, list) {
+    const total = list.filter((q) => q.eixo === eixo).length;
+
+    const secao = document.createElement("section");
+    secao.className = "eixo-section";
+    secao.setAttribute("aria-label", `Eixo ${eixo}`);
+
+    const cabecalho = document.createElement("div");
+    cabecalho.className = "eixo-section-head";
+
+    const titulo = document.createElement("h2");
+    titulo.className = "eixo-section-title";
+    titulo.textContent = eixo;
+
+    const contagem = document.createElement("span");
+    contagem.className = "eixo-section-count";
+    contagem.textContent = total === 1 ? "1 citação" : `${total} citações`;
+
+    cabecalho.appendChild(titulo);
+    cabecalho.appendChild(contagem);
+
+    /* Com um eixo já filtrado, "ver só este eixo" não teria efeito. */
+    if (!state.eixo) {
+      const isolar = document.createElement("button");
+      isolar.type = "button";
+      isolar.className = "btn-link eixo-section-isolar";
+      isolar.textContent = "Ver só este eixo";
+      isolar.addEventListener("click", () => {
+        state.eixo = eixo;
+        applyFilters();
+        dom.cardsGrid.focus();
+      });
+      cabecalho.appendChild(isolar);
+    }
+
+    secao.appendChild(cabecalho);
+    return secao;
+  }
+
+  function createQuoteCard(q) {
+    {
       const card = document.createElement("article");
       card.className = "quote-card";
 
@@ -4305,10 +4451,8 @@
       }
 
       card.appendChild(createTagsElement(q.tags, true, hiddenBySimulado));
-      frag.appendChild(card);
+      return card;
     }
-
-    dom.cardsGrid.appendChild(frag);
   }
 
   function renderTable(list) {
@@ -5625,6 +5769,14 @@
 
     dom.btnClearAllFilters.addEventListener("click", clearAllFilters);
     dom.btnResetFromEmpty.addEventListener("click", clearAllFilters);
+    dom.btnEmptySearchAll.addEventListener("click", () => {
+      const termo = dom.searchInput.value.trim();
+      clearAllFilters();
+      state.search = termo;
+      dom.searchInput.value = termo;
+      dom.btnClearSearch.hidden = !termo;
+      applyFilters();
+    });
     dom.btnCopyFilterLink.addEventListener("click", () => {
       copyToClipboard(window.location.href, null, "Link com os filtros atuais copiado!");
     });
@@ -6255,6 +6407,28 @@
     });
   }
 
+  /**
+   * O cabeçalho é sticky e tem duas linhas: sua altura muda com a largura da
+   * tela. O cabeçalho de eixo precisa parar logo abaixo dele, então a altura
+   * real é medida e publicada como variável CSS — em vez de um número mágico
+   * que quebra em outra tela.
+   */
+  function medirCabecalho() {
+    const header = document.querySelector(".site-header");
+    if (!header) return;
+    const altura = Math.round(header.getBoundingClientRect().height);
+    if (altura > 0) document.documentElement.style.setProperty("--header-h", `${altura}px`);
+  }
+
+  function observeCabecalho() {
+    medirCabecalho();
+    window.addEventListener("resize", medirCabecalho);
+    if (typeof ResizeObserver === "function") {
+      const header = document.querySelector(".site-header");
+      if (header) new ResizeObserver(medirCabecalho).observe(header);
+    }
+  }
+
   function registerServiceWorker() {
     if (
       typeof navigator !== "undefined" &&
@@ -6283,6 +6457,7 @@
     if (dom.revisaoTexto && state.revisao.texto) dom.revisaoTexto.value = state.revisao.texto;
     if (dom.propostaTexto && state.proposta.texto) dom.propostaTexto.value = state.proposta.texto;
     setView(state.view);
+    observeCabecalho();
     registerServiceWorker();
 
     try {

@@ -105,20 +105,34 @@ principalmente no celular.
 subiu de 32×30 para 34×34; links de texto ganharam área clicável sem inflar o
 layout (padding compensado com margem negativa).
 
-### 2.6 Sem affordance para uma base de 295 itens
+### 2.6 Orientação em uma base de 295 itens
 
-**Aberto.** Os 295 cartões são renderizados de uma vez. Medi a busca: ~20 ms
-por tecla digitada, o que é aceitável — o custo não está na digitação, está na
-**memória e no tempo de carga inicial**: cada cartão tem entre 15 e 25 nós, e a
-página monta ~6 mil nós antes de pintar qualquer coisa. Também não há como
-chegar ao fim da lista de outro jeito que não seja rolar.
+**Corrigido em duas partes.**
 
-Ganho fácil (feito): `content-visibility: auto` nos cartões, que deixa o
-navegador pular a pintura dos que estão fora da tela.
+*Orientação espacial.* A lista agora se divide em **18 capítulos, um por eixo**,
+com título, contagem e o atalho "Ver só este eixo". O cabeçalho do capítulo gruda
+logo abaixo do cabeçalho do app enquanto aquele eixo dura, então ao rolar você
+sempre sabe em que capítulo está — sem voltar ao topo.
 
-Ganho maior (não feito): carregar em blocos de 50 com um botão "Carregar mais"
-ou rolagem infinita discreta. Custo: uma mudança pequena em `renderCards` e um
-teste. Recomendo fazer se a lista de 295 incomodar no celular.
+O agrupamento é **condicional e declarado**: só acontece quando a ordem é a de
+eixo. Em ordem alfabética de autor, por ano, por pendência de revisão ou por
+favoritos, ele não agrupa — fatiar outra ordenação em capítulos faria o rótulo
+mentir sobre a ordem. A chave é `cardsAgrupadosPorEixo()` em `app.js`.
+
+*Busca sem resultado.* Antes, uma busca vazia dizia apenas "nada encontrado" e
+oferecia limpar tudo. Agora o app responde a pergunta que a pessoa realmente
+fez: **onde esse termo existe**. Ele lista os eixos em que o termo aparece,
+ignorando os filtros ativos, e oferece "Buscar no acervo inteiro". Clicar num
+eixo mantém o termo digitado — limpar os filtros e manter a busca. Se o termo
+não existe em lugar nenhum, o app diz isso, em vez de fingir sugestão.
+
+*Custo de renderização (aberto, com número).* Os 295 cartões ainda são montados
+de uma vez: ~9.900 nós, 917 ms de inicialização no jsdom (que é cerca de uma
+ordem de grandeza mais lento que um navegador; estimo 80–150 ms reais). Trocar
+ordem custa ~240 ms no jsdom. Isso é aceitável no desktop, mas no celular de
+entrada pode pesar. A mitigação barata já está aplicada (`content-visibility:
+auto`); a completa seria carregar por blocos de 50. Fica registrado como o
+próximo corte de custo, não como problema visual.
 
 ### 2.7 Rodapé inalcançável
 
@@ -148,15 +162,17 @@ cabiam no desktop e **quebravam em duas linhas desalinhadas** no celular.
 
 ## 4. O que eu ainda mexeria, em ordem de retorno
 
-1. **Agrupamento por eixo na lista de cartões.** Hoje 295 cartões são um fluxo único. Um cabeçalho de seção por eixo, com contagem, daria a sensação de livro organizado em vez de lista infinita. Custo médio.
-2. **Aba Escrever como trilha, não como página.** Ela tem três seções empilhadas (repertório, esqueleto, conferência). Um indicador de "passo 1 de 3" fixo, com o próximo passo sempre visível, reduziria a sensação de página longa. Custo médio.
-3. **Tabela no celular.** A tabela tem 10 colunas e `min-width: 1080px`. Funciona por rolagem horizontal, mas uma visão de cartão compacto (citação + autor + eixo) no celular seria melhor. Custo baixo.
-4. **Estado vazio da busca.** Quando nada é encontrado, o app diz "nenhuma citação encontrada" e oferece limpar filtros. Poderia sugerir os eixos mais próximos do termo digitado. Custo baixo, valor médio.
+Os itens 1 e 4 da lista anterior foram feitos neste ciclo (agrupamento por eixo
+e estado vazio com pistas). O que resta:
+
+1. **Aba Escrever como trilha, não como página.** Ela tem três seções empilhadas (repertório, esqueleto, conferência). Um indicador de "passo 1 de 3" fixo, com o próximo passo sempre visível, reduziria a sensação de página longa. Custo médio.
+2. **Tabela no celular.** A tabela tem 10 colunas e `min-width: 1080px`. Funciona por rolagem horizontal, mas uma visão de cartão compacto (citação + autor + eixo) no celular seria melhor. Custo baixo.
+3. **Carregar a lista em blocos.** Ver 2.6: o custo de montar 295 cartões é o próximo gargalo a atacar se o celular reclamar.
 
 ---
 
 ## 5. Como verifico
 
-- 57 testes automatizados, incluindo quatro novos que travam a estrutura da navegação: abas no cabeçalho antes da lista, filtros recolhidos abrindo abaixo do botão, controles secundários dentro do menu, e o padrão `tablist` com uma única aba no fluxo de tabulação.
+- 60 testes automatizados: quatro travam a estrutura da navegação, três o agrupamento por eixo e o estado vazio: abas no cabeçalho antes da lista, filtros recolhidos abrindo abaixo do botão, controles secundários dentro do menu, e o padrão `tablist` com uma única aba no fluxo de tabulação.
 - Ferramenta de contraste WCAG rodada sobre todos os pares de cor do tema claro e escuro.
 - Contagem de tamanhos de fonte e de alvos de toque verificada por script no CSS.
