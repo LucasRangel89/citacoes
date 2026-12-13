@@ -48,48 +48,79 @@
           </div>
         </div>
 
-        <nav class="header-actions" aria-label="Ações principais">
-          <button type="button" class="btn btn-ghost" id="btnFavoritesFilter" aria-pressed="false" title="Filtrar apenas citações favoritadas">
-            <span class="icon" aria-hidden="true">☆</span>
-            <span>Favoritos</span>
-            <span class="count-pill" id="favoritesCount">0</span>
-          </button>
+        <div class="header-search">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Buscar citação, autor, tema, ID ou #tag…"
+            autocomplete="off"
+            aria-label="Buscar citações"
+          >
+          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          <button type="button" class="search-clear" id="btnClearSearch" aria-label="Limpar busca" hidden>×</button>
+        </div>
 
+        <nav class="header-actions" aria-label="Ações principais">
           <button type="button" class="btn btn-secondary" id="btnOpenMesa" title="Abrir Mesa de Redação para montar projeto de texto">
             <span class="icon" aria-hidden="true">▤</span>
-            <span>Mesa</span>
+            <span class="header-action-label">Mesa</span>
             <span class="count-pill" id="mesaCount">0/4</span>
           </button>
-
-          <button type="button" class="btn btn-secondary" id="btnToggleChallenge" aria-pressed="false" title="Iniciar ou ocultar Desafio Cronometrado de 5 minutos">
-            <span class="icon" aria-hidden="true">⏱</span>
-            <span>Desafio 5m</span>
-          </button>
-
           <button type="button" class="btn btn-accent" id="btnStartFlashcards" title="Treinar em Flashcards com Repetição Espaçada (SRS)">
             <span class="icon" aria-hidden="true">⚡</span>
-            <span>Treinar</span>
+            <span class="header-action-label">Treinar</span>
             <span class="count-pill count-pill-light" id="srsDueHeaderCount" hidden>0</span>
           </button>
-
           <button type="button" class="btn btn-secondary" id="btnOpenProgress" title="Ver domínio e estatísticas SRS por eixo temático">
             <span class="icon" aria-hidden="true">◔</span>
-            <span>Progresso</span>
+            <span class="header-action-label">Progresso</span>
           </button>
-
-          <button type="button" class="btn btn-secondary" id="btnOpenNewModal" title="Criar nova citação em JSON ou testar no painel">
-            <span class="icon" aria-hidden="true">+</span>
-            <span>Nova</span>
-          </button>
-
-          <button type="button" class="btn btn-secondary" id="btnOpenExportModal" title="Exportar citações ou fazer backup pessoal">
-            <span class="icon" aria-hidden="true">↓</span>
-            <span>Dados</span>
-          </button>
-
           <button type="button" class="btn btn-icon" id="btnThemeToggle" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro">
             <span id="themeIcon" aria-hidden="true">☾</span>
           </button>
+          <button type="button" class="btn btn-icon" id="btnHeaderMore" aria-expanded="false" aria-controls="headerMorePanel" aria-label="Mais ações" title="Mais ações">
+            <span aria-hidden="true">⋯</span>
+          </button>
+
+          <div class="header-more" id="headerMorePanel" hidden>
+            <div class="header-more-group">
+              <p class="header-more-title">Estudar</p>
+              <button type="button" class="header-more-item" id="btnToggleChallenge" aria-pressed="false">⏱ Desafio de 5 minutos</button>
+              <button type="button" class="header-more-item" id="btnFavoritesFilter" aria-pressed="false">
+                ☆ Favoritos <span class="count-pill" id="favoritesCount">0</span>
+              </button>
+            </div>
+            <div class="header-more-group">
+              <p class="header-more-title">Acervo</p>
+              <button type="button" class="header-more-item" id="btnOpenNewModal">+ Nova citação</button>
+              <button type="button" class="header-more-item" id="btnOpenExportModal">↓ Dados e backup</button>
+              <label class="header-more-item header-more-select" for="copyFormat">
+                Copiar como
+                <select id="copyFormat">
+                  <option value="citation-author">Citação + Autor</option>
+                  <option value="essay">Para redação (com aposto)</option>
+                  <option value="quote-only">Só a citação</option>
+                  <option value="full">Completa + Como usar</option>
+                  <option value="abnt">Referência ABNT</option>
+                </select>
+              </label>
+            </div>
+            <div class="header-more-group">
+              <p class="header-more-title">Atalhos</p>
+              <p class="header-more-hint"><kbd>/</kbd> buscar · <kbd>Esc</kbd> limpar ou fechar</p>
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      <div class="container header-nav-row">
+        <nav class="view-nav" id="viewNav" role="tablist" aria-label="Seções do app">
+          <button type="button" class="view-btn active" id="btnViewCards" data-view="cards" role="tab" aria-selected="true">Cartões</button>
+          <button type="button" class="view-btn" id="btnViewTable" data-view="table" role="tab" aria-selected="false">Tabela</button>
+          <button type="button" class="view-btn" id="btnViewStats" data-view="stats" role="tab" aria-selected="false">Estatísticas</button>
+          <button type="button" class="view-btn" id="btnViewEssay" data-view="essay" role="tab" aria-selected="false">Escrever</button>
+          <button type="button" class="view-btn" id="btnViewAprender" data-view="aprender" role="tab" aria-selected="false">Aprender</button>
         </nav>
       </div>
     </header>
@@ -124,32 +155,30 @@
     </section>
 
     <main class="container main-content" id="mainContent" tabindex="-1">
-      <!-- Search & Facet Controls -->
-      <section class="controls-panel" aria-label="Busca e filtros">
-        <div class="search-row">
-          <div class="search-box">
-            <span class="search-icon" aria-hidden="true">⌕</span>
-            <input
-              type="search"
-              id="searchInput"
-              placeholder="Buscar por citação, conceito-chave, autor, obra, tema, ID (ex: EDU01) ou #tag…"
-              autocomplete="off"
-              aria-label="Buscar citações"
-            >
-            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
-            <button type="button" class="search-clear" id="btnClearSearch" aria-label="Limpar busca" hidden>×</button>
-          </div>
-
-          <button type="button" class="btn btn-secondary btn-filters-toggle" id="btnToggleFilters" aria-expanded="true" aria-controls="facetsPanel">
-            <span>Filtros avançados</span>
+      <!-- Barra do acervo: contagem à esquerda, ajustes finos à direita -->
+      <section class="toolbar" aria-label="Controles do acervo">
+        <div class="toolbar-left">
+          <p class="results-counter" id="resultsCounter" aria-live="polite">Carregando citações…</p>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnToggleFilters" aria-expanded="false" aria-controls="controlsPanel">
+            <span>Filtros</span>
             <span class="chevron" aria-hidden="true">▾</span>
           </button>
+          <label class="simulado-switch" title="Oculta autor, obra, conceito e como usar para você testar seu conhecimento">
+            <input type="checkbox" id="toggleSimulado">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            <span class="switch-label">Simulado</span>
+          </label>
         </div>
+      </section>
 
+      <!-- Filtros e eixos: recolhidos até alguém pedir -->
+      <section class="controls-panel" id="controlsPanel" aria-label="Filtros e eixos temáticos" hidden>
         <!-- Eixos Temáticos Quick Strip -->
         <div class="axes-strip-wrapper">
           <div class="axes-strip-header">
-            <span class="strip-label">Eixos Temáticos</span>
+            <span class="strip-label">Eixos temáticos</span>
             <span class="strip-hint" id="axesHint">Clique para filtrar por eixo</span>
           </div>
           <div class="axes-strip" id="axesStrip" role="group" aria-label="Filtrar por eixo temático"></div>
@@ -231,52 +260,6 @@
           <div class="active-filters-actions">
             <button type="button" class="btn-link" id="btnCopyFilterLink">Copiar link</button>
             <button type="button" class="btn-link" id="btnClearAllFilters">Limpar todos</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Workspace Toolbar -->
-      <section class="toolbar" aria-label="Controles de exibição">
-        <div class="toolbar-left">
-          <p class="results-counter" id="resultsCounter" aria-live="polite">Carregando citações…</p>
-        </div>
-
-        <div class="toolbar-right">
-          <label class="simulado-switch" title="Oculta autor, obra, conceito e como usar para você testar seu conhecimento">
-            <input type="checkbox" id="toggleSimulado">
-            <span class="switch-track" aria-hidden="true">
-              <span class="switch-thumb"></span>
-            </span>
-            <span class="switch-label">Modo Simulado <small>(ocultar respostas)</small></span>
-          </label>
-
-          <div class="copy-format-group">
-            <label for="copyFormat" class="sr-only">Formato de cópia rápida</label>
-            <select id="copyFormat" title="Formato usado ao clicar em Copiar">
-              <option value="citation-author">Copiar: Citação + Autor</option>
-              <option value="essay">Copiar: Para redação (com aposto)</option>
-              <option value="quote-only">Copiar: Só a citação</option>
-              <option value="full">Copiar: Completa + Como usar</option>
-              <option value="abnt">Copiar: Referência ABNT</option>
-            </select>
-          </div>
-
-          <div class="view-segmented" role="group" aria-label="Modo de visualização">
-            <button type="button" class="view-btn active" id="btnViewCards" data-view="cards" aria-pressed="true">
-              Cartões
-            </button>
-            <button type="button" class="view-btn" id="btnViewTable" data-view="table" aria-pressed="false">
-              Tabela
-            </button>
-            <button type="button" class="view-btn" id="btnViewStats" data-view="stats" aria-pressed="false">
-              Estatísticas
-            </button>
-            <button type="button" class="view-btn" id="btnViewEssay" data-view="essay" aria-pressed="false">
-              Escrever
-            </button>
-            <button type="button" class="view-btn" id="btnViewAprender" data-view="aprender" aria-pressed="false">
-              Aprender
-            </button>
           </div>
         </div>
       </section>

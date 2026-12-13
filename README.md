@@ -10,6 +10,8 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 
 ## Funcionalidades do Painel
 
+- **Navegação em abas fixas no topo:** as cinco seções (**Cartões**, **Tabela**, **Estatísticas**, **Escrever**, **Aprender**) ficam na segunda linha do cabeçalho, que é fixo — estão ao alcance em qualquer ponto da página. A busca subiu para o cabeçalho e os filtros nascem recolhidos, atrás do botão **Filtros**: a lista de citações começa 350–450 px mais acima no desktop e 700–900 px no celular. Os controles secundários (Nova citação, Dados, Favoritos, Desafio, formato de cópia, atalhos) vivem no menu **⋯**.
+
 - **Busca textual instantânea (sem acentos):** procura simultaneamente em citação, `conceito_chave`, autor, obra/fonte, tema principal, orientações de uso (`como_usar`), ID (`EDU01`, `SAU05`...) e `#tags`. Atalho: `/`.
 - **Filtros combinados e URL compartilhável:**
   - **Eixo temático** (barra rápida com contadores por eixo)

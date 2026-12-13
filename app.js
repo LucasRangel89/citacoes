@@ -187,6 +187,9 @@
       "activeFiltersList",
       "btnCopyFilterLink",
       "btnClearAllFilters",
+      "controlsPanel",
+      "btnHeaderMore",
+      "headerMorePanel",
       "resultsCounter",
       "toggleSimulado",
       "copyFormat",
@@ -5504,6 +5507,8 @@
       const isActive = view === name;
       btn.classList.toggle("active", isActive);
       btn.setAttribute("aria-pressed", String(isActive));
+      btn.setAttribute("aria-selected", String(isActive));
+      btn.tabIndex = isActive ? 0 : -1;
     }
     applyFilters();
     // Ao trocar de visão, mantém o foco no painel de resultados
@@ -5604,9 +5609,9 @@
     });
 
     dom.btnToggleFilters.addEventListener("click", () => {
-      const isHidden = !dom.facetsPanel.hidden;
-      dom.facetsPanel.hidden = isHidden;
-      dom.btnToggleFilters.setAttribute("aria-expanded", String(!isHidden));
+      const abrir = dom.controlsPanel.hidden;
+      dom.controlsPanel.hidden = !abrir;
+      dom.btnToggleFilters.setAttribute("aria-expanded", String(abrir));
     });
 
     dom.filterUso.addEventListener("change", (e) => { state.uso = e.target.value; applyFilters(); });
@@ -5623,6 +5628,45 @@
     dom.btnCopyFilterLink.addEventListener("click", () => {
       copyToClipboard(window.location.href, null, "Link com os filtros atuais copiado!");
     });
+
+    /* Menu "mais ações": fecha ao escolher um item, ao clicar fora e com Esc.
+       Os botões secundários moram aqui para o cabeçalho caber em uma linha. */
+    const fecharHeaderMore = () => {
+      if (dom.headerMorePanel.hidden) return;
+      dom.headerMorePanel.hidden = true;
+      dom.btnHeaderMore.setAttribute("aria-expanded", "false");
+    };
+    const alternarHeaderMore = () => {
+      const abrir = dom.headerMorePanel.hidden;
+      dom.headerMorePanel.hidden = !abrir;
+      dom.btnHeaderMore.setAttribute("aria-expanded", String(abrir));
+    };
+    dom.btnHeaderMore.addEventListener("click", (e) => {
+      e.stopPropagation();
+      alternarHeaderMore();
+    });
+    dom.headerMorePanel.addEventListener("click", (e) => {
+      if (e.target.closest("button")) fecharHeaderMore();
+    });
+    document.addEventListener("click", (e) => {
+      if (dom.headerMorePanel.hidden) return;
+      if (e.target.closest("#headerMorePanel, #btnHeaderMore")) return;
+      fecharHeaderMore();
+    });
+    /* Fase de captura: o atalho global de Escape (que fecha modais e devolve
+       o foco ao grid) está registrado em bubble no document. Um menu aberto é
+       o alvo mais próximo, então ele precisa responder antes e marcar o evento
+       como tratado — senão o Escape fecha um modal invisível e move o foco. */
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.key !== "Escape" || dom.headerMorePanel.hidden) return;
+        fecharHeaderMore();
+        dom.btnHeaderMore.focus();
+        e.preventDefault();
+      },
+      true
+    );
 
     dom.toggleSimulado.addEventListener("change", (e) => {
       state.simulado = e.target.checked;
@@ -6155,6 +6199,9 @@
 
     /* Keyboard Shortcuts */
     document.addEventListener("keydown", (e) => {
+      /* Um Escape já tratado (menu fechado, por exemplo) não deve ser
+         reaproveitado para limpar a busca e tirar o foco de onde ele está. */
+      if (e.defaultPrevented) return;
       const topModal = modalStack[modalStack.length - 1];
       if (topModal) {
         if (e.key === "Escape") {
