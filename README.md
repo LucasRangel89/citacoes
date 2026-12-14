@@ -2,7 +2,7 @@
 
 Painel estático e instalável (**PWA offline**) em **HTML + CSS + JavaScript puro (Vanilla JS)** alimentado por [`citacoes.json`](citacoes.json), desenvolvido para consulta rápida, estudo com repetição espaçada e montagem de projetos de texto em simulados e treinos de redação.
 
-A base atual reúne **295 citações curadas** distribuídas em **18 eixos temáticos**, todas com autoria nominal/normativa, qualificação do autor (`autor_info`), `conceito_chave`, destaque tipográfico na citação e classificação de confiança em três níveis — `#fonte-confirmada` (trecho literal conferido), `#fonte-conferida` (conceito da obra conferido, texto em paráfrase) e `#verificar-fonte` — hoje **197 trechos literais confirmados e 80 conceitos conferidos — nenhuma fonte pendente** **e de natureza do texto** (`tipo_citacao`: `literal`, `parafrase` ou `alusao`). Há ainda um recorte pronto para prova discursiva: **39 citações marcadas com `#concurso-trt-fcc`** — todas literais e com fonte confirmada — cobrindo trabalho e uberização, terceirização, previdência, ética e probidade, licitações e nepotismo.
+A base atual reúne **315 citações curadas** distribuídas em **18 eixos temáticos**, todas com autoria nominal/normativa, qualificação do autor (`autor_info`), `conceito_chave`, destaque tipográfico na citação e classificação de confiança em três níveis — `#fonte-confirmada` (trecho literal conferido), `#fonte-conferida` (conceito da obra conferido, texto em paráfrase) e `#verificar-fonte` — hoje **202 trechos literais confirmados, 20 alusões e 93 conceitos conferidos — nenhuma fonte pendente** **e de natureza do texto** (`tipo_citacao`: `literal`, `parafrase` ou `alusao`). O eixo **Trabalho** é o maior do acervo, com **42 citações**: direitos constitucionais e trabalhistas (greve, salário mínimo, férias, negociação coletiva, seguridade social), saúde mental no trabalho, precarização e uberização, e clássicos da sociologia e da economia política. Há ainda um recorte pronto para prova discursiva: **51 citações marcadas com `#concurso-trt-fcc`** — todas literais e com fonte confirmada — cobrindo jornada, greve, salário mínimo, negociação coletiva, previdência, ética e probidade, licitações e nepotismo.
 
 Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desigualdade Social · Democracia · Administração Pública · Ética · Cultura · Trabalho · Segurança Pública · Infância e Juventude · Idoso · Pessoa com Deficiência · Igualdade de Gênero · Urbanismo e Moradia · Comunicação e Ciência
 
@@ -23,6 +23,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 - **Lista em capítulos por eixo:** na ordem padrão, as citações se dividem em 18 capítulos com título, contagem e o atalho **Ver só este eixo**. O cabeçalho do capítulo gruda abaixo do cabeçalho do app enquanto o eixo dura, então você sempre sabe onde está. Em ordem alfabética, por ano, por favoritos ou por pendência de revisão o agrupamento **não** acontece — a lista respeita a ordem pedida.
 - **Busca sem beco sem saída:** quando nada é encontrado, o app mostra **onde o termo existe**, listando os eixos em que ele aparece mesmo fora dos filtros ativos, com o botão **Buscar no acervo inteiro**.
 - **Cartões e Tabela Dinâmica:** alternância entre cartões editoriais e tabela ordenável por coluna (`ID`, `Eixo`, `Autor`, `Fonte / Ano`).
+- **Impressão da lista filtrada:** o botão **Imprimir lista** na barra do acervo monta uma folha de consulta com título da visão, contagem, filtros ativos e data, agrupada por eixo — sem o cabeçalho do app, botões nem cores de tema (o `Ctrl`+`P` do navegador também atualiza o cabeçalho). Fora das visões de lista, o botão volta para Cartões antes de imprimir. Na **Tabela**, a folha sai em tabela, com o cabeçalho repetido em cada página.
 - **Modo Simulado (Ocultar respostas):** oculta autor, fonte/ano, `conceito_chave`, tags `#autor-*` e o bloco "como usar", mantendo apenas a citação e as pistas argumentativas para treino ativo.
 - **Treino em Flashcards com Repetição Espaçada (SRS) e Painel de Progresso:**
   - Registra acertos e revisões por carta no `localStorage` com escada de intervalos (`1 → 3 → 7 → 14 → 28…` dias, teto de 60), reiniciando quando você marca "revisar".
@@ -75,7 +76,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 ├── revisao.js                   # Análise objetiva de redação já escrita
 ├── proposta.js                  # Verificador dos cinco elementos da intervenção
 ├── decisao.js                   # Comandos FCC + roteiro de decisão antes de escrever
-├── citacoes.json                # Base estruturada com as 295 citações
+├── citacoes.json                # Base estruturada com as 315 citações
 ├── manifest.webmanifest         # Manifesto PWA para instalação e uso offline
 ├── sw.js                        # Service Worker com cache offline
 ├── icon.svg                     # Ícone vetorial do app
@@ -89,7 +90,8 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 │   ├── autores.json             # Credenciais/apostos de todos os autores e normas
 │   ├── lote-01.md               # Tabelas Markdown curadas do 1º lote (150 citações)
 │   ├── lote-02.md               # Expansão (+105 citações e 3 novos eixos)
-│   └── lote-03.md               # Lote TRT/FCC (+22 citações jurídicas verificadas na fonte)
+│   ├── lote-03.md               # Lote TRT/FCC (+22 citações jurídicas verificadas na fonte)
+│   └── lote-04.md               # Expansão do eixo Trabalho (+20 citações: TRA27–TRA42, DES16–17, TEC16–17)
 ├── scripts/
 │   ├── sync-markdown.mjs        # Compila dados/*.md -> citacoes.json
 │   └── validate.mjs             # Valida esquema, duplicatas e sincronismo com Markdown
@@ -136,7 +138,7 @@ npm run check      # valida dados + round-trip da exportação + testes
 ```
 
 Os testes (`tests/app.test.mjs`) sobem o app em um DOM simulado (jsdom) e cobrem:
-renderização das 295 citações, busca, favoritos, Mesa de Redação, aba de
+renderização das 315 citações, busca, favoritos, Mesa de Redação, aba de
 estatísticas, formatadores (incluindo referência ABNT) e o ciclo de foco dos
 modais (abre → foca → `Esc` → devolve o foco). O GitHub Actions roda esses
 testes em todo push e pull request.
@@ -145,7 +147,7 @@ testes em todo push e pull request.
 
 ## Como Expandir a Base (Fluxo Híbrido Automatizado)
 
-1. Edite [`dados/lote-01.md`](dados/lote-01.md) ou crie um novo arquivo em `dados/` (ex.: `dados/lote-03.md`) seguindo o formato de 9 colunas com `Conceito-chave`. O campo `tipo_citacao` **não** é escrito à mão: ele é derivado do sufixo `(Paráfrase conceitual)` / `(Alusão literária)` da própria citação. A tag `#concurso-trt-fcc` marca o recorte de prova discursiva.
+1. Edite [`dados/lote-01.md`](dados/lote-01.md) ou crie um novo arquivo em `dados/` (ex.: `dados/lote-04.md`) seguindo o formato de 9 colunas com `Conceito-chave`. O campo `tipo_citacao` **não** é escrito à mão: ele é derivado do sufixo `(Paráfrase conceitual)` / `(Alusão literária)` da própria citação. A tag `#concurso-trt-fcc` marca o recorte de prova discursiva.
 2. Ao verificar uma fonte, troque `#verificar-fonte` por `#fonte-confirmada` na coluna **Verificação** e registre o autor em [`dados/autores.json`](dados/autores.json) (chave = nome exato do campo `Autor`, com `artigo`, `info` e `tipo`: `pessoa`, `norma` ou `instituicao`).
 3. Para gerar e validar localmente:
 

@@ -155,6 +155,15 @@
     </section>
 
     <main class="container main-content" id="mainContent" tabindex="-1">
+      <!-- Cabeçalho da folha impressa: na tela não aparece; no papel entrega
+           título da visão, contagem, filtros ativos e data da impressão. -->
+      <div class="print-header" id="printHeader">
+        <p class="print-brand">Banco de Citações — repertório sociocultural para redação</p>
+        <h1 class="print-title" id="printTitle">Lista de citações</h1>
+        <p class="print-line" id="printMeta"></p>
+        <p class="print-line" id="printFilters"></p>
+      </div>
+
       <!-- Barra do acervo: contagem à esquerda, ajustes finos à direita -->
       <section class="toolbar" aria-label="Controles do acervo">
         <div class="toolbar-left">
@@ -164,6 +173,10 @@
           <button type="button" class="btn btn-secondary btn-sm" id="btnToggleFilters" aria-expanded="false" aria-controls="controlsPanel">
             <span>Filtros</span>
             <span class="chevron" aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnPrintList" title="Imprimir a lista de citações com os filtros atuais">
+            <span aria-hidden="true">🖨</span>
+            <span>Imprimir lista</span>
           </button>
           <label class="simulado-switch" title="Oculta autor, obra, conceito e como usar para você testar seu conhecimento">
             <input type="checkbox" id="toggleSimulado">

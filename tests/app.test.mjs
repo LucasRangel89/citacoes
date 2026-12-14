@@ -1566,7 +1566,11 @@ test("o capítulo isola o eixo sem perder a busca nem exigir rolagem", async () 
   await new Promise((r) => setTimeout(r, 200));
 
   assert.equal(document.querySelectorAll(".eixo-section").length, 1, "deveria restar um capítulo");
-  assert.match(document.getElementById("resultsCounter").textContent, /Exibindo 26 de 295/);
+  const totalTrabalho = CITACOES.filter((q) => q.eixo === "Trabalho").length;
+  assert.match(
+    document.getElementById("resultsCounter").textContent,
+    new RegExp(`Exibindo ${totalTrabalho} de ${CITACOES.length}`)
+  );
   assert.match(window.location.search, /eixo=Trabalho/);
   // Com um eixo só, o atalho não teria efeito — não deve aparecer.
   assert.equal(grid.querySelector(".eixo-section-isolar"), null);
@@ -1615,7 +1619,10 @@ test("quando a busca não acha nada, o app mostra onde o termo existe", async ()
   chips.find((c) => /Educação/.test(c.textContent)).click();
   await new Promise((r) => setTimeout(r, 200));
   assert.equal(busca.value, "kant", "a pista apagou o termo digitado");
-  assert.match(document.getElementById("resultsCounter").textContent, /Exibindo 2 de 295/);
+  assert.match(
+    document.getElementById("resultsCounter").textContent,
+    new RegExp(`Exibindo 2 de ${CITACOES.length}`)
+  );
   assert.match(window.location.search, /q=kant/);
   assert.match(window.location.search, /eixo=Educa/);
 
@@ -1623,4 +1630,57 @@ test("quando a busca não acha nada, o app mostra onde o termo existe", async ()
   busca.value = "";
   busca.dispatchEvent(new window.Event("input", { bubbles: true }));
   await new Promise((r) => setTimeout(r, 160));
+});
+
+/* ------------------------------------------------------------------ */
+/* Impressão da lista                                                  */
+/* ------------------------------------------------------------------ */
+
+test("o botão Imprimir lista monta a folha e chama a impressão do navegador", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+
+  // Estado conhecido: sem filtros e na visão de lista.
+  document.getElementById("btnClearAllFilters").click();
+  document.getElementById("btnViewCards").click();
+  await new Promise((r) => setTimeout(r, 80));
+
+  let chamadas = 0;
+  window.print = () => {
+    chamadas += 1;
+  };
+
+  const botao = document.getElementById("btnPrintList");
+  assert.ok(botao, "o botão de impressão sumiu da barra da lista");
+  botao.click();
+  await new Promise((r) => setTimeout(r, 80));
+
+  assert.equal(chamadas, 1, "o clique não chamou window.print");
+  assert.match(document.getElementById("printTitle").textContent, /Lista de citações/);
+  const meta = document.getElementById("printMeta").textContent;
+  assert.ok(meta.includes(`${CITACOES.length} citações`), `contagem ausente: ${meta}`);
+  assert.match(meta, /\d{2}\/\d{2}\/\d{4}/, `data da impressão ausente: ${meta}`);
+  assert.match(document.getElementById("printFilters").textContent, /Sem filtros ativos/);
+});
+
+test("a folha impressa resume os filtros ativos e o Ctrl+P atualiza o cabeçalho", async () => {
+  if (!JSDOM) return;
+  const { document, window } = await appContext();
+
+  const busca = document.getElementById("searchInput");
+  busca.value = "greve";
+  busca.dispatchEvent(new window.Event("input", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 80));
+
+  // O navegador dispara beforeprint no Ctrl+P: o cabeçalho acompanha a tela.
+  window.dispatchEvent(new window.Event("beforeprint"));
+  const comBusca = document.getElementById("printFilters").textContent;
+  assert.match(comBusca, /Busca: "greve"/, `filtros ausentes: ${comBusca}`);
+  assert.match(document.getElementById("printMeta").textContent, /citações/);
+
+  // Devolve o estado para não vazar nos próximos testes.
+  document.getElementById("btnClearSearch").click();
+  await new Promise((r) => setTimeout(r, 80));
+  window.dispatchEvent(new window.Event("beforeprint"));
+  assert.match(document.getElementById("printFilters").textContent, /Sem filtros ativos/);
 });
