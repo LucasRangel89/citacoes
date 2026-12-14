@@ -549,8 +549,19 @@
     }
 
     /* Impressão ---------------------------------------------------- */
+    /* Densidade de estudo: margens, escala e espaçamento compactos.
+       Nada de conteúdo é cortado — só o que ocupa folha sem precisar. */
+    @page {
+      margin: 1.15cm;
+    }
+
     @media print {
       .apo-toolbar { display: none !important; }
+
+      /* Escala: 16px → 13px e entrelinha 1,55 → 1,38. Tudo que está em
+         rem acompanha; o texto é o mesmo, ocupa ~40% menos de folha. */
+      html { font-size: 13px; }
+      body { line-height: 1.38; }
 
       .apo-shell {
         max-width: none;
@@ -561,23 +572,30 @@
         break-after: page;
         border: 2px solid #111;
         background: transparent;
-        padding: 60px 40px;
+        padding: 54px 36px;
       }
 
-      .apo-toc { border: 1px solid #999; background: transparent; }
+      .apo-toc {
+        border: 1px solid #999;
+        background: transparent;
+        padding: 14px 20px;
+      }
 
+      /* Capítulos fluem: começar cada um em página nova custava ~4 folhas
+         de sobra. O cabeçalho com número e filete continua marcando a troca. */
       .apo-cap {
-        break-before: page;
         margin-bottom: 0;
+        orphans: 2;
+        widows: 2;
       }
 
       .apo-cap > h2 { break-after: avoid; }
       .apo-cap h3, .apo-cap h4 { break-after: avoid; }
 
-      .apo-prompt,
-      .apo-tema,
-      .apo-modelo,
-      .apo-licao,
+      /* Só o que é pequeno e inteiro não quebra. Cartões grandes (lições,
+         temas, comandos, modelos) podem cruzar a virada da página; os
+         elementos minúsculos (recortes, itens de lista) preservam o meio. */
+      .apo-recorte,
       .apo-passos li,
       .apo-rep-exemplo,
       .apo-elemento,
@@ -585,8 +603,74 @@
         break-inside: avoid;
       }
 
-      .apo-tabela thead { display: table-header-group; }
+      /* Espaçamento interno compacto -------------------------------- */
+      .apo-cap h3 { margin: 12px 0 5px; }
+      .apo-cap h4 { margin: 8px 0 4px; }
+      .apo-cap-lead { margin: 0 0 10px; }
+      .apo-box { padding: 7px 10px; margin: 8px 0; }
+      .apo-lista { margin: 4px 0 8px; }
+      .apo-lista li { margin: 3px 0; }
+      .apo-checklist { margin: 6px 0 8px; columns: 2; column-gap: 26px; }
+      .apo-checklist li { margin: 4px 0; font-size: 0.86rem; break-inside: avoid; }
 
+      .apo-passos { gap: 6px; margin: 8px 0; }
+      .apo-passos li { padding: 5px 10px 5px 40px; }
+      .apo-passos li::before { top: 6px; }
+
+      .apo-tabela { font-size: 0.78rem; margin: 6px 0 10px; }
+      .apo-tabela th, .apo-tabela td { padding: 4px 6px; }
+
+      .apo-prompt { padding: 8px 12px; margin: 8px 0; }
+      .apo-motivador { padding: 5px 8px; margin: 6px 0; font-size: 0.86rem; }
+      .apo-cand li { padding: 3px 7px; margin: 3px 0; font-size: 0.8rem; }
+
+      .apo-modelo { padding: 6px 10px; margin: 6px 0; }
+
+      .apo-tema { padding: 8px 12px; margin: 8px 0; }
+      .apo-recorte { padding: 7px 0 2px; }
+      .apo-tese { font-size: 0.9rem; padding: 5px 8px; margin: 4px 0; }
+      .apo-armadilha { padding: 6px 10px; margin: 0 0 8px; font-size: 0.84rem; }
+      .apo-recorte > p.apo-rotulo { display: inline; margin: 0; }
+      .apo-recorte > p.apo-rotulo::after { content: " "; }
+
+      .apo-elemento { padding: 4px 8px; margin: 3px 0; grid-template-columns: 100px 1fr; font-size: 0.84rem; }
+
+      .apo-rep-exemplo { padding: 7px 10px; margin: 8px 0; }
+      .apo-rep-campo { margin: 4px 0; }
+
+      .apo-licao { margin: 10px 0 14px; }
+
+      /* Repertório em fluxo: autor + fonte correndo no texto, em vez de
+         lista empilhada — dezenas de linhas a menos por capítulo. */
+      .apo-refs {
+        display: inline;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        font-size: 0.82rem;
+      }
+      .apo-refs::before { content: " "; }
+      .apo-refs li { display: inline; margin: 0; }
+      .apo-refs li:not(:last-child)::after { content: " · "; }
+
+      /* Natureza do mecanismo na mesma linha do rótulo. */
+      .apo-natureza { display: inline; }
+      .apo-natureza::before { content: "("; }
+      .apo-natureza::after { content: ") "; }
+
+      /* Lições do curso mais enxutas (estilos herdados do styles.css). */
+      .licao-corpo { font-size: 0.86rem; line-height: 1.42; }
+      .licao-corpo p { margin: 0 0 8px; }
+      .licao-tabela { font-size: 0.8rem; }
+      .licao-tabela th, .licao-tabela td { padding: 4px 6px; }
+      .licao-alerta, .licao-truque { padding: 7px 10px; margin: 8px 0; font-size: 0.86rem; }
+      .licao-comparacao { gap: 8px; }
+      .licao-ruim, .licao-bom { padding: 7px 10px; }
+      .licao-ruim p, .licao-bom p { margin: 0 0 4px; }
+      .licao-porque { font-size: 0.78rem; }
+      .licao-lista li { margin: 3px 0; }
+
+      .apo-tabela thead { display: table-header-group; }
       .apo-toc a { text-decoration: none; color: inherit; }
     }
   </style>
@@ -613,9 +697,11 @@
       </p>
       <p class="apo-cover-como">
         <strong>Como imprimir:</strong> clique em “Imprimir apostila” (ou use <kbd>Ctrl</kbd>+<kbd>P</kbd>).
-        O documento sai em A4, um capítulo por página, em preto sobre branco — funciona
-        também em “Salvar como PDF”. Esta é uma folha de estudo: ela ensina o procedimento
-        e declara, em cada capítulo, o que não é capaz de julgar.
+        A folha sai em A4, em preto sobre branco, com margens e tipografia compactas —
+        funciona também em “Salvar como PDF”. <strong>Dica:</strong> no diálogo de impressão
+        do navegador, escolher “2 páginas por folha” corta o papel pela metade sem cortar conteúdo.
+        Esta é uma folha de estudo: ela ensina o procedimento e declara, em cada capítulo,
+        o que não é capaz de julgar.
       </p>
     </header>
 

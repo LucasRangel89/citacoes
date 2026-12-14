@@ -4,3 +4,4 @@ Thumbs.db
 *.log
 export-roundtrip.md
 .export-roundtrip.tmp.md
+.venv/
