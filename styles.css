@@ -364,6 +364,10 @@ body {
   background: var(--bg-subtle);
 }
 
+a.header-more-item {
+  text-decoration: none;
+}
+
 .header-more-item .count-pill {
   margin-left: auto;
 }
