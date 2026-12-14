@@ -2,7 +2,7 @@
 
 Painel estático e instalável (**PWA offline**) em **HTML + CSS + JavaScript puro (Vanilla JS)** alimentado por [`citacoes.json`](citacoes.json), desenvolvido para consulta rápida, estudo com repetição espaçada e montagem de projetos de texto em simulados e treinos de redação.
 
-A base atual reúne **315 citações curadas** distribuídas em **18 eixos temáticos**, todas com autoria nominal/normativa, qualificação do autor (`autor_info`), `conceito_chave`, destaque tipográfico na citação e classificação de confiança em três níveis — `#fonte-confirmada` (trecho literal conferido), `#fonte-conferida` (conceito da obra conferido, texto em paráfrase) e `#verificar-fonte` — hoje **202 trechos literais confirmados, 20 alusões e 93 conceitos conferidos — nenhuma fonte pendente** **e de natureza do texto** (`tipo_citacao`: `literal`, `parafrase` ou `alusao`). O eixo **Trabalho** é o maior do acervo, com **42 citações**: direitos constitucionais e trabalhistas (greve, salário mínimo, férias, negociação coletiva, seguridade social), saúde mental no trabalho, precarização e uberização, e clássicos da sociologia e da economia política. Há ainda um recorte pronto para prova discursiva: **51 citações marcadas com `#concurso-trt-fcc`** — todas literais e com fonte confirmada — cobrindo jornada, greve, salário mínimo, negociação coletiva, previdência, ética e probidade, licitações e nepotismo.
+A base atual reúne **333 citações curadas** distribuídas em **18 eixos temáticos**, todas com autoria nominal/normativa, qualificação do autor (`autor_info`), `conceito_chave`, destaque tipográfico na citação e classificação de confiança em três níveis — `#fonte-confirmada` (trecho literal conferido), `#fonte-conferida` (conceito da obra conferido, texto em paráfrase) e `#verificar-fonte` — hoje **202 trechos literais confirmados, 20 alusões e 111 conceitos conferidos — nenhuma fonte pendente** **e de natureza do texto** (`tipo_citacao`: `literal`, `parafrase` ou `alusao`). O eixo **Trabalho** é o maior do acervo, com **60 citações**: direitos constitucionais e trabalhistas (greve, salário mínimo, férias, negociação coletiva, seguridade social), saúde mental no trabalho, precarização e uberização, clássicos da sociologia e da economia política, e as ferramentas de inteligência artificial no trabalho — automação e desemprego tecnológico, gestão algorítmica e vigilância digital, complementariedade humano-máquina e redução da jornada. Há ainda um recorte pronto para prova discursiva: **51 citações marcadas com `#concurso-trt-fcc`** — todas literais e com fonte confirmada — cobrindo jornada, greve, salário mínimo, negociação coletiva, previdência, ética e probidade, licitações e nepotismo.
 
 Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desigualdade Social · Democracia · Administração Pública · Ética · Cultura · Trabalho · Segurança Pública · Infância e Juventude · Idoso · Pessoa com Deficiência · Igualdade de Gênero · Urbanismo e Moradia · Comunicação e Ciência
 
@@ -78,7 +78,7 @@ Educação · Saúde · Tecnologia · Meio Ambiente · Direitos Humanos · Desig
 ├── revisao.js                   # Análise objetiva de redação já escrita
 ├── proposta.js                  # Verificador dos cinco elementos da intervenção
 ├── decisao.js                   # Comandos FCC + roteiro de decisão antes de escrever
-├── citacoes.json                # Base estruturada com as 315 citações
+├── citacoes.json                # Base estruturada com as 333 citações
 ├── manifest.webmanifest         # Manifesto PWA para instalação e uso offline
 ├── sw.js                        # Service Worker com cache offline
 ├── icon.svg                     # Ícone vetorial do app
@@ -140,7 +140,7 @@ npm run check      # valida dados + round-trip da exportação + testes
 ```
 
 Os testes (`tests/app.test.mjs`) sobem o app em um DOM simulado (jsdom) e cobrem:
-renderização das 315 citações, busca, favoritos, Mesa de Redação, aba de
+renderização das 333 citações, busca, favoritos, Mesa de Redação, aba de
 estatísticas, formatadores (incluindo referência ABNT) e o ciclo de foco dos
 modais (abre → foca → `Esc` → devolve o foco). O GitHub Actions roda esses
 testes em todo push e pull request.

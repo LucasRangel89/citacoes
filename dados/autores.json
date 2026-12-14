@@ -44,6 +44,11 @@
     "info": "economista e filósofo indiano, Nobel de Economia",
     "tipo": "pessoa"
   },
+  "André Gorz": {
+    "artigo": "o",
+    "info": "filósofo austríaco-francês, teórico do trabalho e da ecologia política",
+    "tipo": "pessoa"
+  },
   "Angela Davis": {
     "artigo": "a",
     "info": "filósofa e ativista antirracista norte-americana",
@@ -92,6 +97,11 @@
   "Byung-Chul Han": {
     "artigo": "o",
     "info": "filósofo sul-coreano radicado na Alemanha",
+    "tipo": "pessoa"
+  },
+  "Carl Benedikt Frey e Michael Osborne": {
+    "artigo": "os",
+    "info": "pesquisadores em economia, autores do estudo sobre risco de automação do emprego",
     "tipo": "pessoa"
   },
   "Carl Sagan": {
@@ -184,6 +194,11 @@
     "info": "diploma legal penal brasileiro de 1940",
     "tipo": "norma"
   },
+  "Daniel Susskind": {
+    "artigo": "o",
+    "info": "economista britânico, pesquisador de automação e futuro do trabalho",
+    "tipo": "pessoa"
+  },
   "Darcy Ribeiro": {
     "artigo": "o",
     "info": "antropólogo, educador e escritor brasileiro",
@@ -192,6 +207,11 @@
   "Daron Acemoglu e Pascual Restrepo": {
     "artigo": "o",
     "info": "economistas norte-americanos, pesquisadores sobre automação e trabalho",
+    "tipo": "pessoa"
+  },
+  "David Autor": {
+    "artigo": "o",
+    "info": "economista norte-americano, pesquisador de tecnologia e mercado de trabalho",
     "tipo": "pessoa"
   },
   "David Harvey": {
@@ -238,6 +258,11 @@
     "artigo": "a",
     "info": "reforma da previdência que alterou o regime próprio e o Regime Geral",
     "tipo": "norma"
+  },
+  "Erik Brynjolfsson e Andrew McAfee": {
+    "artigo": "os",
+    "info": "pesquisadores em economia digital e automação, autores de The Second Machine Age",
+    "tipo": "pessoa"
   },
   "Ermínia Maricato": {
     "artigo": "a",
@@ -294,6 +319,11 @@
     "info": "engenheiro norte-americano, pioneiro da administração científica",
     "tipo": "pessoa"
   },
+  "Fórum Econômico Mundial (WEF)": {
+    "artigo": "o",
+    "info": "organização internacional sediada em Genebra, responsável pelo relatório Future of Jobs",
+    "tipo": "instituicao"
+  },
   "George Orwell": {
     "artigo": "o",
     "info": "escritor e jornalista britânico",
@@ -317,6 +347,11 @@
   "Guita Grin Debert": {
     "artigo": "a",
     "info": "antropóloga brasileira pesquisadora do envelhecimento",
+    "tipo": "pessoa"
+  },
+  "Guy Standing": {
+    "artigo": "o",
+    "info": "economista britânico, teórico do precariado",
     "tipo": "pessoa"
   },
   "Hannah Arendt": {
@@ -409,6 +444,11 @@
     "info": "filósofo e pedagogo norte-americano",
     "tipo": "pessoa"
   },
+  "John Maynard Keynes": {
+    "artigo": "o",
+    "info": "economista britânico, criador da macroeconomia keynesiana",
+    "tipo": "pessoa"
+  },
   "John Rawls": {
     "artigo": "o",
     "info": "filósofo político norte-americano",
@@ -447,6 +487,11 @@
   "Jürgen Habermas": {
     "artigo": "o",
     "info": "filósofo e sociólogo alemão",
+    "tipo": "pessoa"
+  },
+  "Kai-Fu Lee": {
+    "artigo": "o",
+    "info": "empresário e pesquisador de inteligência artificial, autor de AI Superpowers",
     "tipo": "pessoa"
   },
   "Karl Marx": {
@@ -659,6 +704,11 @@
     "info": "sociólogo e jurista alemão",
     "tipo": "pessoa"
   },
+  "Melanie Mitchell": {
+    "artigo": "a",
+    "info": "cientista da computação norte-americana, pesquisadora em inteligência artificial",
+    "tipo": "pessoa"
+  },
   "Michel Foucault": {
     "artigo": "o",
     "info": "filósofo e historiador das ideias francês",
@@ -689,9 +739,19 @@
     "info": "líder antiapartheid e ex-presidente sul-africano, Nobel da Paz",
     "tipo": "pessoa"
   },
+  "Nick Srnicek e Alex Williams": {
+    "artigo": "os",
+    "info": "teóricos políticos, autores de Inventando o Futuro",
+    "tipo": "pessoa"
+  },
   "Nise da Silveira": {
     "artigo": "a",
     "info": "médica psiquiatra brasileira, pioneira da reforma psiquiátrica",
+    "tipo": "pessoa"
+  },
+  "Norbert Wiener": {
+    "artigo": "o",
+    "info": "matemático norte-americano, fundador da cibernética",
     "tipo": "pessoa"
   },
   "Norberto Bobbio": {
@@ -722,6 +782,11 @@
   "Organização das Nações Unidas para a Educação, a Ciência e a Cultura (UNESCO)": {
     "artigo": "a",
     "info": "organismo multilateral de cooperação em educação, ciência e cultura",
+    "tipo": "instituicao"
+  },
+  "Organização para Cooperação e Desenvolvimento Econômico (OCDE)": {
+    "artigo": "a",
+    "info": "organização internacional de cooperação econômica, autora dos princípios de IA confiável",
     "tipo": "instituicao"
   },
   "Paul Singer": {
@@ -867,6 +932,11 @@
   "Theodor Adorno e Max Horkheimer": {
     "artigo": "os",
     "info": "filósofos e sociólogos alemães da Escola de Frankfurt",
+    "tipo": "pessoa"
+  },
+  "Thomas H. Davenport": {
+    "artigo": "o",
+    "info": "professor e pesquisador de gestão e inteligência artificial",
     "tipo": "pessoa"
   },
   "Thomas Hobbes": {
