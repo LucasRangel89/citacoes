@@ -189,6 +189,11 @@
     "info": "antropólogo, educador e escritor brasileiro",
     "tipo": "pessoa"
   },
+  "Daron Acemoglu e Pascual Restrepo": {
+    "artigo": "o",
+    "info": "economistas norte-americanos, pesquisadores sobre automação e trabalho",
+    "tipo": "pessoa"
+  },
   "David Harvey": {
     "artigo": "o",
     "info": "geógrafo e teórico social britânico",
@@ -284,6 +289,11 @@
     "info": "romancista e pensador russo",
     "tipo": "pessoa"
   },
+  "Frederick Winslow Taylor": {
+    "artigo": "o",
+    "info": "engenheiro norte-americano, pioneiro da administração científica",
+    "tipo": "pessoa"
+  },
   "George Orwell": {
     "artigo": "o",
     "info": "escritor e jornalista britânico",
@@ -317,6 +327,11 @@
   "Hans Jonas": {
     "artigo": "o",
     "info": "filósofo alemão",
+    "tipo": "pessoa"
+  },
+  "Harry Braverman": {
+    "artigo": "o",
+    "info": "economista político marxista norte-americano",
     "tipo": "pessoa"
   },
   "Heleieth Saffioti": {
@@ -442,6 +457,11 @@
   "Karl Marx e Friedrich Engels": {
     "artigo": "os",
     "info": "filósofos e teóricos sociais alemães",
+    "tipo": "pessoa"
+  },
+  "Karl Polanyi": {
+    "artigo": "o",
+    "info": "economista e antropólogo social húngaro",
     "tipo": "pessoa"
   },
   "Karl Popper": {
@@ -772,6 +792,11 @@
   "Rudolf Virchow": {
     "artigo": "o",
     "info": "médico patologista e sanitarista alemão",
+    "tipo": "pessoa"
+  },
+  "Ruy Mauro Marini": {
+    "artigo": "o",
+    "info": "sociólogo e economista brasileiro, teórico da dependência",
     "tipo": "pessoa"
   },
   "Shoshana Zuboff": {

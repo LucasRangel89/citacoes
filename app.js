@@ -191,6 +191,10 @@
       "btnHeaderMore",
       "headerMorePanel",
       "resultsCounter",
+      "btnPrintList",
+      "printTitle",
+      "printMeta",
+      "printFilters",
       "toggleSimulado",
       "copyFormat",
       "btnViewCards",
@@ -1757,7 +1761,9 @@
     return arr;
   }
 
-  function renderActiveFilters() {
+  /* Rótulos dos filtros ativos: servem tanto aos chips da barra quanto ao
+     cabeçalho da folha impressa, que precisa dizer o que foi filtrado. */
+  function buildActiveFilters() {
     const active = [];
     if (state.search.trim()) {
       active.push({ label: `Busca: "${state.search.trim()}"`, clear: () => { state.search = ""; dom.searchInput.value = ""; dom.btnClearSearch.hidden = true; } });
@@ -1803,9 +1809,11 @@
     if (state.verificacao) {
       active.push({ label: `Verificação: ${formatTagLabel(state.verificacao)}`, clear: () => { state.verificacao = ""; dom.filterVerificacao.value = ""; } });
     }
-    if (state.extraTag) {
-      active.push({ label: `Tag: ${state.extraTag}`, clear: () => { state.extraTag = ""; } });
-    }
+    return active;
+  }
+
+  function renderActiveFilters() {
+    const active = buildActiveFilters();
 
     dom.activeFiltersList.textContent = "";
     dom.activeFiltersBar.hidden = active.length === 0;
@@ -1856,6 +1864,31 @@
       shown === total
         ? `Exibindo todas as ${total} citações`
         : `Exibindo ${shown} de ${total} citações`;
+  }
+
+  /* Título da folha impressa acompanha a visão: imprimir não pode prometer
+     "lista" e entregar estatísticas. */
+  const PRINT_TITLES = {
+    cards: "Lista de citações",
+    table: "Tabela de citações",
+    stats: "Estatísticas do acervo",
+    essay: "Projeto de redação",
+    aprender: "Trilha de aprendizagem",
+  };
+
+  /* Cabeçalho da folha: o que está sendo impresso — visão, contagem, filtros
+     ativos e data. Atualiza no clique do botão e também no Ctrl+P. */
+  function updatePrintHeader() {
+    if (!dom.printTitle) return;
+    const shown = state.filteredQuotes.length;
+    const total = state.allQuotes.length;
+    const contagem = shown === total ? `${total} citações` : `${shown} de ${total} citações`;
+    dom.printTitle.textContent = PRINT_TITLES[state.view] || PRINT_TITLES.cards;
+    dom.printMeta.textContent = `${contagem} · impresso em ${new Date().toLocaleString("pt-BR")}`;
+    const labels = buildActiveFilters().map((f) => f.label);
+    dom.printFilters.textContent = labels.length
+      ? `Filtros ativos: ${labels.join(" · ")}`
+      : "Sem filtros ativos — acervo completo";
   }
 
   /* Safe DOM Highlighting */
@@ -5780,6 +5813,16 @@
     dom.btnCopyFilterLink.addEventListener("click", () => {
       copyToClipboard(window.location.href, null, "Link com os filtros atuais copiado!");
     });
+
+    /* Imprimir: a folha sai com cabeçalho (visão, contagem, filtros, data) e
+       com a lista tal como está filtrada. Fora das visões de lista, o botão
+       volta para Cartões antes de imprimir — ele promete uma lista. */
+    dom.btnPrintList.addEventListener("click", () => {
+      if (state.view !== "cards" && state.view !== "table") setView("cards");
+      updatePrintHeader();
+      if (typeof window.print === "function") window.print();
+    });
+    window.addEventListener("beforeprint", updatePrintHeader);
 
     /* Menu "mais ações": fecha ao escolher um item, ao clicar fora e com Esc.
        Os botões secundários moram aqui para o cabeçalho caber em uma linha. */
