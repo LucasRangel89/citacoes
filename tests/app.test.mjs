@@ -1684,3 +1684,74 @@ test("a folha impressa resume os filtros ativos e o Ctrl+P atualiza o cabeçalho
   window.dispatchEvent(new window.Event("beforeprint"));
   assert.match(document.getElementById("printFilters").textContent, /Sem filtros ativos/);
 });
+
+/* ------------------------------------------------------------------ */
+/* Apostila para impressão                                             */
+/* ------------------------------------------------------------------ */
+
+test("a apostila compila o material pedagógico em capítulos imprimíveis", async () => {
+  if (!JSDOM) return;
+  const virtualConsole = new VirtualConsole();
+  const errors = [];
+  virtualConsole.on("jsdomError", (e) => errors.push(`jsdomError: ${e.message}`));
+  virtualConsole.on("error", (...args) => errors.push(`console.error: ${args.join(" ")}`));
+
+  const html = fs.readFileSync(path.join(ROOT, "apostila.html"), "utf8");
+  const dom = new JSDOM(html, {
+    url: "https://example.test/citacoes/apostila.html",
+    runScripts: "outside-only",
+    pretendToBeVisual: true,
+    virtualConsole,
+  });
+  const { window } = dom;
+  window.fetch = async (url) => {
+    const rel = String(url).replace(/^\.\//, "");
+    const body = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    return { ok: true, status: 200, json: async () => JSON.parse(body), text: async () => body };
+  };
+
+  // Os bancos pedagógicos e o script de montagem da apostila.
+  for (const mod of ["licoes.js", "temas.js", "decisao.js", "proposta.js", "revisao.js", "repertorios.js"]) {
+    window.eval(fs.readFileSync(path.join(ROOT, mod), "utf8"));
+  }
+  for (const s of window.document.querySelectorAll("script:not([src])")) {
+    window.eval(s.textContent);
+  }
+
+  const started = Date.now();
+  while (
+    window.document.documentElement.getAttribute("data-apostila") !== "ok" &&
+    Date.now() - started < 4000
+  ) {
+    await new Promise((r) => setTimeout(r, 25));
+  }
+
+  const doc = window.document;
+  assert.equal(doc.documentElement.getAttribute("data-apostila"), "ok", "a apostila não terminou de montar");
+  assert.deepEqual(errors, [], `erros ao montar a apostila: ${errors.join(" | ")}`);
+
+  // Capítulos compilados dos bancos: 9 lições, 7 temas, 6 comandos, 14 movimentos.
+  assert.equal(doc.querySelectorAll(".apo-licao").length, 9, "lições ausentes");
+  assert.equal(doc.querySelectorAll(".apo-tema").length, 7, "temas ausentes");
+  assert.equal(doc.querySelectorAll(".apo-prompt").length, 6, "comandos ausentes");
+  assert.equal(doc.querySelectorAll(".apo-modelo").length, 3, "modelos de parágrafo ausentes");
+  const movimentos = doc.querySelectorAll(".apo-modelo tbody tr").length;
+  assert.equal(movimentos, 14, `esperados 14 movimentos, obtidos ${movimentos}`);
+
+  // Proposta: o exemplo completo marca 5/5 e o vago é sinalizado.
+  const proposta = doc.getElementById("apoProposta").textContent;
+  assert.match(proposta, /5 de 5 elementos encontrados/);
+  assert.match(proposta, /faltam 5/);
+
+  // O limite honesto vem do próprio revisao.js, não de texto escrito à mão.
+  assert.match(doc.getElementById("apoLimite").textContent, /não vê/);
+
+  // Repertório de TRA04 expandido com o acervo carregado.
+  assert.match(doc.getElementById("apoRepExemplo").textContent, /Byung-Chul Han/);
+
+  // Espelho da FCC no capítulo 1.
+  const numeros = doc.getElementById("cap-numeros").textContent;
+  assert.match(numeros, /Progressão textual/);
+  assert.match(numeros, /3,00/);
+  assert.match(numeros, /20 a 30 linhas/);
+});

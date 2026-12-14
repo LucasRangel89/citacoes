@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apostila — Como elaborar redações (FCC) · Banco de Citações</title>
+  <meta name="description" content="Apostila pedagógica para imprimir: estrutura da redação FCC, roteiro antes de escrever, movimentos de parágrafo, lições, temas e recortes, proposta de intervenção, revisão e repertório.">
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    /* ------------------------------------------------------------- */
+    /* Apostila: leitura na tela e folha de impressão                 */
+    /* ------------------------------------------------------------- */
+
+    .apo-shell {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .apo-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    /* Capa --------------------------------------------------------- */
+    .apo-cover {
+      border: 2px solid var(--border-strong, #333);
+      border-radius: var(--radius-lg, 14px);
+      padding: 46px 40px;
+      background: var(--bg-elevated, #fff);
+      margin-bottom: 26px;
+    }
+
+    .apo-cover-kicker {
+      margin: 0 0 14px;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted, #666);
+      font-weight: 600;
+    }
+
+    .apo-cover h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .apo-cover-sub {
+      margin: 0 0 20px;
+      font-size: 1.05rem;
+      color: var(--text-muted, #555);
+      max-width: 60ch;
+    }
+
+    .apo-cover-meta {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted, #666);
+      border-top: 1px solid var(--border, #ddd);
+      padding-top: 14px;
+      line-height: 1.6;
+    }
+
+    .apo-cover-como {
+      margin: 16px 0 0;
+      font-size: 0.85rem;
+      background: var(--bg-callout, #f6f6f6);
+      border-left: 3px solid var(--primary, #2c5f9e);
+      padding: 10px 14px;
+      border-radius: 0 var(--radius-sm, 8px) var(--radius-sm, 8px) 0;
+    }
+
+    /* Sumário ------------------------------------------------------ */
+    .apo-toc {
+      background: var(--bg-elevated, #fff);
+      border: 1px solid var(--border, #ddd);
+      border-radius: var(--radius-lg, 14px);
+      padding: 20px 26px;
+      margin-bottom: 30px;
+    }
+
+    .apo-toc h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted, #666);
+    }
+
+    .apo-toc ol {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    .apo-toc li {
+      margin: 6px 0;
+      font-size: 0.95rem;
+    }
+
+    .apo-toc a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .apo-toc a:hover {
+      text-decoration: underline;
+    }
+
+    /* Capítulos ---------------------------------------------------- */
+    .apo-cap {
+      margin-bottom: 34px;
+    }
+
+    .apo-cap > h2 {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 1.45rem;
+      margin: 0 0 6px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border-strong, #333);
+    }
+
+    .apo-cap-num {
+      font-size: 1rem;
+      color: var(--primary, #2c5f9e);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .apo-cap-lead {
+      margin: 0 0 18px;
+      color: var(--text-muted, #555);
+      max-width: 70ch;
+    }
+
+    .apo-cap h3 {
+      font-size: 1.08rem;
+      margin: 26px 0 8px;
+    }
+
+    .apo-cap h4 {
+      font-size: 0.92rem;
+      margin: 16px 0 6px;
+    }
+
+    .apo-cap p {
+      max-width: 74ch;
+    }
+
+    /* Caixas ------------------------------------------------------- */
+    .apo-box {
+      background: var(--bg-callout, #f6f6f6);
+      border: 1px solid var(--border, #ddd);
+      border-radius: var(--radius-md, 10px);
+      padding: 12px 16px;
+      margin: 14px 0;
+      font-size: 0.92rem;
+      max-width: 74ch;
+    }
+
+    .apo-box p:last-child { margin-bottom: 0; }
+
+    .apo-atencao {
+      border-left: 4px solid var(--danger, #c0392b);
+    }
+
+    .apo-dica {
+      border-left: 4px solid var(--accent, #b7791f);
+    }
+
+    .apo-formula {
+      font-family: var(--font-mono, monospace);
+      font-size: 0.88rem;
+      background: var(--bg-subtle, #eee);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm, 8px);
+      display: inline-block;
+    }
+
+    /* Tabelas ------------------------------------------------------ */
+    .apo-tabela {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin: 12px 0 18px;
+    }
+
+    .apo-tabela th,
+    .apo-tabela td {
+      border: 1px solid var(--border, #ddd);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .apo-tabela th {
+      background: var(--bg-subtle, #eee);
+      font-weight: 700;
+    }
+
+    .apo-pontos {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Listas ------------------------------------------------------- */
+    .apo-lista {
+      padding-left: 20px;
+      margin: 8px 0 16px;
+    }
+
+    .apo-lista li {
+      margin: 5px 0;
+      max-width: 74ch;
+    }
+
+    .apo-checklist {
+      list-style: none;
+      padding-left: 4px;
+      margin: 10px 0 16px;
+    }
+
+    .apo-checklist li {
+      margin: 8px 0;
+      padding-left: 26px;
+      position: relative;
+      max-width: 74ch;
+      font-size: 0.93rem;
+    }
+
+    .apo-checklist li::before {
+      content: "□";
+      position: absolute;
+      left: 0;
+      top: -1px;
+      font-size: 1.05rem;
+      color: var(--text-muted, #666);
+    }
+
+    /* Roteiro em 6 passos ------------------------------------------ */
+    .apo-passos {
+      counter-reset: apo-passo;
+      list-style: none;
+      padding: 0;
+      margin: 14px 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .apo-passos li {
+      counter-increment: apo-passo;
+      border: 1px solid var(--border, #ddd);
+      border-radius: var(--radius-md, 10px);
+      padding: 10px 14px 10px 46px;
+      position: relative;
+      background: var(--bg-elevated, #fff);
+      max-width: 74ch;
+    }
+
+    .apo-passos li::before {
+      content: counter(apo-passo);
+      position: absolute;
+      left: 12px;
+      top: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary, #2c5f9e);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .apo-passos strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 0.95rem;
+    }
+
+    .apo-passos span {
+      font-size: 0.88rem;
+      color: var(--text-muted, #555);
+    }
+
+    /* Comandos da FCC ---------------------------------------------- */
+    .apo-prompt {
+      border: 1px solid var(--border, #ddd);
+      border-radius: var(--radius-lg, 14px);
+      padding: 16px 20px;
+      margin: 16px 0;
+      background: var(--bg-elevated, #fff);
+      break-inside: avoid;
+    }
+
+    .apo-prompt h3 {
+      margin-top: 0;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .apo-formato {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--primary-soft, #e8f0fa);
+      color: var(--primary, #2c5f9e);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .apo-motivador {
+      margin: 10px 0;
+      padding: 10px 14px;
+      border-left: 4px solid var(--primary, #2c5f9e);
+      background: var(--bg-callout, #f6f6f6);
+      font-family: var(--font-serif, Georgia, serif);
+      font-size: 0.95rem;
+      max-width: 74ch;
+    }
+
+    .apo-cand {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 14px;
+    }
+
+    .apo-cand li {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 4px 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--border, #ddd);
+      border-radius: var(--radius-sm, 8px);
+      margin: 6px 0;
+      font-size: 0.9rem;
+      max-width: 74ch;
+    }
+
+    .apo-cand .marca { font-weight: 700; }
+    .apo-cand .ok .marca { color: var(--success, #2f855a); }
+    .apo-cand .ruim .marca { color: var(--danger, #c0392b); }
+    .apo-cand .porque {
+      grid-column: 2;
+      color: var(--text-muted, #666);
+      font-size: 0.84rem;
+    }
+
+    .apo-natureza {
+      font-size: 0.78rem;
+      color: var(--text-muted, #666);
+      display: block;
+    }
+
+    /* Movimentos de parágrafo -------------------------------------- */
+    .apo-modelo {
+      border: 1px solid var(--border, #ddd);
+      border-radius: var(--radius-lg, 14px);
+      padding: 14px 18px;
+      margin: 14px 0;
+      background: var(--bg-elevated, #fff);
+      break-inside: avoid;
+    }
+
+    .apo-modelo h3 {
+      margin: 0 0 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .apo-linhas {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted, #666);
+      background: var(--bg-subtle, #eee);
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Lições ------------------------------------------------------- */
+    .apo-modulo {
+      margin: 22px 0 8px;
+      padding: 6px 0 4px;
+      border-bottom: 1px dashed var(--border-strong, #999);
+    }
+
+    .apo-modulo h3 { margin: 0 0 2px; }
+    .apo-modulo p { margin: 0; font-size: 0.9rem; color: var(--text-muted, #555); }
+
+    .apo-licao {
+      margin: 16px 0 24px;
+      break-inside: avoid-page;
+    }
+
+    .apo-licao h4 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+
+    .apo-criterio {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent, #b7791f);
+      background: var(--accent-soft, #fdf3e3);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    /* Temas e recortes --------------------------------------------- */
+    .apo-tema {
+      border: 1px solid var(--border, #ddd);
+      border-radius: var(--radius-lg, 14px);
+      padding: 16px 20px;
+      margin: 18px 0;
+      background: var(--bg-elevated, #fff);
+      break-inside: avoid;
+    }
+
+    .apo-tema h3 {
+      margin: 0 0 8px;
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      flex-wrap: wrap;
+      font-size: 1.02rem;
+    }
+
+    .apo-eixo {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--bg-subtle, #eee);
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: var(--text-muted, #666);
+    }
+
+    .apo-armadilha {
+      font-size: 0.88rem;
+      background: var(--danger-soft, #fdecec);
+      border-left: 4px solid var(--danger, #c0392b);
+      padding: 8px 12px;
+      border-radius: 0 var(--radius-sm, 8px) var(--radius-sm, 8px) 0;
+      margin: 0 0 12px;
+    }
+
+    .apo-recorte {
+      border-top: 1px solid var(--border, #ddd);
+      padding: 12px 0 4px;
+      break-inside: avoid;
+    }
+
+    .apo-recorte h4 { margin: 0 0 6px; font-size: 0.95rem; }
+
+    .apo-tese {
+      font-family: var(--font-serif, Georgia, serif);
+      font-size: 0.98rem;
+      background: var(--bg-callout, #f6f6f6);
+      border-left: 3px solid var(--primary, #2c5f9e);
+      padding: 8px 12px;
+      margin: 6px 0;
+      border-radius: 0 var(--radius-sm, 8px) var(--radius-sm, 8px) 0;
+      max-width: 74ch;
+    }
+
+    .apo-rotulo {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted, #666);
+    }
+
+    .apo-refs {
+      margin: 6px 0 4px;
+      padding-left: 18px;
+      font-size: 0.85rem;
+    }
+
+    .apo-refs li { margin: 3px 0; }
+
+    /* Proposta ----------------------------------------------------- */
+    .apo-placar {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin: 8px 0;
+    }
+
+    .apo-elemento {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 2px 12px;
+      border: 1px solid var(--border, #ddd);
+      border-radius: var(--radius-sm, 8px);
+      padding: 8px 12px;
+      margin: 6px 0;
+      font-size: 0.9rem;
+      max-width: 74ch;
+    }
+
+    .apo-elemento b { font-size: 0.85rem; }
+    .apo-elemento .explica { color: var(--text-muted, #666); font-size: 0.84rem; }
+    .apo-elemento .trecho { font-family: var(--font-serif, Georgia, serif); font-size: 0.92rem; }
+
+    .apo-sem { color: var(--danger, #c0392b); font-weight: 700; }
+
+    /* Repertório --------------------------------------------------- */
+    .apo-rep-exemplo {
+      border: 1px solid var(--border, #ddd);
+      border-radius: var(--radius-lg, 14px);
+      padding: 14px 18px;
+      margin: 14px 0;
+      background: var(--bg-elevated, #fff);
+      break-inside: avoid;
+    }
+
+    .apo-rep-exemplo h4 { margin-top: 0; }
+
+    .apo-rep-campo { margin: 8px 0; font-size: 0.9rem; }
+    .apo-rep-campo b { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted, #666); }
+
+    /* Colofão ------------------------------------------------------ */
+    .apo-colofao {
+      border-top: 2px solid var(--border-strong, #333);
+      padding-top: 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted, #666);
+      max-width: 74ch;
+    }
+
+    /* Impressão ---------------------------------------------------- */
+    @media print {
+      .apo-toolbar { display: none !important; }
+
+      .apo-shell {
+        max-width: none;
+        padding: 0;
+      }
+
+      .apo-cover {
+        break-after: page;
+        border: 2px solid #111;
+        background: transparent;
+        padding: 60px 40px;
+      }
+
+      .apo-toc { border: 1px solid #999; background: transparent; }
+
+      .apo-cap {
+        break-before: page;
+        margin-bottom: 0;
+      }
+
+      .apo-cap > h2 { break-after: avoid; }
+      .apo-cap h3, .apo-cap h4 { break-after: avoid; }
+
+      .apo-prompt,
+      .apo-tema,
+      .apo-modelo,
+      .apo-licao,
+      .apo-passos li,
+      .apo-rep-exemplo,
+      .apo-elemento,
+      .apo-cand li {
+        break-inside: avoid;
+      }
+
+      .apo-tabela thead { display: table-header-group; }
+
+      .apo-toc a { text-decoration: none; color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <div class="apo-shell">
+    <div class="apo-toolbar">
+      <a class="btn btn-ghost btn-sm" href="./index.html">← Voltar ao painel</a>
+      <button type="button" class="btn btn-primary btn-sm" id="btnPrintApostila">🖨 Imprimir apostila</button>
+    </div>
+
+    <!-- Capa -->
+    <header class="apo-cover" id="apoCapa">
+      <p class="apo-cover-kicker">Banco de Citações · material de estudo</p>
+      <h1>Como elaborar redações</h1>
+      <p class="apo-cover-sub">
+        Apostila pedagógica para a prova discursiva da FCC: a estrutura que a banca pontua,
+        o roteiro que resolve o branco, os movimentos de cada parágrafo, sete temas com
+        três recortes cada, a proposta de intervenção, a revisão objetiva e o uso do repertório.
+      </p>
+      <p class="apo-cover-meta" id="apoCapaMeta">
+        Compilada do material pedagógico do painel (licoes.js, temas.js, decisao.js,
+        proposta.js, revisao.js e repertorios.js) e do acervo de citações.
+      </p>
+      <p class="apo-cover-como">
+        <strong>Como imprimir:</strong> clique em “Imprimir apostila” (ou use <kbd>Ctrl</kbd>+<kbd>P</kbd>).
+        O documento sai em A4, um capítulo por página, em preto sobre branco — funciona
+        também em “Salvar como PDF”. Esta é uma folha de estudo: ela ensina o procedimento
+        e declara, em cada capítulo, o que não é capaz de julgar.
+      </p>
+    </header>
+
+    <!-- Sumário -->
+    <nav class="apo-toc" aria-label="Sumário da apostila">
+      <h2>Sumário</h2>
+      <ol>
+        <li><a href="#cap-numeros">A redação da FCC em números</a></li>
+        <li><a href="#cap-decisao">Antes de escrever: o roteiro em seis passos</a></li>
+        <li><a href="#cap-estrutura">A estrutura: quatro parágrafos e catorze movimentos</a></li>
+        <li><a href="#cap-licoes">O curso: as nove lições</a></li>
+        <li><a href="#cap-temas">Temas e recortes: onde a nota se perde</a></li>
+        <li><a href="#cap-proposta">A proposta de intervenção</a></li>
+        <li><a href="#cap-revisao">Revisar o que você já escreveu</a></li>
+        <li><a href="#cap-repertorio">Repertório: do acervo ao parágrafo</a></li>
+      </ol>
+    </nav>
+
+    <main id="apoMain">
+      <!-- 1. Números -->
+      <section class="apo-cap" id="cap-numeros">
+        <h2><span class="apo-cap-num">01</span> A redação da FCC em números</h2>
+        <p class="apo-cap-lead">
+          A banca premia arquitetura, não erudição. Antes de escolher qualquer frase,
+          memorize o espelho: é ele que decide onde os pontos estão.
+        </p>
+
+        <table class="apo-tabela">
+          <thead>
+            <tr><th>Critério</th><th>Pontos</th><th>Pergunta de bolso</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Recorte temático</td><td class="apo-pontos">2,00</td><td>A tese responde exatamente ao tema, em uma frase?</td></tr>
+            <tr><td>Interpretação crítica dos textos de apoio</td><td class="apo-pontos">2,00</td><td>Você discutiu as ideias ou só as parafraseou?</td></tr>
+            <tr><td>Progressão textual</td><td class="apo-pontos">3,00</td><td>Cada parágrafo avança a partir do anterior?</td></tr>
+            <tr><td>Propriedade vocabular</td><td class="apo-pontos">0,80</td><td>Palavras precisas, sem repetição e sem coloquialismo?</td></tr>
+            <tr><td>Coesão textual</td><td class="apo-pontos">1,60</td><td>Conectivos e retomadas guiam a leitura?</td></tr>
+            <tr><td>Morfossintaxe</td><td class="apo-pontos">0,60</td><td>Ortografia, concordância, regência e crase revisadas?</td></tr>
+          </tbody>
+        </table>
+
+        <div class="apo-box apo-atencao">
+          <p><strong>O que mais pesa:</strong> o tema (recorte + interpretação) vale 4,00 dos 10 pontos
+          e a progressão textual sozinha vale 3,00. A gramática inteira vale 0,60.
+          Escrever “bonito” com um recorte fraco perde para escrever simples com um recorte preciso.</p>
+        </div>
+
+        <div class="apo-box">
+          <p><strong>Extensão:</strong> de <strong>20 a 30 linhas</strong>. Até 7 linhas a nota é zero;
+          abaixo de 20, faltam linhas para o mínimo. Estimativa de folha: cerca de 10 palavras por linha
+          manuscrita — conte as palavras e divida por 10 antes de entregar.</p>
+        </div>
+
+        <div class="apo-box apo-dica">
+          <p><strong>Três armadilhas declaradas pela própria banca:</strong></p>
+          <ul class="apo-lista">
+            <li>redação copiada de modelo pronto recebe <strong>nota zero</strong>;</li>
+            <li>o texto que “se detém predominantemente na citação de autores” perde ponto — use no máximo 2 ou 3 citações e desenvolva com palavras próprias;</li>
+            <li>no <strong>estudo de caso</strong> (Analista Judiciária e Oficial de Justiça) não há introdução e conclusão obrigatórias: pontua a solução, na ordem problema → fundamento → solução.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 2. Antes de escrever -->
+      <section class="apo-cap" id="cap-decisao">
+        <h2><span class="apo-cap-num">02</span> Antes de escrever: o roteiro em seis passos</h2>
+        <p class="apo-cap-lead">
+          O branco não vem falta de ideia, vem falta de decisão. Este roteiro — o mesmo da
+          aba <strong>Aprender → Antes de escrever</strong> — transforma o comando em seis
+          decisões pequenas, sem cronômetro, de propósito: primeiro o procedimento, depois a pressão.
+        </p>
+
+        <ol class="apo-passos">
+          <li>
+            <strong>Qual é o tema?</strong>
+            <span>Quando a banca entrega o tema, repeti-lo é o recorte mínimo; quando não entrega,
+            deduza-o do texto motivador. Escolher errado aqui contamina tudo — é o zero por fuga ao tema.</span>
+          </li>
+          <li>
+            <strong>Que mecanismo explica o problema?</strong>
+            <span>Tese não é opinião solta: é a afirmação de um mecanismo. Marque dois mecanismos
+            de naturezas diferentes — serão os dois argumentos do texto.</span>
+          </li>
+          <li>
+            <strong>Monte a tese</strong>
+            <span>Comece do esqueleto abaixo e reescreva com suas palavras. Tese vaga
+            (“é importante”, “é um problema”) serve para qualquer tema — e é lida como falta de recorte.</span>
+          </li>
+          <li>
+            <strong>O segundo argumento é outro argumento?</strong>
+            <span>O erro comum não é não ter ideia: é repetir a primeira com sinônimos.
+            Teste da troca — se trocar o argumento 2 pelo 1 e o texto continuar igual, são o mesmo parágrafo.</span>
+          </li>
+          <li>
+            <strong>Tese final com os dois argumentos</strong>
+            <span>A introdução precisa anunciar os dois: é isso que faz o corretor enxergar
+            unidade entre introdução e desenvolvimento.</span>
+          </li>
+          <li>
+            <strong>Que repertório sustenta cada argumento?</strong>
+            <span>Uma citação por argumento basta, desde que você a interprete no parágrafo —
+            repertório sem análise é enfeite.</span>
+          </li>
+        </ol>
+
+        <div class="apo-box">
+          <p><strong>Esqueleto da tese</strong> (o app monta assim e você reescreve):</p>
+          <p class="apo-formula">No Brasil, [problema] em razão [mecanismo 1] e [mecanismo 2].</p>
+        </div>
+
+        <div class="apo-box apo-dica">
+          <p><strong>Cinco naturezas de mecanismo</strong> — o segundo argumento precisa trocar de campo:</p>
+          <ul class="apo-lista" id="apoNaturezas"></ul>
+        </div>
+
+        <h3>Os três formatos de comando, com os seis comandos de treino</h3>
+        <p class="apo-cap-lead">
+          Cada comando abaixo mostra o texto motivador, as frases que servem de tema
+          (e por que as outras tangenciam), os quatro mecanismos possíveis e o repertório
+          do acervo que os sustenta.
+        </p>
+        <div id="apoPrompts"></div>
+      </section>
+
+      <!-- 3. Estrutura -->
+      <section class="apo-cap" id="cap-estrutura">
+        <h2><span class="apo-cap-num">03</span> A estrutura: quatro parágrafos e catorze movimentos</h2>
+        <p class="apo-cap-lead">
+          As redações de nota máxima se repetem nos movimentos, não nas frases.
+          Estes são os catorze movimentos do padrão — cinco na introdução, quatro no
+          desenvolvimento e cinco na conclusão — com a função e um exemplo de cada um.
+        </p>
+        <div id="apoModelos"></div>
+        <div class="apo-box apo-atencao">
+          <p><strong>O que este capítulo não faz:</strong> os exemplos vêm de um parágrafo-modelo
+          sobre saúde mental no trabalho. Copiar o exemplo é copiar modelo pronto — use-o para
+          entender o movimento, nunca a frase.</p>
+        </div>
+      </section>
+
+      <!-- 4. Lições -->
+      <section class="apo-cap" id="cap-licoes">
+        <h2><span class="apo-cap-num">04</span> O curso: as nove lições</h2>
+        <p class="apo-cap-lead">
+          Seis módulos, nove lições. Cada uma declara o critério da banca que treina e
+          termina em uma verificação que o painel consegue fazer — contar linhas, conferir
+          conectivos, checar slots. Onde o app não alcança, a lição diz isso.
+        </p>
+        <div id="apoLicoes"></div>
+      </section>
+
+      <!-- 5. Temas -->
+      <section class="apo-cap" id="cap-temas">
+        <h2><span class="apo-cap-num">05</span> Temas e recortes: onde a nota se perde</h2>
+        <p class="apo-cap-lead">
+          Sete temas no formato da banca, cada um com a armadilha do recorte fácil
+          (e por que ele tangencia) e três caminhos defensáveis — cada caminho com a tese,
+          o porquê de ser defensável, onde escorrega e o repertório que o sustenta.
+        </p>
+        <div id="apoTemas"></div>
+      </section>
+
+      <!-- 6. Proposta -->
+      <section class="apo-cap" id="cap-proposta">
+        <h2><span class="apo-cap-num">06</span> A proposta de intervenção</h2>
+        <p class="apo-cap-lead">
+          A proposta perde ponto por <strong>esquecimento</strong>, não por fraqueza de ideia:
+          a banca lê a ausência de um elemento como proposta incompleta. São cinco elementos —
+          e o verificador do painel procura cada um pelas marcas linguísticas abaixo.
+        </p>
+
+        <table class="apo-tabela">
+          <thead>
+            <tr><th>Elemento</th><th>O que é</th><th>Marcas que a banca reconhece</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Agente</strong></td><td>quem executa a ação</td><td>sujeito institucional explícito: poder público, ministério, conselho, escola, empresa, “cabe ao”, “deve o”…</td></tr>
+            <tr><td><strong>Ação</strong></td><td>o que será feito</td><td>verbo de intervenção: ampliar, criar, fiscalizar, implementar, destinar…</td></tr>
+            <tr><td><strong>Meio</strong></td><td>por qual instrumento</td><td>“por meio de”, “mediante”, “via”, “com base em”, “através de”…</td></tr>
+            <tr><td><strong>Finalidade</strong></td><td>para quê</td><td>“a fim de”, “para que”, “com o objetivo de”, “de modo a”…</td></tr>
+            <tr><td><strong>Detalhamento</strong></td><td>um detalhe concreto de execução</td><td>percentual, prazo, periodicidade, público-alvo, recorte territorial, órgão específico</td></tr>
+          </tbody>
+        </table>
+
+        <div id="apoProposta"></div>
+
+        <div class="apo-box apo-atencao">
+          <p><strong>Fórmulas vazias</strong> como “conscientizar a população”, “é preciso que a
+          sociedade se conscientize” ou “mais investimento” são sinalizadas pelo verificador:
+          elas não dizem quem faz, nem como. O verificador confere presença dos elementos —
+          ele <strong>não</strong> julga se a proposta é boa, viável ou adequada. Isso exige leitor.</p>
+        </div>
+      </section>
+
+      <!-- 7. Revisão -->
+      <section class="apo-cap" id="cap-revisao">
+        <h2><span class="apo-cap-num">07</span> Revisar o que você já escreveu</h2>
+        <p class="apo-cap-lead">
+          A maior parte do estudo acontece depois de escrever. A revisão do painel devolve
+          apenas o que é objetivamente verificável — e declara o que não vê.
+        </p>
+
+        <h3>O que a revisão confere</h3>
+        <ul class="apo-lista">
+          <li><strong>Estrutura:</strong> 4 parágrafos — introdução, D1, D2, conclusão;</li>
+          <li><strong>Extensão:</strong> faixa de 20 a 30 linhas (estimando ~10 palavras por linha);</li>
+          <li><strong>Repertório:</strong> se os desenvolvimentos citam autor, norma ou dado;</li>
+          <li><strong>Conectivos:</strong> repetidos ao longo do texto e parágrafos sem conectivo de abertura;</li>
+          <li><strong>Crase:</strong> crase antes de verbo (erro objetivo);</li>
+          <li><strong>Vírgula suspeita:</strong> possível vírgula entre sujeito e verbo — alerta, que pode falhar em orações intercaladas;</li>
+          <li><strong>Equilíbrio:</strong> disparidade de tamanho entre os parágrafos.</li>
+        </ul>
+
+        <div class="apo-box apo-atencao" id="apoLimite"></div>
+
+        <h3>Auto-revisão antes de passar a limpo</h3>
+        <ul class="apo-checklist">
+          <li>A tese contém as palavras-chave do tema (ou sinônimos diretos)?</li>
+          <li>Os dois desenvolvimentos são de naturezas diferentes — o teste da troca passa?</li>
+          <li>Cada desenvolvimento tem repertório <em>interpretado</em> (análise, não só citação)?</li>
+          <li>A proposta tem os cinco elementos, com pelo menos um detalhamento concreto?</li>
+          <li>A conclusão retoma a tese e anuncia o que foi defendido?</li>
+          <li>Nenhum conectivo repetido mais de duas vezes; cada parágrafo abre com relação?</li>
+          <li>Sem crase antes de verbo; sem vírgula entre sujeito e verbo?</li>
+          <li>Contagem de linhas: entre 20 e 30 (palavras ÷ 10)?</li>
+          <li>No máximo 2 ou 3 citações no texto inteiro — o resto é argumento próprio?</li>
+        </ul>
+      </section>
+
+      <!-- 8. Repertório -->
+      <section class="apo-cap" id="cap-repertorio">
+        <h2><span class="apo-cap-num">08</span> Repertório: do acervo ao parágrafo</h2>
+        <p class="apo-cap-lead">
+          Repertório sociocultural é matéria-prima de argumentação, não redação pronta.
+          O painel classifica cada citação por natureza do texto e por nível de confiança —
+          e é isso que você leva para a prova.
+        </p>
+
+        <h3>Natureza do texto</h3>
+        <ul class="apo-lista">
+          <li><strong>Filosófica / científica:</strong> conceito de obra para explicar o mecanismo;</li>
+          <li><strong>Jurídica:</strong> norma (Constituição, lei, súmula) para fundamentar;</li>
+          <li><strong>Histórica:</strong> fato e autoria para contextualizar;</li>
+          <li><strong>Literária:</strong> alusão a obra para abrir com imaginação — use como alusão, não como prova.</li>
+        </ul>
+
+        <h3>Nível de confiança (o selo importa na prova)</h3>
+        <ul class="apo-lista">
+          <li><strong>#fonte-confirmada</strong> — trecho literal conferido na fonte: pode ir entre aspas;</li>
+          <li><strong>#fonte-conferida</strong> — conceito conferido na obra, texto em paráfrase: cite o conceito como síntese, nunca entre aspas;</li>
+          <li><strong>#verificar-fonte</strong> — ainda não conferida: não leve para a prova.</li>
+        </ul>
+
+        <div class="apo-box apo-atencao">
+          <p><strong>Regra do espelho:</strong> o texto perde ponto quando “se detém
+          predominantemente na citação de autores”. No máximo 2 ou 3 citações no total,
+          cada uma <em>interpretada</em> — o parágrafo é seu, a citação entra para sustentar.</p>
+        </div>
+
+        <h3>Como amarrar: um exemplo completo</h3>
+        <p class="apo-cap-lead">
+          O banco de repertórios do painel abre a interpretação de cada citação usada
+          em cartão — o que ela diz, que mecanismo revela, como amarrar ao recorte e
+          duas frases de encaixe com marcador <code>[tema]</code>. Exemplo:
+        </p>
+        <div id="apoRepExemplo"></div>
+      </section>
+
+      <!-- Colofão -->
+      <footer class="apo-colofao">
+        <p>
+          <strong>Banco de Citações — apostila pedagógica.</strong>
+          Gerada do material do painel: <code>licoes.js</code> (curso e movimentos),
+          <code>temas.js</code> (recortes), <code>decisao.js</code> (roteiro e comandos),
+          <code>proposta.js</code> (cinco elementos), <code>revisao.js</code> (verificações)
+          e <code>repertorios.js</code> (interpretação). Espelho e limites de extensão
+          seguem os critérios da FCC (TRT-4/TRT-8).
+        </p>
+        <p>
+          <strong>Limite declarado:</strong> esta apostila ensina procedimento e devolve o que é
+          objetivamente verificável. Ela não julga qualidade argumentativa, progressão das ideias,
+          adequação do repertório ao recorte nem originalidade — isso exige leitor.
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Bancos pedagógicos: mesma fonte de verdade do app -->
+  <script src="./licoes.js"></script>
+  <script src="./temas.js"></script>
+  <script src="./decisao.js"></script>
+  <script src="./proposta.js"></script>
+  <script src="./revisao.js"></script>
+  <script src="./repertorios.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      function el(tag, attrs) {
+        var node = document.createElement(tag);
+        var children = Array.prototype.slice.call(arguments, 2);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            if (k === "class") node.className = attrs[k];
+            else if (k === "text") node.textContent = attrs[k];
+            else if (k === "html") node.innerHTML = attrs[k];
+            else node.setAttribute(k, attrs[k]);
+          });
+        }
+        children.forEach(function (c) {
+          if (c == null) return;
+          if (Array.isArray(c)) {
+            c.forEach(function (cc) { if (cc != null) node.appendChild(cc); });
+          } else if (typeof c === "string") {
+            node.appendChild(document.createTextNode(c));
+          } else {
+            node.appendChild(c);
+          }
+        });
+        return node;
+      }
+
+      /* ---------------------------------------------------------- */
+      /* Acervo: expande IDs de repertório em autor + fonte          */
+      /* ---------------------------------------------------------- */
+      var ACERVO = new Map();
+
+      function carregarAcervo() {
+        if (typeof fetch !== "function") return Promise.resolve();
+        return fetch("./citacoes.json")
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            data.forEach(function (q) { ACERVO.set(q.id, q); });
+          })
+          .catch(function () { /* sem rede/file:// — mantém o ID puro */ });
+      }
+
+      function refCitacao(id) {
+        var q = ACERVO.get(id);
+        if (!q) return id;
+        var fonte = q.ano ? q.fonte + " (" + q.ano + ")" : q.fonte;
+        return q.autor + " — " + fonte;
+      }
+
+      function listaRefs(ids) {
+        return el("ul", { class: "apo-refs" },
+          ids.map(function (id) { return el("li", { text: refCitacao(id) }); })
+        );
+      }
+
+      /* ---------------------------------------------------------- */
+      /* 02 — naturezas e comandos (decisao.js)                      */
+      /* ---------------------------------------------------------- */
+      function renderNaturezas() {
+        var alvo = document.getElementById("apoNaturezas");
+        if (!alvo || !window.Decisao) return;
+        Object.keys(window.Decisao.NATUREZAS).forEach(function (chave) {
+          alvo.appendChild(el("li", { text: window.Decisao.NATUREZAS[chave] }));
+        });
+      }
+
+      function renderPrompts() {
+        var alvo = document.getElementById("apoPrompts");
+        if (!alvo || !window.Decisao) return;
+
+        window.Decisao.PROMPTS.forEach(function (p) {
+          var bloco = el("article", { class: "apo-prompt" },
+            el("h3", null,
+              el("span", { class: "apo-formato", text: p.rotulo }),
+              el("span", { text: p.temaExplicito || "Tema a deduzir do texto" })
+            ),
+            el("p", null, el("strong", { text: "Comando: " }), document.createTextNode(p.comando)),
+            el("blockquote", { class: "apo-motivador", text: p.motivador }),
+            el("p", null,
+              el("strong", { text: "Problema-âncora: " }),
+              el("em", { text: p.problemaFrase })
+            )
+          );
+
+          bloco.appendChild(el("h4", { text: "Que frases servem como tema?" }));
+          var cands = el("ul", { class: "apo-cand" });
+          p.candidatos.forEach(function (c) {
+            cands.appendChild(el("li", { class: c.correta ? "ok" : "ruim" },
+              el("span", { class: "marca", text: c.correta ? "✓" : "✗" }),
+              el("span", { text: c.texto }),
+              el("span", { class: "porque", text: c.porque })
+            ));
+          });
+          bloco.appendChild(cands);
+
+          bloco.appendChild(el("h4", { text: "Quatro mecanismos — escolha dois, de naturezas diferentes" }));
+          var mecs = el("ul", { class: "apo-lista" });
+          p.mecanismos.forEach(function (m) {
+            var refs = (p.repertorio && p.repertorio[m.id]) || [];
+            mecs.appendChild(el("li", null,
+              el("strong", { text: m.label }),
+              el("span", { class: "apo-natureza", text: window.Decisao.NATUREZAS[m.natureza] || m.natureza }),
+              el("span", { text: m.porque }),
+              refs.length ? listaRefs(refs) : null
+            ));
+          });
+          bloco.appendChild(mecs);
+
+          alvo.appendChild(bloco);
+        });
+      }
+
+      /* ---------------------------------------------------------- */
+      /* 03 — movimentos de parágrafo (licoes.js MODELOS)            */
+      /* ---------------------------------------------------------- */
+      function renderModelos() {
+        var alvo = document.getElementById("apoModelos");
+        if (!alvo || !window.Licoes) return;
+
+        Object.keys(window.Licoes.MODELOS).forEach(function (chave) {
+          var m = window.Licoes.MODELOS[chave];
+          var bloco = el("section", { class: "apo-modelo" },
+            el("h3", null,
+              el("span", { text: m.titulo }),
+              el("span", { class: "apo-linhas", text: m.linhas })
+            )
+          );
+
+          var tabela = el("table", { class: "apo-tabela" },
+            el("thead", null,
+              el("tr", null,
+                el("th", { text: "Movimento" }),
+                el("th", { text: "O que ele faz" }),
+                el("th", { text: "Exemplo" })
+              )
+            )
+          );
+          var corpo = el("tbody");
+          m.slots.forEach(function (s) {
+            corpo.appendChild(el("tr", null,
+              el("td", null, el("strong", { text: s.label })),
+              el("td", { text: s.dica }),
+              el("td", { text: s.exemplo })
+            ));
+          });
+          tabela.appendChild(corpo);
+          bloco.appendChild(tabela);
+          alvo.appendChild(bloco);
+        });
+      }
+
+      /* ---------------------------------------------------------- */
+      /* 04 — lições (licoes.js MODULOS)                             */
+      /* ---------------------------------------------------------- */
+      function renderLicoes() {
+        var alvo = document.getElementById("apoLicoes");
+        if (!alvo || !window.Licoes) return;
+
+        window.Licoes.MODULOS.forEach(function (mod) {
+          alvo.appendChild(el("div", { class: "apo-modulo" },
+            el("h3", { text: mod.titulo }),
+            el("p", { text: mod.resumo })
+          ));
+          mod.licoes.forEach(function (lic) {
+            var artigo = el("article", { class: "apo-licao" },
+              el("h4", null,
+                el("span", { text: lic.titulo }),
+                lic.criterio ? el("span", { class: "apo-criterio", text: lic.criterio }) : null
+              )
+            );
+            var corpo = el("div", { class: "licao-corpo" });
+            corpo.innerHTML = lic.html;
+            artigo.appendChild(corpo);
+            alvo.appendChild(artigo);
+          });
+        });
+      }
+
+      /* ---------------------------------------------------------- */
+      /* 05 — temas e recortes (temas.js TEMAS)                      */
+      /* ---------------------------------------------------------- */
+      function renderTemas() {
+        var alvo = document.getElementById("apoTemas");
+        if (!alvo || !window.Temas) return;
+
+        window.Temas.TEMAS.forEach(function (t) {
+          var bloco = el("article", { class: "apo-tema" },
+            el("h3", null,
+              el("span", { text: t.enunciado }),
+              el("span", { class: "apo-eixo", text: t.eixo })
+            ),
+            el("p", { class: "apo-armadilha", text: "A armadilha: " + t.armadilha })
+          );
+
+          t.recortes.forEach(function (r) {
+            bloco.appendChild(el("div", { class: "apo-recorte" },
+              el("h4", { text: r.titulo }),
+              el("p", { class: "apo-tese", text: r.tese }),
+              el("p", null, el("span", { class: "apo-rotulo", text: "Por que é defensável: " }),
+                document.createTextNode(r.porque)),
+              el("p", null, el("span", { class: "apo-rotulo", text: "Onde escorrega: " }),
+                document.createTextNode(r.risco)),
+              el("p", { class: "apo-rotulo", text: "Repertório do acervo:" }),
+              listaRefs(r.repertorio)
+            ));
+          });
+
+          alvo.appendChild(bloco);
+        });
+      }
+
+      /* ---------------------------------------------------------- */
+      /* 06 — proposta: demonstração ao vivo (proposta.js)           */
+      /* ---------------------------------------------------------- */
+      function renderProposta() {
+        var alvo = document.getElementById("apoProposta");
+        if (!alvo || !window.Proposta) return;
+
+        var completa =
+          "Cabe ao Ministério Público do Trabalho fiscalizar as metas abusivas por meio de " +
+          "auditorias semestrais nas empresas com maior rotatividade, a fim de coibir o " +
+          "adoecimento por cobrança excessiva.";
+        var vaga = "É preciso conscientizar a população.";
+
+        var r1 = window.Proposta.analisar(completa);
+        var bloco1 = el("div", { class: "apo-box" },
+          el("h4", { text: "Exemplo completo — os cinco elementos" }),
+          el("p", { class: "apo-tese", text: completa }),
+          el("p", { class: "apo-placar", text: r1.encontrados + " de 5 elementos encontrados" })
+        );
+        r1.elementos.forEach(function (e) {
+          bloco1.appendChild(el("div", { class: "apo-elemento" },
+            el("b", { text: e.label }),
+            el("span", { class: "explica", text: e.explica }),
+            e.achado
+              ? el("span", { class: "trecho", text: "✓ “" + e.achado + "”" })
+              : el("span", { class: "apo-sem", text: "✗ não encontrado" })
+          ));
+        });
+
+        var r2 = window.Proposta.analisar(vaga);
+        var bloco2 = el("div", { class: "apo-box apo-atencao" },
+          el("h4", { text: "Exemplo vago — o que a banca lê como incompleto" }),
+          el("p", { class: "apo-tese", text: vaga }),
+          el("p", { class: "apo-placar" },
+            document.createTextNode(r2.vago
+              ? "Fórmula genérica sinalizada. "
+              : ""),
+            el("span", { text: r2.encontrados + " de 5 elementos — faltam " + r2.faltando + "." })
+          )
+        );
+
+        alvo.appendChild(bloco1);
+        alvo.appendChild(bloco2);
+      }
+
+      /* ---------------------------------------------------------- */
+      /* 07 — limite honesto da revisão (revisao.js)                 */
+      /* ---------------------------------------------------------- */
+      function renderLimite() {
+        var alvo = document.getElementById("apoLimite");
+        if (!alvo || !window.Revisao) return;
+        var rel = window.Revisao.analisar("Texto de exemplo para acionar as verificações desta apostila.");
+        var limite = (rel.itens || []).filter(function (i) { return i.tipo === "limite"; })[0];
+        var titulo = limite ? limite.titulo : "O que esta revisão não vê";
+        var detalhe = limite
+          ? limite.detalhe
+          : "Qualidade argumentativa, progressão das ideias, adequação do repertório ao recorte e originalidade exigem leitor.";
+        alvo.appendChild(el("h4", { text: titulo }));
+        alvo.appendChild(el("p", { text: detalhe }));
+      }
+
+      /* ---------------------------------------------------------- */
+      /* 08 — exemplo de repertório (repertorios.js)                 */
+      /* ---------------------------------------------------------- */
+      function renderRepExemplo() {
+        var alvo = document.getElementById("apoRepExemplo");
+        if (!alvo || !window.Repertorios) return;
+        var rep = window.Repertorios.de("TRA04");
+        if (!rep) return;
+        var q = ACERVO.get("TRA04");
+
+        var bloco = el("div", { class: "apo-rep-exemplo" },
+          el("h4", { text: (q ? q.autor + " — " : "") + (q ? q.conceito_chave : "TRA04") }),
+          q ? el("p", { class: "apo-tese", text: "“" + q.citacao + "”" }) : null,
+          el("div", { class: "apo-rep-campo" },
+            el("b", { text: "O que ela diz" }),
+            el("span", { text: rep.leitura })
+          ),
+          el("div", { class: "apo-rep-campo" },
+            el("b", { text: "Que mecanismo ela revela" }),
+            el("span", { text: rep.mecanismo })
+          ),
+          el("div", { class: "apo-rep-campo" },
+            el("b", { text: "Como amarrar ao seu recorte" }),
+            el("span", { text: rep.amarrar })
+          ),
+          el("div", { class: "apo-rep-campo" },
+            el("b", { text: "Abertura de parágrafo" }),
+            el("span", { text: rep.abertura })
+          ),
+          el("div", { class: "apo-rep-campo" },
+            el("b", { text: "Fechamento de parágrafo" }),
+            el("span", { text: rep.fechamento })
+          ),
+          Array.isArray(rep.recortes) && rep.recortes.length
+            ? el("div", { class: "apo-rep-campo" },
+                el("b", { text: "Funciona bem com estes recortes" }),
+                el("ul", { class: "apo-refs" },
+                  rep.recortes.map(function (r) { return el("li", { text: r }); })
+                )
+              )
+            : null
+        );
+        alvo.appendChild(bloco);
+      }
+
+      /* ---------------------------------------------------------- */
+      /* Impressão                                                   */
+      /* ---------------------------------------------------------- */
+      function bindPrint() {
+        var btn = document.getElementById("btnPrintApostila");
+        if (btn) {
+          btn.addEventListener("click", function () {
+            if (typeof window.print === "function") window.print();
+          });
+        }
+      }
+
+      /* ---------------------------------------------------------- */
+      /* Montagem                                                    */
+      /* ---------------------------------------------------------- */
+      function montar() {
+        renderNaturezas();
+        renderPrompts();
+        renderModelos();
+        renderLicoes();
+        renderTemas();
+        renderProposta();
+        renderLimite();
+        renderRepExemplo();
+        bindPrint();
+
+        var nCitacoes = ACERVO.size;
+        var meta = document.getElementById("apoCapaMeta");
+        if (meta && nCitacoes > 0) {
+          meta.textContent =
+            "Compilada do material pedagógico do painel (licoes.js, temas.js, decisao.js, " +
+            "proposta.js, revisao.js e repertorios.js) — acervo de " + nCitacoes +
+            " citações em 18 eixos temáticos.";
+        }
+        document.documentElement.setAttribute("data-apostila", "ok");
+      }
+
+      carregarAcervo().then(montar);
+    })();
+  </script>
+</body>
+</html>

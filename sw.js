@@ -2,6 +2,7 @@ const CACHE_NAME = "citacoes-cache-v19";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
+  "./apostila.html",
   "./styles.css",
   "./licoes.js",
   "./repertorios.js",

@@ -5841,7 +5841,7 @@
       alternarHeaderMore();
     });
     dom.headerMorePanel.addEventListener("click", (e) => {
-      if (e.target.closest("button")) fecharHeaderMore();
+      if (e.target.closest("button, a")) fecharHeaderMore();
     });
     document.addEventListener("click", (e) => {
       if (dom.headerMorePanel.hidden) return;
